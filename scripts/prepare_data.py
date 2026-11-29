@@ -10,16 +10,17 @@ generated answers are under Llama 3 terms and are NOT used for training.
 
 Style: classes own I/O and orchestration (OOP); transforms are pure functions.
 
-Run:  python scripts/prepare_data.py   (after scripts/download_data.sh)
+Run:  python scripts/prepare_data.py [--root DIR]   (after scripts/download_data.sh)
 """
+
 from __future__ import annotations
 
 import json
 import re
 from abc import ABC, abstractmethod
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Iterator
 
 import pandas as pd
 
@@ -35,14 +36,17 @@ CATEGORIES: dict[str, str] = {
 
 # ---------- pure functions (no I/O, no mutation of inputs) ----------
 
+
 def combine_narrative(accp: pd.Series, cause: pd.Series) -> pd.Series:
     return (accp.fillna("") + " " + cause.fillna("")).str.strip()
 
 
 def tag_categories(narr: pd.DataFrame, categories: dict[str, str]) -> pd.DataFrame:
     low = narr["text"].str.lower()
-    tagged = [narr[low.str.contains(pat, regex=True)].assign(category=cat)
-              for cat, pat in categories.items()]
+    tagged = [
+        narr[low.str.contains(pat, regex=True)].assign(category=cat)
+        for cat, pat in categories.items()
+    ]
     return pd.concat(tagged)
 
 
@@ -60,8 +64,9 @@ def extract_source(passage: str, fallback: str) -> str:
     return m.group(1) if m else fallback
 
 
-def dedupe_passages(records: Iterable[dict], min_len: int = 80,
-                    key_len: int = 200) -> Iterator[dict]:
+def dedupe_passages(
+    records: Iterable[dict], min_len: int = 80, key_len: int = 200
+) -> Iterator[dict]:
     seen: set[str] = set()
     for r in records:
         passage = (r.get("input") or "").strip()
@@ -74,11 +79,16 @@ def dedupe_passages(records: Iterable[dict], min_len: int = 80,
 
 def to_corpus_rows(passages: Iterable[dict]) -> Iterator[dict]:
     for i, p in enumerate(passages):
-        yield {"id": f"P{i:05d}", "source": extract_source(p["passage"], p["citation"]),
-               "domain": p["domain"], "text": p["passage"]}
+        yield {
+            "id": f"P{i:05d}",
+            "source": extract_source(p["passage"], p["citation"]),
+            "domain": p["domain"],
+            "text": p["passage"],
+        }
 
 
 # ---------- OOP: processors own paths, I/O and orchestration ----------
+
 
 @dataclass(frozen=True)
 class DataPaths:
@@ -104,6 +114,7 @@ class DatasetProcessor(ABC):
 
     def __init__(self, paths: DataPaths) -> None:
         self.paths = paths
+        paths.processed.mkdir(parents=True, exist_ok=True)
 
     @abstractmethod
     def run(self) -> dict:
@@ -112,19 +123,32 @@ class DatasetProcessor(ABC):
 
 class NtsbCaseExtractor(DatasetProcessor):
     name = "ntsb"
-    EVENT_COLS = ["ev_id", "ev_date", "ev_state", "latitude", "longitude",
-                  "apt_name", "ev_highest_injury"]
+    EVENT_COLS = [
+        "ev_id",
+        "ev_date",
+        "ev_state",
+        "latitude",
+        "longitude",
+        "apt_name",
+        "ev_highest_injury",
+    ]
 
     def run(self) -> dict:
-        ev = pd.read_csv(self.paths.interim / "ntsb_events.csv",
-                         low_memory=False, usecols=self.EVENT_COLS)
-        nr = pd.read_csv(self.paths.interim / "ntsb_narratives.csv", low_memory=False,
-                         usecols=["ev_id", "narr_accp", "narr_cause"])
+        ev = pd.read_csv(
+            self.paths.interim / "ntsb_events.csv", low_memory=False, usecols=self.EVENT_COLS
+        )
+        nr = pd.read_csv(
+            self.paths.interim / "ntsb_narratives.csv",
+            low_memory=False,
+            usecols=["ev_id", "narr_accp", "narr_cause"],
+        )
         nr = nr.assign(text=combine_narrative(nr["narr_accp"], nr["narr_cause"]))
-        cases = (tag_categories(nr, CATEGORIES)
-                 .merge(ev, on="ev_id", how="left")
-                 .pipe(lambda d: d.assign(snippet=make_snippet(d["text"])))
-                 .drop(columns=["narr_accp", "narr_cause", "text"]))
+        cases = (
+            tag_categories(nr, CATEGORIES)
+            .merge(ev, on="ev_id", how="left")
+            .pipe(lambda d: d.assign(snippet=make_snippet(d["text"])))
+            .drop(columns=["narr_accp", "narr_cause", "text"])
+        )
         cases.to_csv(self.paths.processed / "ntsb_emergency_cases.csv", index=False)
         return {"categories": value_counts_dict(cases["category"])}
 
@@ -175,9 +199,16 @@ class DataPipeline:
 
 def build_pipeline(paths: DataPaths | None = None) -> DataPipeline:
     paths = paths or DataPaths()
-    paths.processed.mkdir(parents=True, exist_ok=True)
     return DataPipeline([NtsbCaseExtractor(paths), FaaStatsBuilder(paths), RagCorpusBuilder(paths)])
 
 
+def parse_root(argv: list[str] | None = None) -> Path:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Prepare AeroGuard processed datasets.")
+    ap.add_argument("--root", type=Path, default=ROOT, help="project root containing data/")
+    return ap.parse_args(argv).root.resolve()
+
+
 if __name__ == "__main__":
-    build_pipeline().run()
+    build_pipeline(DataPaths(root=parse_root())).run()
