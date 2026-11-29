@@ -1,0 +1,16 @@
+# export_ollama.sh copies this alongside the fused model.
+FROM ./gemma3-1b-f16.gguf
+
+TEMPLATE """{{- range $i, $message := .Messages }}
+{{- if eq $message.Role "user" }}<start_of_turn>user
+{{ if and (eq $i 1) (eq (index $.Messages 0).Role "system") }}{{ (index $.Messages 0).Content }}
+
+{{ end }}{{ $message.Content }}<end_of_turn>
+{{ else if eq $message.Role "assistant" }}<start_of_turn>model
+{{ $message.Content }}<end_of_turn>
+{{ end }}{{ end }}<start_of_turn>model
+{{ .Response }}"""
+
+PARAMETER stop "<end_of_turn>"
+PARAMETER stop "<eos>"
+PARAMETER temperature 0
