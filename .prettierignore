@@ -6,3 +6,6 @@ node_modules/
 package-lock.json
 *.csv
 *.jsonl
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
