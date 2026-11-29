@@ -52,7 +52,7 @@ Reference implementation: `scripts/prepare_data.py` (pure transforms + `DatasetP
 - Each test docstring starts with its TC-ID from `docs/TEST_CASES.md`. Add the row there when you add a test.
 - Full-system E2E tests use a **mocked LLM** (deterministic). Live Ollama tests are marked `llm`.
 - Never merge with failing tests.
-- Lint with **ruff** and format Python with **black** (line length 100, config in `pyproject.toml`). Format Markdown, YAML and JSON (and the future frontend) with **prettier** (`.prettierrc.json`).
+- Lint with **ruff** and format Python with **black** (line length 100, config in `pyproject.toml`). Format Markdown, YAML and JSON (and the frontend) with **prettier** (`.prettierrc.json`).
 - Run `make format` before committing and `make check` before opening a PR. CI runs the same checks.
 
 ## Data rules
@@ -64,18 +64,18 @@ Reference implementation: `scripts/prepare_data.py` (pure transforms + `DatasetP
 
 ## Stack and commands
 
-| Purpose                          | Command                                                                                           |
-| -------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Download data                    | `scripts/download_data.sh`                                                                        |
-| Process data                     | `.venv/bin/python -I scripts/prepare_data.py`                                                     |
-| LLM (inference)                  | `ollama pull qwen3:4b`                                                                            |
-| Lint / format / all checks       | `make lint` · `make format` · `make check`                                                        |
-| Check a PR body                  | `python scripts/check_pr_body.py body.md`                                                         |
-| LoRA (Mac)                       | `mlx_lm.lora --model mlx-community/Qwen3-4B-Instruct-2507-4bit --train --data data/processed/sft` |
-| Install deps                     | `make install` (dev deps + prettier)                                                              |
-| Tests (all / e2e / no real data) | `.venv/bin/python -m pytest` · `-m e2e` · `-m "not data"`                                         |
-| Backend                          | `uvicorn backend.app:app --reload`                                                                |
-| Frontend                         | `cd frontend && npm run dev`                                                                      |
+| Purpose                          | Command                                                   |
+| -------------------------------- | --------------------------------------------------------- |
+| Download data                    | `scripts/download_data.sh`                                |
+| Process data                     | `.venv/bin/python -I scripts/prepare_data.py`             |
+| LLM (inference)                  | `ollama pull gemma3:1b`                                   |
+| Lint / format / all checks       | `make lint` · `make format` · `make check`                |
+| Check a PR body                  | `python scripts/check_pr_body.py body.md`                 |
+| LoRA (Mac)                       | `training/train_lora.sh`                                  |
+| Install deps                     | `make install` (dev deps + prettier)                      |
+| Tests (all / e2e / no real data) | `.venv/bin/python -m pytest` · `-m e2e` · `-m "not data"` |
+| Backend                          | `uvicorn backend.app:app --reload`                        |
+| Frontend                         | `cd frontend && npm run dev`                              |
 
 ## Housekeeping after every task
 

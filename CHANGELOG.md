@@ -6,6 +6,13 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- React Mission Control with telemetry, route updates, decision and fallback status, scenario controls, batch comparison, and replay.
+- 10 Hz kinematic flight simulator, plan ETA and energy estimates, mission acknowledgement, five scenario runs, and JSONL journals.
+- Local `gemma3:1b` through Ollama, BM25 retrieval, six policy cards, structured proposals, independent validation, and deterministic fallback.
+- FastAPI endpoints for the scenario catalogue, live control, timeline streaming, replay, batch evaluation, and incident context.
+- Family-split synthetic SFT data, pending human review packet, and optional MLX/GGUF export scripts.
+- Live baseline results, verification tests, and a three-minute demo runbook with slides.
+
 - Test suite (53 tests): unit tests for pure transforms, integration tests for `DatasetProcessor` classes, CLI end-to-end tests (raw → processed, idempotency, missing-input failure), `scenarios.yaml` contract and safety-invariant checks, real-data smoke tests.
 - `docs/TEST_CASES.md`: test-case catalogue with IDs (implemented and planned).
 - `pyproject.toml` (pytest config, `e2e`/`data` markers), `requirements.txt`.

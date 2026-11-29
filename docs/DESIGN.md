@@ -4,11 +4,11 @@
 
 **Hackathon simplifications (deliberate):**
 
-| Full vision (from idea doc)       | Hackathon build                                            | Why                                                                                             |
-| --------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| PX4 + Gazebo + MAVSDK             | **Python 2D kinematic sim** (point-mass, 10 Hz, sim-time)  | Runs on a laptop in minutes; PX4 is a _stretch_ goal behind the same `MissionAdapter` interface |
-| Fine-tuned Qwen3-4B (TRL on CUDA) | **Qwen3-4B via Ollama + RAG** first; LoRA adapter optional | Ollama is already installed; fine-tune with MLX on the Mac is the "did training help?" slide    |
-| Real vertiport ops data           | Synthetic notices + 5 scripted scenarios                   | Hackathon scope; seeded from NTSB/FAA statistics                                                |
+| Full vision (from idea doc)           | Hackathon build                                           | Why                                                                                             |
+| ------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| PX4 + Gazebo + MAVSDK                 | **Python 2D kinematic sim** (point-mass, 10 Hz, sim-time) | Runs on a laptop in minutes; PX4 is a _stretch_ goal behind the same `MissionAdapter` interface |
+| Local model with optional fine-tuning | **Gemma 3 1B via Ollama + retrieval**                     | Uses the installed model for the demo. MLX LoRA is an optional experiment after label review.   |
+| Real vertiport ops data               | Synthetic notices + 5 scripted scenarios                  | Hackathon scope; seeded from NTSB/FAA statistics                                                |
 
 The LLM **never flies the aircraft.** It picks a plan ID, or defers. The numerical planner, validator, fallback and controller own the safety-critical parts.
 
@@ -23,7 +23,7 @@ The LLM **never flies the aircraft.** It picks a plan ID, or defers. The numeric
 | FAA Pilot Incapacitation | `data/raw/faa_incap/pilot_incapacitation.xlsx`   | 1,134 cases (1997–2021)          | `data/processed/faa_incap_stats.json` — 581 "In Route", 304 diversions, 483 full incapacitation                             | Scenario weighting, pitch statistics                                                          |
 | Scenarios (ours)         | `data/scenarios/scenarios.yaml`                  | 5 scenarios                      | —                                                                                                                           | Demo runs and evaluation                                                                      |
 
-Reproduce: `scripts/download_data.sh && .venv/bin/python scripts/prepare_data.py`
+Reproduce: `scripts/download_data.sh && .venv/bin/.venv/bin/python -I scripts/prepare_data.py`
 
 ```mermaid
 flowchart LR
@@ -52,7 +52,7 @@ flowchart TD
     D --> D1["1.1 Download ✅"]
     D --> D2["1.2 Prepare: RAG corpus, NTSB seeds, FAA stats ✅"]
     D --> D3["1.3 Scenario YAML ✅"]
-    D --> D4["1.4 SFT example generator (rule oracle, ~300 rows)"]
+    D --> D4["1.5 SFT example generator (rule oracle, ~300 rows)"]
 
     SIM --> S1["2.1 Kinematic aircraft model"]
     SIM --> S2["2.2 Scenario runner + event injector"]
@@ -78,7 +78,7 @@ flowchart TD
 
     EV --> E1["6.1 Batch eval: rules vs LLM vs LLM+LoRA"]
     EV --> E2["6.2 Metrics table"]
-    EV --> E3["6.3 Demo script + slides"]
+    EV --> E3["6.4 Demo script + slides"]
 ```
 
 **Team split (4 people) and 48h timeline**
@@ -120,7 +120,7 @@ flowchart TB
     subgraph AIW["LLM Worker (separate process)"]
         RET["BM25 Retriever"]
         PB["Prompt Builder"]
-        OL["Ollama · qwen3:4b (+ LoRA)"]
+        OL["Ollama · gemma3:1b (+ LoRA)"]
     end
 
     subgraph SIMS["Simulation"]
@@ -156,7 +156,7 @@ flowchart TB
     DATA --> RET
 ```
 
-**Key rule:** the LLM call is async with a wall-clock deadline. The sim clock and watchdog never wait for it.
+**Key rule:** the LLM call is async with a wall-clock deadline. The live sim clock and watchdog keep running. The headless benchmark holds at each decision point for comparable inputs.
 
 ---
 
@@ -231,7 +231,7 @@ erDiagram
 }
 ```
 
-**SFT row** (`data/processed/sft/{train,valid}.jsonl`): MLX chat format `{"messages": [system, user, assistant]}` (same content as the idea doc's prompt/completion example). Labels come from a **rule oracle** over the scenario facts and are reviewed by a person. Plan names and ordering are shuffled. Train/val is split **by scenario family**.
+**SFT row** (`training/sft/{train,valid}.jsonl`): MLX chat format `{"messages": [system, user, assistant]}` (same content as the idea doc's prompt/completion example). Labels come from a **rule oracle** over the scenario facts. A 60-row human review packet is pending. Plan names and ordering are shuffled. Train/val is split **by scenario family**.
 
 **Run log** (`runs/<run_id>.jsonl`): one line per state tick, decision, validation and adapter acknowledgement. This log feeds replay and the metrics.
 
@@ -239,7 +239,7 @@ erDiagram
 
 ## 5. System Design
 
-**Stack:** Python 3.12 · FastAPI · uvicorn · `rank_bm25` · `ollama` Python client · pydantic | React 18 + Vite + TypeScript · react-leaflet · Tailwind · Zustand.
+**Stack:** Python 3.12 · FastAPI · uvicorn · BM25 · HTTPX · pydantic | React 18 + Vite + TypeScript · react-leaflet · Tailwind · Zustand.
 
 **REST API**
 
@@ -249,6 +249,7 @@ erDiagram
 | POST   | `/api/runs` `{scenario_id, mode: rules\|llm\|llm_lora, speed}`     | Start a run → `run_id`                                 |
 | POST   | `/api/runs/{id}/control` `{action: pause\|resume\|inject, event?}` | Demo controls and live event injection                 |
 | GET    | `/api/runs/{id}`                                                   | Final summary and metrics                              |
+| GET    | `/api/runs/{id}/replay`                                            | Recorded run messages                                  |
 | POST   | `/api/eval` `{modes[], scenario_ids[]}`                            | Batch evaluation (headless, fast-forward)              |
 | GET    | `/api/cases?category=`                                             | NTSB case cards for the "real-world inspiration" panel |
 
@@ -257,7 +258,7 @@ erDiagram
 **Validator checks (deterministic, in order):**
 
 1. Valid JSON matching the schema
-2. `state_version` within 2 of latest (otherwise stale)
+2. Echo the request version exactly and require it to be within 2 of the latest version
 3. `plan_id` is one of the candidates
 4. Plan is still reachable from the latest state, with `energy_end_pct ≥ reserve`
 5. Target site is **confirmed** ready (never assume unknown readiness)
@@ -339,7 +340,7 @@ flowchart LR
     subgraph GEN["Generation"]
         SYS["System prompt: pick a supplied plan or defer; unknown means unknown; JSON only"]
         TPL["Chat template"]
-        M["qwen3:4b-instruct via Ollama, temp 0, format = JSON schema"]
+        M["gemma3:1b via Ollama, temp 0, format = JSON schema"]
         LORA["LoRA adapter (optional, trained with MLX)"]
     end
 
@@ -372,13 +373,13 @@ flowchart LR
     GEN2 --> OR["Rule oracle labels"]
     OR --> REV["Human review (spot-check 20%)"]
     REV --> SPLIT["Split by scenario family"]
-    SPLIT --> TRL["mlx_lm.lora on Qwen3-4B-Instruct-2507-4bit"]
-    TRL --> AD["flight_adapter/"]
+    SPLIT --> TRL["mlx_lm.lora on Gemma 3 1B IT"]
+    TRL --> AD["training/artifacts/"]
     AD --> GGUF["Merge, convert to GGUF, Ollama Modelfile"]
     GGUF --> EVAL["Same eval harness: rules vs llm vs llm_lora"]
 ```
 
-**Why an LLM at all, if rules exist?** Notices arrive as free text ("pad B cleared for ops at 14:05", "B ramp blocked"). The model turns messy text plus procedures into a choice and cites its evidence. Rules alone need every notice phrasing to be pre-structured. The demo shows a paraphrased notice that the `rules` mode misreads and the LLM gets right. The validator still catches the LLM when it is wrong.
+**Decision experiment.** Gemma receives free-text notices, retrieved passages, and structured readiness and energy facts. Its output format restricts plan IDs to eligible candidates from the request. The independent validator checks the latest facts before executing a choice. Both modes use the same scripted notices and conditions. The [recorded benchmark](../runs/eval_gemma3_1b.json) reports proposal acceptance separately from the resulting flight outcome.
 
 ---
 
@@ -461,18 +462,13 @@ flowchart TD
 
 ## 9. Demo Script (3 minutes)
 
-1. **Hook (20 s):** "1,134 pilot incapacitation cases in FAA records, 581 of them in cruise. In a single-pilot eVTOL, who lands the aircraft?"
-2. **S1 live (60 s):** pilot goes unresponsive, destination closes, the AI picks B, the validator accepts, the route redraws, the aircraft lands.
-3. **S3 (30 s):** ATC is lost but the pilot is fine → the AI does **not** take over.
-4. **Live inject (30 s):** close site B mid-flight → the AI re-plans to C (S4).
-5. **Safety net (20 s):** an S2 run where the LLM assumes unknown readiness → the validator rejects and the fallback flies.
-6. **Results page (20 s):** rules vs LLM vs LLM+LoRA.
+See the [three-minute runbook](DEMO.md) and [demo slides](DEMO_SLIDES.md) for timed cues and scenario expectations.
 
 ## 10. Risks
 
 | Risk                         | Mitigation                                                                                     |
 | ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| LLM slow on a laptop         | `qwen3:4b` Q4 in Ollama; 3 s deadline; fallback covers misses                                  |
+| LLM slow on a laptop         | `gemma3:1b` in Ollama; 3 s deadline; fallback covers misses                                    |
 | Malformed JSON               | Ollama `format` schema + parse guard → fallback                                                |
 | LoRA training time or disk   | MLX 4-bit QLoRA on the laptop; if short on time, ship base+RAG and show LoRA as future work    |
 | Overclaiming safety          | Say "simulation research prototype" on every slide; the LLM only chooses among validated plans |
@@ -480,7 +476,7 @@ flowchart TD
 
 ## Testing
 
-Test catalogue with IDs, levels and status: [`docs/TEST_CASES.md`](TEST_CASES.md). Currently 72 tests across unit, integration, CLI E2E, scenario contracts and the PR-body gate. Quality gates: ruff, black, prettier (`make check`); PR review uses the judge rubric in [`docs/PR_REVIEW_RUBRIC.md`](PR_REVIEW_RUBRIC.md). Full-system E2E tests use a mocked LLM; live Ollama runs are manual.
+Test catalogue with IDs, levels and status: [`docs/TEST_CASES.md`](TEST_CASES.md). The suite covers data preparation, scenario contracts, decision validation, simulation, API, training fixtures, and UI. Quality gates: ruff, black, prettier (`make check`); PR review uses the judge rubric in [`docs/PR_REVIEW_RUBRIC.md`](PR_REVIEW_RUBRIC.md). Full-system E2E tests use a mocked LLM; live Ollama runs are manual.
 
 ## Repo Layout (target)
 

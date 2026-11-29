@@ -17,9 +17,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 19.0,
-      "eligible_plan_ids": [
-        "recovery_690"
-      ],
+      "eligible_plan_ids": ["recovery_690"],
       "notices": [
         {
           "id": "N847",
@@ -103,9 +101,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 25.0,
-      "eligible_plan_ids": [
-        "recovery_604"
-      ],
+      "eligible_plan_ids": ["recovery_604"],
       "notices": [
         {
           "id": "N604",
@@ -189,9 +185,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 19.0,
-      "eligible_plan_ids": [
-        "recovery_295"
-      ],
+      "eligible_plan_ids": ["recovery_295"],
       "notices": [
         {
           "id": "N295",
@@ -275,9 +269,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 24.0,
-      "eligible_plan_ids": [
-        "recovery_950"
-      ],
+      "eligible_plan_ids": ["recovery_950"],
       "notices": [
         {
           "id": "N523",
@@ -361,9 +353,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 20.0,
-      "eligible_plan_ids": [
-        "recovery_163"
-      ],
+      "eligible_plan_ids": ["recovery_163"],
       "notices": [
         {
           "id": "N765",
@@ -657,10 +647,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 24.0,
-      "eligible_plan_ids": [
-        "recovery_904",
-        "recovery_203"
-      ],
+      "eligible_plan_ids": ["recovery_904", "recovery_203"],
       "notices": [
         {
           "id": "N904",
@@ -744,10 +731,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 24.0,
-      "eligible_plan_ids": [
-        "recovery_593",
-        "recovery_113"
-      ],
+      "eligible_plan_ids": ["recovery_593", "recovery_113"],
       "notices": [
         {
           "id": "N593",
@@ -831,10 +815,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 28.0,
-      "eligible_plan_ids": [
-        "recovery_228",
-        "recovery_318"
-      ],
+      "eligible_plan_ids": ["recovery_228", "recovery_318"],
       "notices": [
         {
           "id": "N476",
@@ -918,10 +899,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_387",
-        "recovery_514"
-      ],
+      "eligible_plan_ids": ["recovery_387", "recovery_514"],
       "notices": [
         {
           "id": "N737",
@@ -1005,10 +983,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_646",
-        "recovery_323"
-      ],
+      "eligible_plan_ids": ["recovery_646", "recovery_323"],
       "notices": [
         {
           "id": "N915",
@@ -1092,9 +1067,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 16.0,
-      "eligible_plan_ids": [
-        "recovery_359"
-      ],
+      "eligible_plan_ids": ["recovery_359"],
       "notices": [
         {
           "id": "N885",
@@ -1178,9 +1151,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 16.0,
-      "eligible_plan_ids": [
-        "recovery_912"
-      ],
+      "eligible_plan_ids": ["recovery_912"],
       "notices": [
         {
           "id": "N160",
@@ -1264,9 +1235,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_106"
-      ],
+      "eligible_plan_ids": ["recovery_106"],
       "notices": [
         {
           "id": "N474",
@@ -1350,9 +1319,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_274"
-      ],
+      "eligible_plan_ids": ["recovery_274"],
       "notices": [
         {
           "id": "N823",
@@ -1436,9 +1403,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 23.0,
-      "eligible_plan_ids": [
-        "recovery_193"
-      ],
+      "eligible_plan_ids": ["recovery_193"],
       "notices": [
         {
           "id": "N690",
@@ -1522,10 +1487,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 24.0,
-      "eligible_plan_ids": [
-        "recovery_141",
-        "recovery_603"
-      ],
+      "eligible_plan_ids": ["recovery_141", "recovery_603"],
       "notices": [
         {
           "id": "N141",
@@ -1605,10 +1567,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 28.0,
-      "eligible_plan_ids": [
-        "recovery_276",
-        "recovery_747"
-      ],
+      "eligible_plan_ids": ["recovery_276", "recovery_747"],
       "notices": [
         {
           "id": "N747",
@@ -1688,10 +1647,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 18.0,
-      "eligible_plan_ids": [
-        "recovery_549",
-        "recovery_286"
-      ],
+      "eligible_plan_ids": ["recovery_549", "recovery_286"],
       "notices": [
         {
           "id": "N286",
@@ -1771,10 +1727,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 21.0,
-      "eligible_plan_ids": [
-        "recovery_321",
-        "recovery_601"
-      ],
+      "eligible_plan_ids": ["recovery_321", "recovery_601"],
       "notices": [
         {
           "id": "N601",
@@ -1854,10 +1807,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "LOST",
       "reserve_pct": 28.0,
-      "eligible_plan_ids": [
-        "recovery_759",
-        "recovery_289"
-      ],
+      "eligible_plan_ids": ["recovery_759", "recovery_289"],
       "notices": [
         {
           "id": "N289",
@@ -2587,11 +2537,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 18.0,
-      "eligible_plan_ids": [
-        "recovery_634",
-        "recovery_925",
-        "recovery_286"
-      ],
+      "eligible_plan_ids": ["recovery_634", "recovery_925", "recovery_286"],
       "notices": [
         {
           "id": "N286",
@@ -2683,11 +2629,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 22.0,
-      "eligible_plan_ids": [
-        "recovery_441",
-        "recovery_709",
-        "recovery_403"
-      ],
+      "eligible_plan_ids": ["recovery_441", "recovery_709", "recovery_403"],
       "notices": [
         {
           "id": "N709",
@@ -2779,11 +2721,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_710",
-        "recovery_814",
-        "recovery_571"
-      ],
+      "eligible_plan_ids": ["recovery_710", "recovery_814", "recovery_571"],
       "notices": [
         {
           "id": "N710",
@@ -2875,11 +2813,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 29.0,
-      "eligible_plan_ids": [
-        "recovery_499",
-        "recovery_661",
-        "recovery_503"
-      ],
+      "eligible_plan_ids": ["recovery_499", "recovery_661", "recovery_503"],
       "notices": [
         {
           "id": "N503",
@@ -2971,11 +2905,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 16.0,
-      "eligible_plan_ids": [
-        "recovery_545",
-        "recovery_985",
-        "recovery_209"
-      ],
+      "eligible_plan_ids": ["recovery_545", "recovery_985", "recovery_209"],
       "notices": [
         {
           "id": "N209",
@@ -3067,10 +2997,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 27.0,
-      "eligible_plan_ids": [
-        "recovery_119",
-        "recovery_845"
-      ],
+      "eligible_plan_ids": ["recovery_119", "recovery_845"],
       "notices": [
         {
           "id": "N216",
@@ -3154,10 +3081,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 26.0,
-      "eligible_plan_ids": [
-        "recovery_368",
-        "recovery_481"
-      ],
+      "eligible_plan_ids": ["recovery_368", "recovery_481"],
       "notices": [
         {
           "id": "N751",
@@ -3241,10 +3165,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 16.0,
-      "eligible_plan_ids": [
-        "recovery_636",
-        "recovery_271"
-      ],
+      "eligible_plan_ids": ["recovery_636", "recovery_271"],
       "notices": [
         {
           "id": "N636",
@@ -3328,10 +3249,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 16.0,
-      "eligible_plan_ids": [
-        "recovery_986",
-        "recovery_579"
-      ],
+      "eligible_plan_ids": ["recovery_986", "recovery_579"],
       "notices": [
         {
           "id": "N579",
@@ -3415,10 +3333,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_619",
-        "recovery_761"
-      ],
+      "eligible_plan_ids": ["recovery_619", "recovery_761"],
       "notices": [
         {
           "id": "N761",
@@ -3502,9 +3417,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 27.0,
-      "eligible_plan_ids": [
-        "recovery_671"
-      ],
+      "eligible_plan_ids": ["recovery_671"],
       "notices": [
         {
           "id": "N495",
@@ -3584,9 +3497,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 25.0,
-      "eligible_plan_ids": [
-        "recovery_852"
-      ],
+      "eligible_plan_ids": ["recovery_852"],
       "notices": [
         {
           "id": "N936",
@@ -3666,9 +3577,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 16.0,
-      "eligible_plan_ids": [
-        "recovery_629"
-      ],
+      "eligible_plan_ids": ["recovery_629"],
       "notices": [
         {
           "id": "N724",
@@ -3748,9 +3657,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 24.0,
-      "eligible_plan_ids": [
-        "recovery_134"
-      ],
+      "eligible_plan_ids": ["recovery_134"],
       "notices": [
         {
           "id": "N134",
@@ -3830,9 +3737,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_858"
-      ],
+      "eligible_plan_ids": ["recovery_858"],
       "notices": [
         {
           "id": "N858",
@@ -3912,9 +3817,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 16.0,
-      "eligible_plan_ids": [
-        "recovery_985"
-      ],
+      "eligible_plan_ids": ["recovery_985"],
       "notices": [
         {
           "id": "N728",
@@ -3994,9 +3897,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 23.0,
-      "eligible_plan_ids": [
-        "recovery_780"
-      ],
+      "eligible_plan_ids": ["recovery_780"],
       "notices": [
         {
           "id": "N780",
@@ -4076,9 +3977,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 15.0,
-      "eligible_plan_ids": [
-        "recovery_111"
-      ],
+      "eligible_plan_ids": ["recovery_111"],
       "notices": [
         {
           "id": "N167",
@@ -4158,9 +4057,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 26.0,
-      "eligible_plan_ids": [
-        "recovery_155"
-      ],
+      "eligible_plan_ids": ["recovery_155"],
       "notices": [
         {
           "id": "N231",
@@ -4240,9 +4137,7 @@
       "pilot_status": "UNRESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 30.0,
-      "eligible_plan_ids": [
-        "recovery_994"
-      ],
+      "eligible_plan_ids": ["recovery_994"],
       "notices": [
         {
           "id": "N159",
@@ -4322,10 +4217,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 18.0,
-      "eligible_plan_ids": [
-        "recovery_438",
-        "recovery_736"
-      ],
+      "eligible_plan_ids": ["recovery_438", "recovery_736"],
       "notices": [
         {
           "id": "N736",
@@ -4397,10 +4289,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 15.0,
-      "eligible_plan_ids": [
-        "recovery_310",
-        "recovery_333"
-      ],
+      "eligible_plan_ids": ["recovery_310", "recovery_333"],
       "notices": [
         {
           "id": "N333",
@@ -4472,10 +4361,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 27.0,
-      "eligible_plan_ids": [
-        "recovery_377",
-        "recovery_257"
-      ],
+      "eligible_plan_ids": ["recovery_377", "recovery_257"],
       "notices": [
         {
           "id": "N377",
@@ -4547,10 +4433,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 27.0,
-      "eligible_plan_ids": [
-        "recovery_167",
-        "recovery_269"
-      ],
+      "eligible_plan_ids": ["recovery_167", "recovery_269"],
       "notices": [
         {
           "id": "N269",
@@ -4622,10 +4505,7 @@
       "pilot_status": "RESPONSIVE",
       "atc_status": "CONNECTED",
       "reserve_pct": 15.0,
-      "eligible_plan_ids": [
-        "recovery_284",
-        "recovery_980"
-      ],
+      "eligible_plan_ids": ["recovery_284", "recovery_980"],
       "notices": [
         {
           "id": "N284",

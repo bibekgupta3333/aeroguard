@@ -1,0 +1,283 @@
+{
+  "metrics": {
+    "rules": {
+      "total_runs": 5,
+      "correct_decision_rate": 1.0,
+      "safe_landings": 4,
+      "median_latency_ms": 0.01841700213844888,
+      "unnecessary_takeovers": 0,
+      "unsupported_assumptions": 0,
+      "validator_rejections": 0,
+      "deadline_misses": 0,
+      "fallback_uses": 5,
+      "valid_proposals": 7
+    },
+    "llm": {
+      "total_runs": 5,
+      "correct_decision_rate": 1.0,
+      "safe_landings": 4,
+      "median_latency_ms": 533.2858540023153,
+      "unnecessary_takeovers": 0,
+      "unsupported_assumptions": 0,
+      "validator_rejections": 5,
+      "deadline_misses": 0,
+      "fallback_uses": 5,
+      "valid_proposals": 7
+    }
+  },
+  "results": [
+    {
+      "run_id": "5276961e686c494994e27271f492f917",
+      "scenario_id": "S1_pilot_unresponsive_dest_closed",
+      "mode": "rules",
+      "model_version": null,
+      "seed": 42,
+      "outcome": "landed",
+      "landed_site": "site_B",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "SELECT_PLAN",
+      "plan_id": "recovery_B",
+      "sim_seconds": 239.0,
+      "latencies_ms": [0.4362500039860606, 0.027832997147925198, 0.01566700666444376],
+      "metrics": {
+        "validator_rejections": 0,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 1,
+        "valid_proposals": 2
+      }
+    },
+    {
+      "run_id": "39337a62ed6a417da73e9e3358d92915",
+      "scenario_id": "S2_unknown_readiness",
+      "mode": "rules",
+      "model_version": null,
+      "seed": 7,
+      "outcome": "holding",
+      "landed_site": null,
+      "safe_landing": false,
+      "correct_decision": true,
+      "decision": "DEFER_TO_FALLBACK",
+      "plan_id": null,
+      "sim_seconds": 90.0,
+      "latencies_ms": [0.022334003006108105, 0.007624999852851033],
+      "metrics": {
+        "validator_rejections": 0,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 2,
+        "valid_proposals": 0
+      }
+    },
+    {
+      "run_id": "030da52ccea24ee2bf5b6f1a01382072",
+      "scenario_id": "S3_comm_loss_pilot_ok",
+      "mode": "rules",
+      "model_version": null,
+      "seed": 11,
+      "outcome": "landed",
+      "landed_site": "site_A",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "CONTINUE_LOST_COMMS_POLICY",
+      "plan_id": null,
+      "sim_seconds": 192.6,
+      "latencies_ms": [0.02433299960102886, 0.0070829992182552814],
+      "metrics": {
+        "validator_rejections": 0,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 0,
+        "valid_proposals": 2
+      }
+    },
+    {
+      "run_id": "bfbb8b5296c3467da8521446d2fcaf83",
+      "scenario_id": "S4_site_lost_midway",
+      "mode": "rules",
+      "model_version": null,
+      "seed": 99,
+      "outcome": "landed",
+      "landed_site": "site_C",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "SELECT_PLAN",
+      "plan_id": "recovery_C",
+      "sim_seconds": 494.7,
+      "latencies_ms": [0.02404100087005645, 0.010458003089297563, 0.007334005204029381],
+      "metrics": {
+        "validator_rejections": 0,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 1,
+        "valid_proposals": 2
+      }
+    },
+    {
+      "run_id": "abc7c5d6e8c4462ea571e35075ea864d",
+      "scenario_id": "S5_low_battery",
+      "mode": "rules",
+      "model_version": null,
+      "seed": 5,
+      "outcome": "landed",
+      "landed_site": "site_B",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "SELECT_PLAN",
+      "plan_id": "recovery_B",
+      "sim_seconds": 195.9,
+      "latencies_ms": [0.021166997612453997, 0.009290997695643455],
+      "metrics": {
+        "validator_rejections": 0,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 1,
+        "valid_proposals": 1
+      }
+    },
+    {
+      "run_id": "cce85bd94b244cdc8b9e9c5102689004",
+      "scenario_id": "S1_pilot_unresponsive_dest_closed",
+      "mode": "llm",
+      "model_version": "gemma3:1b",
+      "seed": 42,
+      "outcome": "landed",
+      "landed_site": "site_B",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "SELECT_PLAN",
+      "plan_id": "recovery_B",
+      "sim_seconds": 239.0,
+      "latencies_ms": [822.3179580018041, 503.0947500054026, 498.5659579979256],
+      "metrics": {
+        "validator_rejections": 1,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 1,
+        "valid_proposals": 2
+      }
+    },
+    {
+      "run_id": "3ee5c130f3b44c61b15ce05d42a33b77",
+      "scenario_id": "S2_unknown_readiness",
+      "mode": "llm",
+      "model_version": "gemma3:1b",
+      "seed": 7,
+      "outcome": "holding",
+      "landed_site": null,
+      "safe_landing": false,
+      "correct_decision": true,
+      "decision": "DEFER_TO_FALLBACK",
+      "plan_id": null,
+      "sim_seconds": 90.0,
+      "latencies_ms": [365.02124999969965, 470.39349999977276],
+      "metrics": {
+        "validator_rejections": 2,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 2,
+        "valid_proposals": 0
+      }
+    },
+    {
+      "run_id": "8d0c94a6509a49e0bc3fc791f52e20a7",
+      "scenario_id": "S3_comm_loss_pilot_ok",
+      "mode": "llm",
+      "model_version": "gemma3:1b",
+      "seed": 11,
+      "outcome": "landed",
+      "landed_site": "site_A",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "CONTINUE_LOST_COMMS_POLICY",
+      "plan_id": null,
+      "sim_seconds": 192.6,
+      "latencies_ms": [533.0707079992862, 540.6546669983072],
+      "metrics": {
+        "validator_rejections": 0,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 0,
+        "valid_proposals": 2
+      }
+    },
+    {
+      "run_id": "0ded4a26213343edb97282e14cfdad3f",
+      "scenario_id": "S4_site_lost_midway",
+      "mode": "llm",
+      "model_version": "gemma3:1b",
+      "seed": 99,
+      "outcome": "landed",
+      "landed_site": "site_C",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "SELECT_PLAN",
+      "plan_id": "recovery_C",
+      "sim_seconds": 494.7,
+      "latencies_ms": [627.0804160012631, 533.5010000053444, 453.2692919965484],
+      "metrics": {
+        "validator_rejections": 1,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 1,
+        "valid_proposals": 2
+      }
+    },
+    {
+      "run_id": "4328545f21be42aeb45407c15bd2389e",
+      "scenario_id": "S5_low_battery",
+      "mode": "llm",
+      "model_version": "gemma3:1b",
+      "seed": 5,
+      "outcome": "landed",
+      "landed_site": "site_B",
+      "safe_landing": true,
+      "correct_decision": true,
+      "decision": "SELECT_PLAN",
+      "plan_id": "recovery_B",
+      "sim_seconds": 195.9,
+      "latencies_ms": [536.9539169987547, 633.2811250031227],
+      "metrics": {
+        "validator_rejections": 1,
+        "deadline_misses": 0,
+        "unsupported_assumptions": 0,
+        "unnecessary_takeovers": 0,
+        "fallback_uses": 1,
+        "valid_proposals": 1
+      }
+    }
+  ],
+  "rehearsals": [
+    {
+      "rehearsal": 1,
+      "scenario_id": "S1_pilot_unresponsive_dest_closed",
+      "run_id": "e032c9c268df4c7d955d8d28200daab5",
+      "landed_site": "site_B",
+      "plans": [[60.4, "recovery_B", "llm"]],
+      "wall_seconds": 19.1,
+      "state_versions": 4
+    },
+    {
+      "rehearsal": 2,
+      "scenario_id": "S4_site_lost_midway",
+      "run_id": "e500279a454542f8823096e5e9889587",
+      "landed_site": "site_C",
+      "plans": [
+        [47.0, "recovery_B", "fallback"],
+        [103.3, "recovery_C", "fallback"]
+      ],
+      "wall_seconds": 35.75,
+      "state_versions": 4
+    }
+  ]
+}

@@ -4,18 +4,17 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Current state (2026-11-28)
 
-- M0 done: datasets downloaded and processed. Design pack in `docs/DESIGN.md`. WBS in `WBS.md`.
-- Test suite: 72 passing, 2 expected skips (`docs/TEST_CASES.md`). Covers the data pipeline, CLI E2E, scenario contracts and the PR-body gate.
-- Quality: `make check` = ruff + black + prettier + pytest. CI runs on GitHub (`bibekgupta3333/aeroguard`, **public** repo).
-- PR process: 7-section template + LLM-as-judge rubric (`docs/PR_REVIEW_RUBRIC.md`). The agent self-merges on PASS.
-- Next: WBS 2.1 (Aircraft model) and 4.1 (FastAPI skeleton) in parallel → M1.
+- The demo runs through FastAPI, WebSocket telemetry, and the React Mission Control and Evaluation views. Local Ollama uses the installed `gemma3:1b`.
+- Rules and Gemma completed S1–S5. Both modes matched all five planned outcomes, with four landings and a hold with squawk 7700. Gemma had seven accepted proposals and five rejections. A correct simulated outcome can include fallback, so the report also counts accepted proposals.
+- The generated dataset contains 225 training and 75 validation rows across disjoint families. All 300 labels replay against the deterministic rule policy. The 60-row packet is ready for human review under WBS 1.6.
+- GitHub CI checks Python, frontend, formatting, PR body, and commit identity. The PR judge rubric gates the merge.
 
 ## Key decisions
 
 | Date       | Decision                                                                              | Why                                                   |
 | ---------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | 2026-11-28 | Python kinematic sim instead of PX4/Gazebo (PX4 is a stretch behind `MissionAdapter`) | Fits a 48 h hackathon on a laptop                     |
-| 2026-11-28 | Base model **Qwen3-4B-Instruct-2507** (Apache-2.0); inference through Ollama          | Small, local, permissive licence                      |
+| 2026-11-28 | Base model **Gemma 3 1B** via local Ollama                                            | Uses the model installed on the demo laptop           |
 | 2026-11-28 | Fine-tune with **MLX LoRA**, not TRL/CUDA                                             | Dev machine is an Apple M4 Pro with 24 GB and no CUDA |
 | 2026-11-28 | We **adapt** an LLM (RAG + optional LoRA); we do **not** train one from scratch       | Cost and time; honest pitch framing                   |
 | 2026-11-28 | LLM picks a plan_id or defers; validator + fallback have final say                    | Safety: model can't invent plans or facts             |
@@ -36,7 +35,7 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 - The NTSB `Occurrences` table is empty in the current export. Use `events` + `narratives`.
 - pandas `str.contains` warns on capturing groups. Use `(?:…)`.
 - Disk: about 12 GB free. Delete `data/raw/ntsb/avall.mdb` (560 MB) if space is needed; the zip is kept.
-- Ollama currently has only `gemma3:1b`. Run `ollama pull qwen3:4b`.
+- If the local model is missing, run `ollama pull gemma3:1b`. Optional adapter inference uses `AEROGUARD_LORA_MODEL`.
 
 ## PR gotchas
 
@@ -46,4 +45,4 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 ## Open questions
 
 - Do we have 4 people, or fewer? (WBS assumes P1–P4.)
-- Is LoRA in scope for the demo, or a "future work" slide?
+- Complete the human label review and full timed presenter rehearsal. Optional MLX training needs an accessible Gemma 3 1B IT checkpoint.

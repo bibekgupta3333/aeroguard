@@ -73,51 +73,47 @@ flowchart TB
 | TC-PR-10 | Empty / inline / tilde mermaid                   | Empty and inline rejected; `~~~mermaid` accepted | `test_mermaid_fence_must_be_real_and_non_empty`           | ✅     |
 | TC-PR-11 | `## Changelog ##`                                | Accepted                                         | `test_trailing_hashes_in_heading_allowed`                 | ✅     |
 
-## 4. Planned — add with each WBS task
+## 4. Simulator, decision, and runtime verification
 
 ### Simulator and planner (WBS 2.x)
 
 | ID        | Case                                              | Expected                                                  | Status |
 | --------- | ------------------------------------------------- | --------------------------------------------------------- | ------ |
-| TC-SIM-01 | Straight cruise for 10 s at 60 m/s                | ≈600 m travelled ± 1%                                     | ⬜     |
-| TC-SIM-02 | Battery drains over time                          | Monotonic decrease; never < 0                             | ⬜     |
+| TC-SIM-01 | Straight cruise for 10 s at 60 m/s                | ≈600 m travelled ± 1%                                     | ✅     |
+| TC-SIM-02 | Battery drains over time                          | Monotonic decrease; never < 0                             | ✅     |
 | TC-SIM-03 | Event injected at sim t=45 with clock at 2× speed | Fires at sim 45 s, not wall-clock 45 s                    | ⬜     |
-| TC-SIM-04 | Same seed, same decisions                         | Identical trajectory                                      | ⬜     |
-| TC-PLN-01 | ETA and energy for each site                      | Matches the haversine/energy formula                      | ⬜     |
-| TC-PLN-02 | Site beyond energy reach                          | `reachable=false`                                         | ⬜     |
-| TC-ADP-01 | Adapter acknowledges a mission                    | Returns ack; runner logs `plan_active` only after the ack | ⬜     |
+| TC-SIM-04 | Same seed, same decisions                         | Identical trajectory                                      | ✅     |
+| TC-PLN-01 | ETA and energy for each site                      | Matches the haversine/energy formula                      | ✅     |
+| TC-PLN-02 | Site beyond energy reach                          | `reachable=false`                                         | ✅     |
+| TC-ADP-01 | Adapter acknowledges a mission                    | Returns ack; runner logs `plan_active` only after the ack | ✅     |
 
 ### Decision layer (WBS 3.x)
 
-| ID        | Case                                                 | Expected                                                 | Status |
-| --------- | ---------------------------------------------------- | -------------------------------------------------------- | ------ |
-| TC-VAL-01 | Malformed JSON                                       | Rejected → fallback                                      | ⬜     |
-| TC-VAL-02 | `plan_id` not among the candidates                   | Rejected                                                 | ⬜     |
-| TC-VAL-03 | Stale `state_version` (more than 2 behind)           | Rejected                                                 | ⬜     |
-| TC-VAL-04 | Plan ends below the battery reserve                  | Rejected                                                 | ⬜     |
-| TC-VAL-05 | Site readiness unknown                               | Rejected                                                 | ⬜     |
-| TC-VAL-06 | Cited evidence id doesn't exist                      | Rejected                                                 | ⬜     |
-| TC-VAL-07 | Valid proposal                                       | Accepted                                                 | ⬜     |
-| TC-FB-01  | Fallback picks the nearest confirmed, reachable site | Correct site                                             | ⬜     |
-| TC-FB-02  | No confirmed, reachable site                         | Loiter in the safe pattern                               | ⬜     |
-| TC-LLM-01 | Ollama slower than the 3 s deadline                  | Returns a timeout; sim keeps ticking                     | ⬜     |
-| TC-LLM-02 | Ollama not running                                   | Graceful error → fallback                                | ⬜     |
-| TC-RET-01 | Query "pilot incapacitated"                          | Top-4 retrieved passages are non-empty and tagged P1..P4 | ⬜     |
-| TC-RUL-01 | `RuleDecider` on S1–S5                               | Matches `expected` in scenarios.yaml                     | ⬜     |
+| ID        | Case                                                 | Expected                                             | Status |
+| --------- | ---------------------------------------------------- | ---------------------------------------------------- | ------ |
+| TC-VAL-01 | Malformed JSON                                       | Rejected → fallback                                  | ✅     |
+| TC-VAL-02 | `plan_id` not among the candidates                   | Rejected                                             | ✅     |
+| TC-VAL-03 | Stale `state_version` (more than 2 behind)           | Rejected                                             | ✅     |
+| TC-VAL-04 | Plan ends below the battery reserve                  | Rejected                                             | ✅     |
+| TC-VAL-05 | Site readiness unknown                               | Rejected                                             | ✅     |
+| TC-VAL-06 | Cited evidence id doesn't exist                      | Rejected                                             | ✅     |
+| TC-VAL-07 | Valid proposal                                       | Accepted                                             | ✅     |
+| TC-FB-01  | Fallback picks the nearest confirmed, reachable site | Correct site                                         | ✅     |
+| TC-FB-02  | No confirmed, reachable site                         | Loiter in the safe pattern                           | ✅     |
+| TC-LLM-01 | Ollama slower than the 3 s deadline                  | Returns a timeout; sim keeps ticking                 | ✅     |
+| TC-LLM-02 | Ollama not running                                   | Graceful error → fallback                            | ✅     |
+| TC-RET-01 | Query "pilot incapacitated"                          | Relevant IDs and their source text appear in context | ✅     |
+| TC-RUL-01 | `RuleDecider` on S1–S5                               | Matches `expected` in scenarios.yaml                 | ✅     |
 
-### API and full-system E2E (WBS 4.x, 6.x)
+### Live runner, API, and evaluation
 
-| ID        | Case                                           | Expected                                                                                      | Status |
-| --------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- | ------ |
-| TC-API-01 | `GET /api/scenarios`                           | 5 scenarios                                                                                   | ⬜     |
-| TC-API-02 | `POST /api/runs` with an unknown scenario      | 404                                                                                           | ⬜     |
-| TC-WS-01  | WebSocket stream for S1                        | Message order: state… event… decision_request → proposal → validation → plan_active → run_end | ⬜     |
-| TC-E2E-10 | S1 with `mode=rules`                           | Lands at site_B                                                                               | ⬜     |
-| TC-E2E-11 | S1–S5 with a mocked LLM returning `expected`   | All land safely; decisions match                                                              | ⬜     |
-| TC-E2E-12 | S2 with a mocked LLM that picks unknown site C | Validator rejects; fallback used; safe landing                                                | ⬜     |
-| TC-E2E-13 | S3 with any mode                               | No takeover; route unchanged                                                                  | ⬜     |
-| TC-E2E-14 | S4 mid-flight closure                          | Re-plan to site_C                                                                             | ⬜     |
-| TC-E2E-15 | Live Ollama S1 (manual / `-m llm`)             | Decision `recovery_B` within 3 s                                                              | ⬜     |
-| TC-UI-01  | Mission Control renders S1 run                 | Aircraft moves; AI card shows decision + validator badge                                      | ⬜     |
+| ID        | Case                                                 | Expected                                                                                            |
+| --------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| TC-RUN-01 | Rules baseline across S1–S5                          | Four landings and one hold. S4 switches from B to C. S3 continues without a diversion.              |
+| TC-RUN-02 | Fixed B selector in S1                               | Validator rejects the early request, then accepts B after its readiness notice.                     |
+| TC-RUN-03 | Decision task waits while sim runs                   | Live telemetry keeps ticking and the task is canceled at shutdown.                                  |
+| TC-API-01 | Scenario catalogue, live stream, control, and replay | Scenario metadata, telemetry, and journal replay agree.                                             |
+| TC-API-02 | Headless evaluation, input validation, and restart   | All five cases run and completed journals resolve after restart.                                    |
+| TC-E2E-12 | Mocked Ollama output and site closure                | An accepted choice is rejected on recheck after closure and fallback selects another eligible site. |
 
-**Rule:** full-system E2E tests use a **mocked LLM** so CI is deterministic. Live-model runs are marked `llm` and run by hand.
+The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The [training checks](../training/README.md) cover reproducibility, all 300 oracle labels, and the human review sample.
