@@ -15,12 +15,14 @@ from backend.decision.schemas import (
     MissionChoice,
 )
 from backend.decision.service import DecisionService
+from backend.decision.validator import explain_validation
 from backend.planner import PlanGenerator
 from backend.sim.adapter import MissionAdapter
 from backend.sim.aircraft import Aircraft
 
 from .clock import SimClock
 from .logger import RunLogger
+from .results import DecisionMetrics, RunResult
 from .scenarios import Event, Scenario, ScenarioCatalog, route_json
 
 
@@ -47,7 +49,7 @@ class ScenarioRunner:
         self.mode = mode
         self.model = model
         self.speed = speed
-        self.summary: dict[str, Any] | None = None
+        self.summary: RunResult | None = None
         self._aircraft = aircraft
         self._planner = planner
         self._adapter = adapter
@@ -69,9 +71,9 @@ class ScenarioRunner:
         self._last_action: Action | None = None
         self._last_plan: str | None = None
         self._hold_started: float | None = None
-        self._last_trigger: float | None = None
+        self._takeover_active = False
         self._latencies: list[float] = []
-        self._metrics = dict(
+        self._metrics = DecisionMetrics(
             validator_rejections=0,
             deadline_misses=0,
             unsupported_assumptions=0,
@@ -90,9 +92,7 @@ class ScenarioRunner:
         self.catalog.check_event(event)
         self._injected.append(event)
 
-    async def run(self, *, headless: bool = False) -> dict[str, Any]:
-        loop = asyncio.get_running_loop()
-        next_tick = loop.time()
+    async def run(self, *, headless: bool = False) -> RunResult:
         self._state()
         try:
             while True:
@@ -101,28 +101,25 @@ class ScenarioRunner:
                 if changed:
                     self._version += 1
                     self._trigger()
-                if headless and self._pending is not None and not self._aircraft.state.terminal:
-                    # Decision-point benchmark freezes scenario time for comparable inputs.
-                    # Live mode never waits for inference.
-                    await asyncio.wait({self._pending})
                 if self._pending is not None and self._pending.done():
                     self._complete()
                 terminal = self._terminal()
                 if terminal:
                     self._state()
                     self.summary = self._summarize(terminal)
-                    self._emit("run_end", self.summary)
+                    self._emit("run_end", dict(self.summary))
                     return self.summary
                 self._aircraft.step(self._clock.tick_s)
                 self._clock.tick()
                 self._state()
-                if headless:
-                    if round(self._clock.seconds * 10) % 100 == 0:
-                        await asyncio.sleep(0)
-                else:
-                    interval = self._clock.tick_s / self.speed
-                    next_tick = max(loop.time(), next_tick) + interval
-                    await asyncio.sleep(max(0, next_tick - loop.time()))
+                if not headless:
+                    await asyncio.sleep(self._clock.tick_s / self.speed)
+                elif self._pending is not None:
+                    # Clock runs at 4x during inference, then fast-forwards between requests.
+                    # The pace depends on simulator time, never on awaiting a proposal.
+                    await asyncio.sleep(self._clock.tick_s / 4)
+                elif round(self._clock.seconds * 10) % 100 == 0:
+                    await asyncio.sleep(0)
         finally:
             self._cancel_pending()
             if self._retired:
@@ -180,11 +177,15 @@ class ScenarioRunner:
 
     def _trigger(self) -> None:
         self._cancel_pending()
-        if self._aircraft.state.terminal or (self._pilot == "RESPONSIVE" and self._atc != "LOST"):
+        if self._aircraft.state.terminal:
             return
+        if self._pilot == "RESPONSIVE":
+            if self._takeover_active:
+                self._hand_back()
+            if self._atc != "LOST":
+                return
         request = self._snapshot()
         self._request = request
-        self._last_trigger = self._clock.seconds
         self._emit(
             "decision_request",
             {
@@ -215,6 +216,33 @@ class ScenarioRunner:
             self._execute(outcome.choice, "watchdog")
         self._pending = asyncio.create_task(self._decisions.propose(request))
 
+    def _hand_back(self) -> None:
+        """End emergency automation when the simulated pilot checks in."""
+        self._takeover_active = False
+        self._last_action = Action.CONTINUE_CURRENT_MISSION
+        self._last_plan = None
+        site = self._sites[self.catalog.normal_site]
+        if site.status != "closed":
+            ack = self._adapter.resume_nominal((site.position,))
+            if ack.accepted:
+                self._target = site.id
+                self._hold_started = None
+                self._emit(
+                    "plan_active",
+                    {
+                        "plan_id": ack.plan_id,
+                        "site": site.id,
+                        "source": "pilot",
+                        "route": route_json((self._aircraft.state.position, site.position)),
+                        "acknowledged": True,
+                    },
+                )
+                return
+        self._adapter.loiter()
+        self._target = None
+        self._hold_started = self._clock.seconds
+        self._emit("plan_active", {"plan_id": "pilot_hold", "source": "pilot", "route": []})
+
     def _complete(self) -> None:
         pending, request = self._pending, self._request
         assert pending is not None and request is not None
@@ -223,14 +251,16 @@ class ScenarioRunner:
             attempt = pending.result()
         except Exception:
             attempt = DecisionAttempt(error="decision_service_error")
-        outcome = self._decisions.resolve(request, self._snapshot(), attempt)
+        latest = self._snapshot()
+        outcome = self._decisions.resolve(request, latest, attempt)
         validation = outcome.validation
         self._latencies.append(attempt.latency_ms)
         if validation.proposal is not None:
             self._emit(
                 "proposal",
                 {
-                    **validation.proposal.model_dump(mode="json"),
+                    **validation.proposal.model_dump(mode="json", exclude={"rationale"}),
+                    "rationale": explain_validation(validation, latest),
                     "latency_ms": attempt.latency_ms,
                     "procedures": [asdict(procedure) for procedure in attempt.procedures],
                 },
@@ -252,11 +282,6 @@ class ScenarioRunner:
         self._metrics["unsupported_assumptions"] += int(
             validation.reason in {"site_not_ready", "unknown_evidence", "unknown_plan"}
         )
-        self._metrics["unnecessary_takeovers"] += int(
-            self._pilot == "RESPONSIVE"
-            and validation.proposal is not None
-            and validation.proposal.decision == "SELECT_PLAN"
-        )
         if self._aircraft.state.terminal:
             return
         self._execute(outcome.choice, "fallback" if outcome.used_fallback else self.mode)
@@ -268,6 +293,8 @@ class ScenarioRunner:
             plan = choice.plan
             ack = self._adapter.apply_plan(plan)
             if ack.accepted:
+                self._metrics["unnecessary_takeovers"] += int(self._pilot == "RESPONSIVE")
+                self._takeover_active = True
                 self._target = plan.site
                 self._hold_started = None
                 self._emit(
@@ -288,6 +315,8 @@ class ScenarioRunner:
             self._last_plan = None
         if self._last_action == Action.LOITER:
             self._adapter.loiter()
+            self._metrics["unnecessary_takeovers"] += int(self._pilot == "RESPONSIVE")
+            self._takeover_active = True
             self._target = None
             self._hold_started = self._clock.seconds
             self._emit("plan_active", {"plan_id": "fallback_loiter", "source": source, "route": []})
@@ -333,7 +362,7 @@ class ScenarioRunner:
             return "simulation_limit"
         return None
 
-    def _summarize(self, outcome: str) -> dict[str, Any]:
+    def _summarize(self, outcome: str) -> RunResult:
         expected = self.scenario.expected_decision
         actual = "DEFER_TO_FALLBACK" if self._last_action == Action.LOITER else self._last_action
         correct = actual == expected and self._last_plan == self.scenario.expected_plan

@@ -256,6 +256,14 @@ def test_mocked_ollama_and_current_site_closure(request_snapshot: DecisionReques
             "evidence_ids",
             "rationale",
         }
+        branches = {
+            item["properties"]["decision"]["const"]: item["properties"]
+            for item in body["format"]["anyOf"]
+        }
+        assert set(branches) == {"SELECT_PLAN", "DEFER_TO_FALLBACK"}
+        assert branches["SELECT_PLAN"]["plan_id"] == {"enum": ["recovery_B"]}
+        assert branches["DEFER_TO_FALLBACK"]["plan_id"] == {"enum": [None]}
+        assert branches["SELECT_PLAN"]["rationale"] == {"const": "Recovery requested."}
         return httpx.Response(
             200, json={"message": {"content": proposal_json(evidence_ids=["P3"])}}
         )

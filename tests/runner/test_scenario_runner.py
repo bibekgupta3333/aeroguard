@@ -52,7 +52,7 @@ def test_hardcoded_selector_reaches_b_through_validator(tmp_path: Path) -> None:
                 state_version=request.state_version,
                 decision="SELECT_PLAN",
                 plan_id="recovery_B",
-                rationale="Exercise the recovery B integration path.",
+                rationale="Invented readiness and flight control advice.",
                 evidence_ids=(),
             )
             return DecisionAttempt(proposal.model_dump_json())
@@ -71,6 +71,9 @@ def test_hardcoded_selector_reaches_b_through_validator(tmp_path: Path) -> None:
     assert summary["landed_site"] == "site_B"
     messages = runner.logger.messages
     assert any(m["type"] == "validation" and not m["data"]["accepted"] for m in messages)
+    explanations = [m["data"]["rationale"] for m in messages if m["type"] == "proposal"]
+    assert any(text.startswith("site_B is confirmed ready.") for text in explanations)
+    assert all("Invented" not in text for text in explanations)
     assert any(m["type"] == "plan_active" and m["data"]["source"] == "llm" for m in messages)
 
 
@@ -102,3 +105,87 @@ def test_live_ticks_during_pending_model(tmp_path: Path) -> None:
             await task
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize(
+    ("atc_lost", "confirmed_alternate", "destination_closed", "pilot_plan"),
+    [
+        (False, True, False, "normal_route"),
+        (True, True, False, "normal_route"),
+        (False, False, False, "normal_route"),
+        (True, True, True, "pilot_hold"),
+    ],
+)
+def test_checkin_ends_recovery_or_hold(
+    tmp_path: Path,
+    atc_lost: bool,
+    confirmed_alternate: bool,
+    destination_closed: bool,
+    pilot_plan: str,
+) -> None:
+    """TC-RUN-04: check-in restores pilot control after a diversion or simulated hold."""
+    from dataclasses import replace
+
+    from backend.runner.scenarios import Event
+
+    runs = manager(tmp_path)
+    original = next(iter(runs.catalog.scenarios.values()))
+    events = [Event(type="pilot_unresponsive")]
+    if atc_lost:
+        events.append(Event(type="atc_comm_lost"))
+    if confirmed_alternate:
+        events.append(Event(type="site_ready", site="site_B"))
+    if destination_closed:
+        events.append(Event(type="site_closed", site="site_A"))
+    events.append(Event(t=5, type="pilot_checkin_ok"))
+    runs.catalog.scenarios[original.id] = replace(original, events=tuple(events))
+    runner = runs.build(original.id, "rules", 1)
+
+    result = asyncio.run(runner.run(headless=True))
+
+    active = [m["data"] for m in runner.logger.messages if m["type"] == "plan_active"]
+    assert active[-2]["plan_id"] == ("recovery_B" if confirmed_alternate else "fallback_loiter")
+    assert active[-1]["plan_id"] == pilot_plan and active[-1]["source"] == "pilot"
+    assert result["landed_site"] == ("site_A" if pilot_plan == "normal_route" else None)
+    assert result["metrics"]["unnecessary_takeovers"] == 0
+
+
+def test_headless_ticks_then_rejects_without_executing_bad_proposal(tmp_path: Path) -> None:
+    """TC-RUN-05: evaluation ticks while an unsafe proposal is pending."""
+
+    class SlowSelector:
+        async def decide(self, request: DecisionRequest) -> DecisionAttempt:
+            await asyncio.sleep(0.08)
+            proposal = Proposal(
+                state_version=request.state_version,
+                decision="SELECT_PLAN",
+                plan_id="recovery_B",
+                rationale="Invented readiness and flight control advice.",
+                evidence_ids=(),
+            )
+            return DecisionAttempt(proposal.model_dump_json())
+
+    runs = manager(tmp_path)
+    runs = RunManager(
+        runs.catalog,
+        runs.data_dir,
+        runs.runs_dir,
+        lambda _: DecisionService(SlowSelector(), Validator(), FallbackPolicy()),
+    )
+    runner = runs.build(
+        next(key for key in runs.catalog.scenarios if key.startswith("S3")), "llm", 1
+    )
+    result = asyncio.run(runner.run(headless=True))
+    requests = {
+        m["data"]["state_version"]: m["t"]
+        for m in runner.logger.messages
+        if m["type"] == "decision_request"
+    }
+    proposals = [m for m in runner.logger.messages if m["type"] == "proposal"]
+    assert proposals
+    assert all(p["t"] > requests[p["data"]["state_version"]] for p in proposals)
+    assert all(p["data"]["rationale"] == "The proposal did not pass validation." for p in proposals)
+    assert not any(m["type"] == "plan_active" for m in runner.logger.messages)
+    assert result["decision"] == "CONTINUE_LOST_COMMS_POLICY"
+    assert result["metrics"]["unnecessary_takeovers"] == 0
+    assert result["metrics"]["validator_rejections"] > 0

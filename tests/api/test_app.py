@@ -41,3 +41,29 @@ def test_eval_and_input_validation(tmp_path: Path) -> None:
         assert (tmp_path / (first["run_id"] + ".jsonl")).is_file()
     with TestClient(build_app(runs_dir=tmp_path)) as restarted:
         assert restarted.get(f'/api/runs/{first["run_id"]}').json() == first
+
+
+def test_eval_counts_failed_attempts(tmp_path: Path) -> None:
+    """TC-API-03: failed attempts remain in the outcome denominator."""
+    from backend.app import ROOT
+    from backend.decision.service import DecisionService, build_decision_service
+    from backend.runner.manager import RunManager
+    from backend.runner.scenarios import ScenarioCatalog
+
+    data = ROOT / "data"
+
+    def decisions(mode: str) -> DecisionService:
+        if mode == "llm":
+            raise OSError("Unavailable fixture")
+        return build_decision_service("rules")
+
+    manager = RunManager(
+        ScenarioCatalog(data / "scenarios/scenarios.yaml"), data, tmp_path, decisions
+    )
+    with TestClient(build_app(manager=manager)) as client:
+        result = client.post("/api/eval", json={"modes": ["rules", "llm"]}).json()
+    assert result["metrics"]["rules"]["correct_decision_rate"] == 1
+    assert result["metrics"]["llm"]["total_runs"] == 5
+    assert result["metrics"]["llm"]["completed_runs"] == 0
+    assert result["metrics"]["llm"]["errored_runs"] == 5
+    assert result["metrics"]["llm"]["correct_decision_rate"] == 0

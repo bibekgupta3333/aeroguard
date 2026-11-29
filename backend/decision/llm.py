@@ -5,7 +5,7 @@ from typing import Protocol
 
 import httpx
 
-from .fallback import meets_reserve, site_is_ready
+from .fallback import can_continue_lost_comms, can_take_over, meets_reserve, site_is_ready
 from .prompt import PromptBuilder
 from .schemas import DecisionAttempt, DecisionRequest, Evidence, Proposal
 
@@ -29,7 +29,25 @@ def output_schema(request: DecisionRequest, procedures: tuple[Evidence, ...]) ->
         if ids
         else {"type": "array", "maxItems": 0}
     )
-    properties["rationale"]["maxLength"] = 120
+    branches = [("DEFER_TO_FALLBACK", [None], "Deferred to fallback.")]
+    if eligible and can_take_over(request):
+        branches.insert(0, ("SELECT_PLAN", eligible, "Recovery requested."))
+    if can_continue_lost_comms(request):
+        branches.insert(0, ("CONTINUE_LOST_COMMS_POLICY", [None], "Lost communications policy."))
+    schema["anyOf"] = [
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "required": schema["required"],
+            "properties": {
+                **properties,
+                "decision": {"const": decision},
+                "plan_id": {"enum": plans},
+                "rationale": {"const": rationale},
+            },
+        }
+        for decision, plans, rationale in branches
+    ]
     return schema
 
 

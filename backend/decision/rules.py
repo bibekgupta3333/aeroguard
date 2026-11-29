@@ -18,13 +18,13 @@ class RuleDecider:
         if choice.plan is not None:
             decision = "SELECT_PLAN"
             plan_id = choice.plan.plan_id
-            rationale = "Nearest confirmed site within reach and reserve."
+            rationale = "Recovery requested."
         elif choice.action == Action.CONTINUE_LOST_COMMS_POLICY:
             decision = "CONTINUE_LOST_COMMS_POLICY"
-            rationale = "Pilot is responsive and ATC communications are lost."
+            rationale = "Lost communications policy."
         else:
             decision = "DEFER_TO_FALLBACK"
-            rationale = "No qualifying recovery selection."
+            rationale = "Deferred to fallback."
         proposal = Proposal(
             decision=decision,
             plan_id=plan_id,

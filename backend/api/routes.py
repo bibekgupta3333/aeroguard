@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.eval.evaluator import Evaluator
+from backend.eval.evaluator import EvalReport, Evaluator
 from backend.runner.logger import RunLogger
 from backend.runner.manager import RunManager
 from backend.runner.scenarios import Event
@@ -86,7 +86,11 @@ def build_router(manager: RunManager) -> APIRouter:
     async def get_run(run_id: str) -> dict:
         runner = manager.runs.get(run_id)
         if runner:
-            return runner.summary or {"run_id": runner.id, "outcome": "running"}
+            if run_id in manager.errors:
+                return {"run_id": run_id, "outcome": "error", "reason": manager.errors[run_id]}
+            return (
+                dict(runner.summary) if runner.summary else {"run_id": run_id, "outcome": "running"}
+            )
         messages = await asyncio.to_thread(RunLogger.read, journal_path(run_id))
         if messages and messages[-1]["type"] == "run_end":
             return messages[-1]["data"]
@@ -120,7 +124,7 @@ def build_router(manager: RunManager) -> APIRouter:
         return {"messages": await asyncio.to_thread(RunLogger.read, journal_path(run_id))}
 
     @router.post("/eval")
-    async def evaluate(request: EvalRequest) -> dict:
+    async def evaluate(request: EvalRequest) -> EvalReport:
         ids = list(dict.fromkeys(request.scenario_ids or manager.catalog.scenarios))
         modes = list(dict.fromkeys(request.modes))
         for mode in modes:

@@ -5,7 +5,7 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 ## Current state (2026-11-28)
 
 - The demo runs through FastAPI, WebSocket telemetry, and the React Mission Control and Evaluation views. Local Ollama uses the installed `gemma3:1b`.
-- Rules and Gemma completed S1–S5. Both modes matched all five planned outcomes, with four landings and a hold with squawk 7700. Gemma had seven accepted proposals and five rejections. A correct simulated outcome can include fallback, so the report also counts accepted proposals.
+- Rules and Gemma completed S1–S5. Both modes matched all five planned outcomes, with four landings and a hold with squawk 7700. Use the recorded benchmark for accepted proposal counts and fallback resolutions. Headless simulation continues advancing while proposals are pending. A correct simulated outcome can include fallback, so the report also counts accepted proposals.
 - The generated dataset contains 225 training and 75 validation rows across disjoint families. All 300 labels replay against the deterministic rule policy. The 60-row packet is ready for human review under WBS 1.6.
 - GitHub CI checks Python, frontend, formatting, PR body, and commit identity. The PR judge rubric gates the merge.
 

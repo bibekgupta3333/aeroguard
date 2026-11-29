@@ -154,6 +154,8 @@ export const replaySchema = z.union([
 const counts = z.number().int().nonnegative();
 const metricSchema = z.object({
   total_runs: counts.optional(),
+  completed_runs: counts.optional(),
+  errored_runs: counts.optional(),
   correct_decision_rate: z.number().min(0).max(1).nullish(),
   unnecessary_takeovers: counts.optional(),
   unsupported_assumptions: counts.optional(),

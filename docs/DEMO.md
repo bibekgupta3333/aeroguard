@@ -83,13 +83,13 @@ curl -fsS -X POST http://127.0.0.1:8000/api/eval \
 
 Compare correct-decision rate, unnecessary takeovers, unsupported assumptions, validator rejections, deadline misses, safe landings, and median decision latency. Record the run count, model tag, mode, and per-scenario outcomes. Track the proposal separately from the executed outcome so a fallback landing is credited to fallback. Preserve S2 loiter as its own outcome. Use the run IDs and corresponding logs to verify any figure shown on stage.
 
-| Rehearsal                       | Recorded outcome                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| S1 live WebSocket, Gemma at 16× | B accepted and activated at t=60.4, then landed at B. Elapsed 19.1 s.                         |
-| S4 live WebSocket, Gemma at 16× | Fallback activated B at t=47.0 and C at t=103.3 after B closed. Landed at C. Elapsed 35.75 s. |
-| Full presenter walkthrough      | Open. Run the full cue sequence with slides and record its total elapsed time.                |
+| Rehearsal                       | Recorded outcome                                                                                                |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| S1 live WebSocket, Gemma at 16× | Gemma's B proposal passed validation and activated at t=56.4. The simulator landed at B in 17.62 s wall time.   |
+| S4 live WebSocket, Gemma at 16× | Fallback activated B at t=40.5 and C at t=100.3 after B closed. The simulator landed at C in 35.74 s wall time. |
+| Full presenter walkthrough      | Open. Run the full cue sequence with slides and record its total elapsed time.                                  |
 
-At the benchmark decision points, both modes reached all five expected outcomes. Four runs landed and S2 held on each mode. Gemma had seven accepted proposals and five rejected proposals, with no misses of its 3 s deadline. Median Gemma decision latency was 533 ms. The run journals are generated locally. The committed results record run IDs, scenario outcomes, and timings.
+Both modes reached all five expected decisions in the accelerated simulation. Each mode landed four times and held in S2. Gemma had 5 accepted proposals and 6 fallback resolutions across the five runs, with 0 rejected non-deferral proposals and 0 deadline misses. Median Gemma decision latency was 449 ms. The run journals are generated locally. The committed results record run IDs, scenario outcomes, and timings.
 
 ### Acceptance checklist
 

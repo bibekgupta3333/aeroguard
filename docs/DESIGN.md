@@ -156,7 +156,7 @@ flowchart TB
     DATA --> RET
 ```
 
-**Key rule:** the LLM call is async with a wall-clock deadline. The live sim clock and watchdog keep running. The headless benchmark holds at each decision point for comparable inputs.
+**Key rule:** the LLM call is async with a wall-clock deadline. Live and headless runs keep advancing during inference. Headless evaluation uses a 4× sim pace while a request is pending and fast-forwards between requests.
 
 ---
 
@@ -227,7 +227,7 @@ erDiagram
   "plan_id": "recovery_B",
   "state_version": 184,
   "evidence_ids": ["N1", "N2", "P3"],
-  "rationale": "short, max 30 words"
+  "rationale": "Recovery requested."
 }
 ```
 
@@ -264,7 +264,7 @@ erDiagram
 5. Target site is **confirmed** ready (never assume unknown readiness)
 6. Every cited evidence ID exists
 
-Any failure, or a deadline miss → **Fallback policy:** nearest _confirmed_ site that passes check 4. If there is none, loiter in the safe pattern and broadcast a squawk.
+Any failure or deadline miss invokes fallback. It chooses the nearest confirmed and reachable site with reserve, or enters simulated loiter and broadcasts a squawk. Pilot check-in ends emergency automation and returns the simulator to its nominal route or a pilot-controlled hold if the destination is closed.
 
 **Modes compared:** `rules` (pure fallback logic) · `llm` (base + RAG) · `llm_lora` (base + RAG + adapter). Simulator, validator and fallback are identical across all three.
 
@@ -379,7 +379,7 @@ flowchart LR
     GGUF --> EVAL["Same eval harness: rules vs llm vs llm_lora"]
 ```
 
-**Decision experiment.** Gemma receives free-text notices, retrieved passages, and structured readiness and energy facts. Its output format restricts plan IDs to eligible candidates from the request. The independent validator checks the latest facts before executing a choice. Both modes use the same scripted notices and conditions. The [recorded benchmark](../runs/eval_gemma3_1b.json) reports proposal acceptance separately from the resulting flight outcome.
+**Decision experiment.** Gemma receives free-text notices, retrieved passages, and structured readiness and energy facts. Its output format restricts plan IDs to eligible candidates from the request. The independent validator checks the latest facts before executing a choice. The proposal response format uses a bounded reason list, and the journal and UI display an explanation derived from the validation result. Both modes use the same scripted notices and conditions. The [recorded benchmark](../runs/eval_gemma3_1b.json) reports proposal acceptance separately from the resulting flight outcome.
 
 ---
 

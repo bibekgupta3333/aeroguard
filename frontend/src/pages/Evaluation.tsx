@@ -14,12 +14,15 @@ import { humanize } from "../store/runStore";
 
 const metricRows: { label: string; value: (metrics: Metrics) => string | number | undefined }[] = [
   {
-    label: "Correct decision rate",
+    label: "Correct decisions / attempts",
     value: (m) =>
       m.correct_decision_rate == null
         ? undefined
         : `${(m.correct_decision_rate * 100).toFixed(1)}%`,
   },
+  { label: "Attempted runs", value: (m) => m.total_runs },
+  { label: "Completed runs", value: (m) => m.completed_runs },
+  { label: "Runs with errors", value: (m) => m.errored_runs },
   { label: "Unnecessary takeovers", value: (m) => m.unnecessary_takeovers },
   { label: "Unsupported assumptions", value: (m) => m.unsupported_assumptions },
   { label: "Accepted proposals", value: (m) => m.valid_proposals },

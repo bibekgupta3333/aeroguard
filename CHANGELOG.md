@@ -32,6 +32,11 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Fixed
 
+- End simulated recovery and hand back control on a pilot check-in.
+- Keep headless simulation ticking during inference and derive proposal explanations from checked facts.
+- Include failed runs in the evaluation denominator and count unnecessary takeovers only on execution.
+- Use a Playwright-supported Ubuntu image for Chromium CI.
+
 - `DatasetProcessor` now creates `data/processed/` itself; using a processor outside `build_pipeline()` previously raised `FileNotFoundError`.
 
 ## [0.1.0] - 2026-11-28

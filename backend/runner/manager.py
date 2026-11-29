@@ -31,6 +31,7 @@ class RunManager:
         self.runs_dir = runs_dir
         self.runs: dict[str, ScenarioRunner] = {}
         self.tasks: dict[str, asyncio.Task] = {}
+        self.errors: dict[str, str] = {}
         self._decision_factory = decision_factory
         self._decisions: dict[str, DecisionService] = {}
         self._model_names = {"rules": None, "llm": "gemma3:1b"}
@@ -102,12 +103,8 @@ class RunManager:
 
     def _finished(self, runner: ScenarioRunner, task: asyncio.Task) -> None:
         self.tasks.pop(runner.id, None)
-        if (
-            not task.cancelled()
-            and (error := task.exception()) is not None
-            and runner.summary is None
-        ):
-            runner.summary = {"run_id": runner.id, "outcome": "error", "reason": str(error)}
+        if not task.cancelled() and (error := task.exception()) is not None:
+            self.errors[runner.id] = str(error)
 
     async def close(self) -> None:
         tasks = tuple(self.tasks.values())

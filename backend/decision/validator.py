@@ -10,6 +10,23 @@ from .schemas import (
     ValidationResult,
 )
 
+# ---------- pure functions ----------
+
+
+def explain_validation(result: ValidationResult, latest: DecisionRequest) -> str:
+    """Present the validator's facts in place of model-generated prose."""
+    if result.reason == "deferred":
+        return "The proposal deferred. The deterministic fallback resolves the current state."
+    if not result.accepted or result.choice is None:
+        return "The proposal did not pass validation."
+    plan = result.choice.plan
+    if plan is not None:
+        return (
+            f"{plan.site} is confirmed ready. Projected arrival battery is "
+            f"{plan.energy_end_pct:.1f}% with a {latest.reserve_pct:g}% reserve."
+        )
+    return "The pilot is responsive and ATC communications are lost."
+
 
 class Validator:
     def validate(

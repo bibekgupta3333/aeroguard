@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: install data lint format test check
+.PHONY: install data lint format test check frontend-check demo-check
 
 install:            ## create venv + dev deps + prettier
 	python3 -m venv .venv && $(PY) -m pip install -q -r requirements-dev.txt && npm install --silent
@@ -17,4 +17,10 @@ format:             ## auto-fix: ruff --fix, black, prettier --write
 test:
 	$(PY) -m pytest -q
 
-check: lint test    ## everything CI runs (minus the PR-body gate)
+check: lint test    ## Python and formatting CI checks
+
+frontend-check:     ## type-check, build, and exercise the frontend with Chromium
+	npm --prefix frontend run build
+	npm --prefix frontend test
+
+demo-check: check frontend-check    ## verify the integrated demo
