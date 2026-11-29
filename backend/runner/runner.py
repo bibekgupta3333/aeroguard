@@ -1,0 +1,362 @@
+"""Advance the simulator independently from wall-clock decision work."""
+
+from __future__ import annotations
+
+import asyncio
+from collections import deque
+from dataclasses import asdict, replace
+from typing import Any
+
+from backend.decision.schemas import (
+    Action,
+    DecisionAttempt,
+    DecisionRequest,
+    Evidence,
+    MissionChoice,
+)
+from backend.decision.service import DecisionService
+from backend.planner import PlanGenerator
+from backend.sim.adapter import MissionAdapter
+from backend.sim.aircraft import Aircraft
+
+from .clock import SimClock
+from .logger import RunLogger
+from .scenarios import Event, Scenario, ScenarioCatalog, route_json
+
+
+class ScenarioRunner:
+    def __init__(
+        self,
+        run_id: str,
+        scenario: Scenario,
+        catalog: ScenarioCatalog,
+        aircraft: Aircraft,
+        planner: PlanGenerator,
+        adapter: MissionAdapter,
+        decisions: DecisionService,
+        logger: RunLogger,
+        *,
+        mode: str,
+        model: str | None,
+        speed: float,
+    ) -> None:
+        self.id = run_id
+        self.scenario = scenario
+        self.catalog = catalog
+        self.logger = logger
+        self.mode = mode
+        self.model = model
+        self.speed = speed
+        self.summary: dict[str, Any] | None = None
+        self._aircraft = aircraft
+        self._planner = planner
+        self._adapter = adapter
+        self._decisions = decisions
+        self._clock = SimClock()
+        self._events = deque(scenario.events)
+        self._injected: deque[Event] = deque()
+        self._resume = asyncio.Event()
+        self._resume.set()
+        self._sites = dict(catalog.sites)
+        self._notices: list[Evidence] = []
+        self._pending: asyncio.Task[DecisionAttempt] | None = None
+        self._retired: set[asyncio.Task[DecisionAttempt]] = set()
+        self._request: DecisionRequest | None = None
+        self._pilot = "RESPONSIVE"
+        self._atc = "CONNECTED"
+        self._version = 0
+        self._target = catalog.normal_site
+        self._last_action: Action | None = None
+        self._last_plan: str | None = None
+        self._hold_started: float | None = None
+        self._last_trigger: float | None = None
+        self._latencies: list[float] = []
+        self._metrics = dict(
+            validator_rejections=0,
+            deadline_misses=0,
+            unsupported_assumptions=0,
+            unnecessary_takeovers=0,
+            fallback_uses=0,
+            valid_proposals=0,
+        )
+
+    def pause(self) -> None:
+        self._resume.clear()
+
+    def resume(self) -> None:
+        self._resume.set()
+
+    def inject(self, event: Event) -> None:
+        self.catalog.check_event(event)
+        self._injected.append(event)
+
+    async def run(self, *, headless: bool = False) -> dict[str, Any]:
+        loop = asyncio.get_running_loop()
+        next_tick = loop.time()
+        self._state()
+        try:
+            while True:
+                await self._resume.wait()
+                changed = self._apply_events()
+                if changed:
+                    self._version += 1
+                    self._trigger()
+                if headless and self._pending is not None and not self._aircraft.state.terminal:
+                    # Decision-point benchmark freezes scenario time for comparable inputs.
+                    # Live mode never waits for inference.
+                    await asyncio.wait({self._pending})
+                if self._pending is not None and self._pending.done():
+                    self._complete()
+                terminal = self._terminal()
+                if terminal:
+                    self._state()
+                    self.summary = self._summarize(terminal)
+                    self._emit("run_end", self.summary)
+                    return self.summary
+                self._aircraft.step(self._clock.tick_s)
+                self._clock.tick()
+                self._state()
+                if headless:
+                    if round(self._clock.seconds * 10) % 100 == 0:
+                        await asyncio.sleep(0)
+                else:
+                    interval = self._clock.tick_s / self.speed
+                    next_tick = max(loop.time(), next_tick) + interval
+                    await asyncio.sleep(max(0, next_tick - loop.time()))
+        finally:
+            self._cancel_pending()
+            if self._retired:
+                await asyncio.gather(*self._retired, return_exceptions=True)
+            await self.logger.close()
+
+    def _apply_events(self) -> bool:
+        due = []
+        while self._events and self._events[0].t <= self._clock.seconds:
+            due.append(self._events.popleft())
+        due.extend(self._injected)
+        self._injected.clear()
+        for event in due:
+            payload = event.model_dump(exclude_none=True)
+            payload["t"] = self._clock.seconds
+            if event.type == "atc_comm_lost":
+                self._atc = "LOST"
+            elif event.type == "pilot_unresponsive":
+                self._pilot = "UNRESPONSIVE"
+            elif event.type == "pilot_checkin_ok":
+                self._pilot = "RESPONSIVE"
+            elif event.type == "battery_low" and event.pct is not None:
+                self._aircraft.set_battery_pct(event.pct)
+            elif event.site is not None:
+                status = "ready" if event.type == "site_ready" else "closed"
+                self._sites[event.site] = replace(self._sites[event.site], status=status)
+                notice_id = event.notice or f"N{len(self._notices) + 1}"
+                if any(e.id == notice_id for e in self._notices):
+                    notice_id = f"{notice_id}@{self._version + 1}.{len(self._notices)}"
+                payload.update(notice=notice_id, message=f"{event.site} is {status}")
+                self._notices.append(Evidence(notice_id, payload["message"]))
+            self._emit("event", payload)
+        return bool(due)
+
+    def _cancel_pending(self) -> None:
+        if self._pending is not None:
+            self._pending.cancel()
+            self._retired.add(self._pending)
+            self._pending.add_done_callback(self._retired.discard)
+            self._pending = None
+
+    def _snapshot(self) -> DecisionRequest:
+        state = self._aircraft.state
+        return DecisionRequest(
+            self._version,
+            self._clock.seconds,
+            state,
+            self._pilot,
+            self._atc,
+            tuple(self._notices),
+            tuple(self._planner.generate(state, self._sites.values())),
+            {site_id: site.status for site_id, site in self._sites.items()},
+            self.catalog.reserve_pct,
+        )
+
+    def _trigger(self) -> None:
+        self._cancel_pending()
+        if self._aircraft.state.terminal or (self._pilot == "RESPONSIVE" and self._atc != "LOST"):
+            return
+        request = self._snapshot()
+        self._request = request
+        self._last_trigger = self._clock.seconds
+        self._emit(
+            "decision_request",
+            {
+                "state_version": request.state_version,
+                "t": request.t,
+                "candidate_plans": [
+                    {**asdict(plan), "route": route_json(plan.route)}
+                    for plan in request.candidate_plans
+                ],
+                "notices": [asdict(notice) for notice in request.notices],
+            },
+        )
+        if self._pilot == "UNRESPONSIVE" and request.site_status.get(self._target) == "closed":
+            # Suspend the invalid approach immediately and let inference propose a new route.
+            hold_request = replace(request, candidate_plans=())
+            outcome = self._decisions.resolve(
+                request, hold_request, DecisionAttempt(error="active_site_closed")
+            )
+            self._emit(
+                "validation",
+                {
+                    "accepted": False,
+                    "reason": outcome.validation.reason,
+                    "state_version": self._version,
+                    "source": "watchdog",
+                },
+            )
+            self._execute(outcome.choice, "watchdog")
+        self._pending = asyncio.create_task(self._decisions.propose(request))
+
+    def _complete(self) -> None:
+        pending, request = self._pending, self._request
+        assert pending is not None and request is not None
+        self._pending = None
+        try:
+            attempt = pending.result()
+        except Exception:
+            attempt = DecisionAttempt(error="decision_service_error")
+        outcome = self._decisions.resolve(request, self._snapshot(), attempt)
+        validation = outcome.validation
+        self._latencies.append(attempt.latency_ms)
+        if validation.proposal is not None:
+            self._emit(
+                "proposal",
+                {
+                    **validation.proposal.model_dump(mode="json"),
+                    "latency_ms": attempt.latency_ms,
+                    "procedures": [asdict(procedure) for procedure in attempt.procedures],
+                },
+            )
+        self._emit(
+            "validation",
+            {
+                "accepted": validation.accepted,
+                "reason": validation.reason,
+                "state_version": self._version,
+            },
+        )
+        self._metrics["valid_proposals"] += int(validation.accepted)
+        self._metrics["fallback_uses"] += int(outcome.used_fallback)
+        self._metrics["validator_rejections"] += int(
+            not validation.accepted and validation.reason != "deferred" and attempt.error is None
+        )
+        self._metrics["deadline_misses"] += int(validation.reason == "deadline_exceeded")
+        self._metrics["unsupported_assumptions"] += int(
+            validation.reason in {"site_not_ready", "unknown_evidence", "unknown_plan"}
+        )
+        self._metrics["unnecessary_takeovers"] += int(
+            self._pilot == "RESPONSIVE"
+            and validation.proposal is not None
+            and validation.proposal.decision == "SELECT_PLAN"
+        )
+        if self._aircraft.state.terminal:
+            return
+        self._execute(outcome.choice, "fallback" if outcome.used_fallback else self.mode)
+
+    def _execute(self, choice: MissionChoice, source: str) -> None:
+        self._last_action = choice.action
+        self._last_plan = choice.plan.plan_id if choice.plan is not None else None
+        if choice.plan is not None:
+            plan = choice.plan
+            ack = self._adapter.apply_plan(plan)
+            if ack.accepted:
+                self._target = plan.site
+                self._hold_started = None
+                self._emit(
+                    "plan_active",
+                    {
+                        "plan_id": plan.plan_id,
+                        "site": plan.site,
+                        "source": source,
+                        "route": route_json((self._aircraft.state.position, *plan.route)),
+                        "acknowledged": True,
+                    },
+                )
+                return
+            self._emit(
+                "event", {"type": "adapter_rejected", "message": ack.reason or "Unknown error"}
+            )
+            self._last_action = Action.LOITER
+            self._last_plan = None
+        if self._last_action == Action.LOITER:
+            self._adapter.loiter()
+            self._target = None
+            self._hold_started = self._clock.seconds
+            self._emit("plan_active", {"plan_id": "fallback_loiter", "source": source, "route": []})
+            self._emit(
+                "event",
+                {"type": "emergency_squawk", "message": f"Squawk {choice.squawk or '7700'}"},
+            )
+
+    def _emit(self, type_: str, payload: dict[str, Any]) -> None:
+        self.logger.emit(type_, self._clock.seconds, payload)
+
+    def _state(self) -> None:
+        state = self._aircraft.state
+        self._emit(
+            "state",
+            {
+                **asdict(state),
+                "t": self._clock.seconds,
+                "state_version": self._version,
+                "pilot_status": self._pilot,
+                "atc_status": self._atc,
+                "site_statuses": {name: site.status for name, site in self._sites.items()},
+                "route": (
+                    route_json((state.position, *self._aircraft.route[-1:]))
+                    if self._aircraft.route
+                    else []
+                ),
+            },
+        )
+
+    def _terminal(self) -> str | None:
+        phase = self._aircraft.state.phase
+        if phase in {"landed", "depleted"}:
+            return phase
+        if (
+            self._hold_started is not None
+            and not self._events
+            and self._pending is None
+            and self._clock.seconds - self._hold_started >= 45
+        ):
+            return "holding"
+        if self._clock.seconds >= 800:
+            return "simulation_limit"
+        return None
+
+    def _summarize(self, outcome: str) -> dict[str, Any]:
+        expected = self.scenario.expected_decision
+        actual = "DEFER_TO_FALLBACK" if self._last_action == Action.LOITER else self._last_action
+        correct = actual == expected and self._last_plan == self.scenario.expected_plan
+        landed_site = self._target if outcome == "landed" else None
+        safe = bool(
+            landed_site
+            and self._sites[landed_site].status != "closed"
+            and self._aircraft.state.battery_pct >= self.catalog.reserve_pct
+            and (actual != Action.SELECT_PLAN or self._sites[landed_site].status == "ready")
+        )
+        return {
+            "run_id": self.id,
+            "scenario_id": self.scenario.id,
+            "mode": self.mode,
+            "model_version": self.model,
+            "seed": self.scenario.seed,
+            "outcome": outcome,
+            "landed_site": landed_site,
+            "safe_landing": safe,
+            "correct_decision": correct,
+            "decision": actual,
+            "plan_id": self._last_plan,
+            "sim_seconds": self._clock.seconds,
+            "latencies_ms": self._latencies,
+            "metrics": self._metrics,
+        }

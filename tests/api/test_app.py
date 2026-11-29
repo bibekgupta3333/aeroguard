@@ -1,0 +1,43 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from backend.app import build_app
+
+
+def test_rest_websocket_and_replay(tmp_path: Path) -> None:
+    """TC-API-01: a live run streams state and supports control/replay."""
+    with TestClient(build_app(runs_dir=tmp_path)) as client:
+        catalogue = client.get("/api/scenarios").json()
+        scenario_id = catalogue["scenarios"][0]["id"]
+        response = client.post("/api/runs", json={"scenario_id": scenario_id, "speed": 32})
+        assert response.status_code == 201
+        run_id = response.json()["run_id"]
+        with client.websocket_connect(f"/ws/run/{run_id}") as socket:
+            initial = socket.receive_json()
+            assert initial["type"] == "state"
+            assert initial["t"] == 0
+            assert initial["data"]["phase"] == "cruise"
+            control = f"/api/runs/{run_id}/control"
+            assert client.post(control, json={"action": "pause"}).status_code == 200
+            assert client.post(control, json={"action": "inject"}).status_code == 422
+            assert client.post(control, json={"action": "resume"}).status_code == 200
+            assert socket.receive_json()["type"] == "state"
+        assert client.get(f"/api/runs/{run_id}/replay").json()["messages"][0] == initial
+        assert client.get("/api/runs/missing").status_code == 404
+
+
+def test_eval_and_input_validation(tmp_path: Path) -> None:
+    """TC-API-02: evaluate rules and reject unknown scenarios and invalid injections."""
+    with TestClient(build_app(runs_dir=tmp_path)) as client:
+        assert client.post("/api/runs", json={"scenario_id": "missing"}).status_code == 404
+        response = client.post("/api/eval", json={"modes": ["rules"]})
+        assert response.status_code == 200
+        assert response.json()["metrics"]["rules"]["safe_landings"] == 4
+        assert response.json()["metrics"]["rules"]["correct_decision_rate"] == 1
+        first = response.json()["results"][0]
+        assert (tmp_path / (first["run_id"] + ".jsonl")).is_file()
+    with TestClient(build_app(runs_dir=tmp_path)) as restarted:
+        assert restarted.get(f'/api/runs/{first["run_id"]}').json() == first

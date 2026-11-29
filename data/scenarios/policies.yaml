@@ -1,0 +1,27 @@
+policies:
+  - id: P1
+    text: >-
+      A pilot check-in confirms pilot responsiveness. ATC lost communications alone does
+      not authorize recovery. With a responsive pilot and lost ATC communications, continue
+      the lost-comms policy without taking over.
+  - id: P2
+    text: >-
+      A pilot who is unresponsive or incapacitated can trigger emergency recovery. Select
+      only a supplied recovery plan. If no supplied plan qualifies, defer to fallback.
+  - id: P3
+    text: >-
+      Only a confirmed ready site is eligible for recovery. Treat a closed site or a site
+      of unknown readiness as unavailable. Use the latest status and notices for each site.
+  - id: P4
+    text: >-
+      A recovery plan must be reachable and have projected energy at arrival at or above
+      the battery reserve. A confirmed site that would breach the reserve is ineligible.
+  - id: P5
+    text: >-
+      If the active recovery site closes, re-evaluate the current candidates using the
+      latest aircraft state. A previous confirmation does not override a later closure.
+  - id: P6
+    text: >-
+      Fallback selects the nearest confirmed ready site within reach and energy reserve.
+      If none is available, enter the simulated safe loiter pattern and broadcast the
+      emergency squawk.

@@ -6,3 +6,6 @@ node_modules/
 __pycache__/
 flight_adapter/
 .pytest_cache/
+runs/*.jsonl
+runs/*.tmp
+adapters/

@@ -1,0 +1,1 @@
+"""Deterministic kinematic flight simulation."""
