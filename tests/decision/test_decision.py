@@ -70,6 +70,8 @@ def proposal_json(**overrides: object) -> str:
     "raw",
     [
         "{bad",
+        "[" * 1100 + "0" + "]" * 1100,
+        " " * 4097 + proposal_json(),
         proposal_json(state_version="184"),
         proposal_json(state_version=True),
         proposal_json(coordinates=[1, 2]),

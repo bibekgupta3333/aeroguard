@@ -14,6 +14,7 @@ from backend.sim.aircraft import AircraftState
 
 Decision = Literal["SELECT_PLAN", "DEFER_TO_FALLBACK", "CONTINUE_LOST_COMMS_POLICY"]
 NonEmpty = Annotated[str, Field(min_length=1)]
+MAX_PROPOSAL_CHARS = 4096
 
 
 # ---------- pure functions ----------
@@ -55,9 +56,14 @@ class Proposal(BaseModel):
 
     @classmethod
     def parse(cls, raw: str) -> Self:
-        # Pydantic validates JSON types but otherwise accepts repeated object keys.
-        json.loads(raw, object_pairs_hook=unique_object)
-        return cls.model_validate_json(raw)
+        if len(raw) > MAX_PROPOSAL_CHARS:
+            raise ValueError("proposal exceeds the wire size limit")
+        try:
+            # Pydantic validates JSON types but otherwise accepts repeated object keys.
+            json.loads(raw, object_pairs_hook=unique_object)
+            return cls.model_validate_json(raw)
+        except RecursionError as error:
+            raise ValueError("proposal exceeds the decoder nesting limit") from error
 
 
 @dataclass(frozen=True)

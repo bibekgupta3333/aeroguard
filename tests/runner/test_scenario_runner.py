@@ -223,3 +223,36 @@ def test_battery_drop_suspends_recovery_on_last_tick_before_touchdown(tmp_path: 
         row["type"] == "state" and row["data"]["phase"] == "landed"
         for row in runner.logger.messages
     )
+
+
+def test_nested_model_output_falls_back_and_completes_run(tmp_path: Path) -> None:
+    """TC-RUN-07: decoder nesting errors go through fallback and complete S1."""
+
+    class NestedResponse:
+        async def decide(self, _: DecisionRequest) -> DecisionAttempt:
+            return DecisionAttempt("[" * 1100 + "0" + "]" * 1100)
+
+    base = manager(tmp_path)
+    runs = RunManager(
+        base.catalog,
+        base.data_dir,
+        base.runs_dir,
+        lambda _: DecisionService(NestedResponse(), Validator(), FallbackPolicy()),
+    )
+    runner = runs.build(next(iter(runs.catalog.scenarios)), "llm", 1)
+
+    result = asyncio.run(runner.run(headless=True))
+
+    journal = RunLogger.read(runner.logger.path)
+    assert journal[-1]["type"] == "run_end"
+    assert result["landed_site"] == "site_B" and result["safe_landing"]
+    assert any(
+        row["type"] == "validation" and row["data"]["reason"] == "invalid_proposal"
+        for row in journal
+    )
+    assert any(
+        row["type"] == "plan_active"
+        and row["data"]["plan_id"] == "recovery_B"
+        and row["data"]["source"] == "fallback"
+        for row in journal
+    )

@@ -113,7 +113,7 @@ class OllamaDecider:
             error = "deadline_exceeded"
         except httpx.HTTPError:
             error = "ollama_unavailable"
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, RecursionError, TypeError, ValueError):
             error = "invalid_ollama_response"
 
         finished = loop.time()

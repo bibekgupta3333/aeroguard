@@ -36,6 +36,7 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 - Keep headless simulation ticking during inference and derive proposal explanations from checked facts.
 - Include failed runs in the evaluation denominator and count unnecessary takeovers only on execution.
 - Suspend active recovery before touchdown when a battery update breaches the reserve.
+- Reject oversized or excessively nested model replies through deterministic fallback.
 - Enforce decision-specific reason values at parse time and keep unchecked proposal content out of live telemetry and legacy replay.
 - Use a Playwright-supported Ubuntu image for Chromium CI.
 

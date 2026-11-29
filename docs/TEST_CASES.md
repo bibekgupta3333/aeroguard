@@ -119,6 +119,7 @@ flowchart TB
 | TC-API-03 | Failed batch rows                                    | Failures stay in the attempted count and correct-decision denominator.                                                             |
 | TC-RUN-06 | Battery drops on the final tick before touchdown     | The watchdog suspends the reserve-invalid recovery before the next tick.                                                           |
 | TC-API-04 | Replay of a legacy journal                           | Unchecked proposal text and IDs stay out of replay. Validation and other events remain available.                                  |
+| TC-RUN-07 | Deeply nested model output                           | The validator rejects it and fallback completes S1, including the terminal journal message.                                        |
 | TC-E2E-12 | Mocked Ollama output and site closure                | An accepted choice is rejected on recheck after closure and fallback selects another eligible site.                                |
 
 The browser suite exercises stream rendering, timeline controls, fallback attribution, evaluation, and replay. The optional live backend smoke test is described in the [frontend guide](../frontend/README.md).
