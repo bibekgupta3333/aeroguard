@@ -3,17 +3,31 @@
 All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
 ### Added
+
 - Test suite (53 tests): unit tests for pure transforms, integration tests for `DatasetProcessor` classes, CLI end-to-end tests (raw → processed, idempotency, missing-input failure), `scenarios.yaml` contract and safety-invariant checks, real-data smoke tests.
 - `docs/TEST_CASES.md`: test-case catalogue with IDs (implemented and planned).
 - `pyproject.toml` (pytest config, `e2e`/`data` markers), `requirements.txt`.
 - `prepare_data.py --root DIR` option.
 
+- Code quality tooling: **ruff** (lint), **black** (Python format), **prettier** (Markdown/YAML/JSON); `Makefile` targets `lint`, `format`, `test`, `check`; `requirements-dev.txt`, `package.json`.
+- GitHub Actions CI: ruff, black --check, pytest, prettier --check, and a PR-body section gate.
+- `.github/pull_request_template.md` with 7 required sections; `scripts/check_pr_body.py` enforces them (+ 12 tests, TC-PR-01..06).
+- `docs/PR_REVIEW_RUBRIC.md`: LLM-as-judge PR review (hard gates + 7 weighted criteria, PASS ≥ 80).
+
+### Changed
+
+- Repo reformatted with black and prettier; tests read JSONL without leaking file handles (ruff SIM115).
+
 ### Fixed
+
 - `DatasetProcessor` now creates `data/processed/` itself; using a processor outside `build_pipeline()` previously raised `FileNotFoundError`.
 
 ## [0.1.0] - 2026-11-28
+
 ### Added
+
 - `scripts/download_data.sh`: downloads AeroGround SFT, the NTSB `avall` archive and the FAA Pilot Incapacitation registry; exports NTSB `events` and `narratives` to CSV.
 - `scripts/prepare_data.py`: builds `rag_corpus.jsonl` (4,590 passages), `ntsb_emergency_cases.csv` (5,415 tagged cases) and `faa_incap_stats.json`. Uses pure transforms plus `DatasetProcessor` classes.
 - `data/scenarios/scenarios.yaml`: 5 demo scenarios (S1–S5).

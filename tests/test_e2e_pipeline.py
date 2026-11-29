@@ -1,4 +1,5 @@
 """End-to-end: run the real CLI script as a subprocess on a mini project (TC-E2E-01..02)."""
+
 from __future__ import annotations
 
 import subprocess
@@ -13,8 +14,12 @@ OUTPUTS = ["ntsb_emergency_cases.csv", "faa_incap_stats.json", "rag_corpus.jsonl
 
 
 def run_cli(root):
-    return subprocess.run([sys.executable, "-I", str(SCRIPT), "--root", str(root)],
-                          capture_output=True, text=True, timeout=120)
+    return subprocess.run(
+        [sys.executable, "-I", str(SCRIPT), "--root", str(root)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
 
 
 @pytest.mark.e2e

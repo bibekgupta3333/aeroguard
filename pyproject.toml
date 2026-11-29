@@ -11,3 +11,20 @@ markers = [
     "e2e: end-to-end runs of real scripts as subprocesses",
     "data: smoke tests against real downloaded data (skipped if absent)",
 ]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["data", "node_modules"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # line length is black's job
+
+[tool.ruff.lint.isort]
+known-first-party = ["prepare_data", "check_pr_body", "conftest"]

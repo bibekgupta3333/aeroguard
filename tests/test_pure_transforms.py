@@ -1,4 +1,5 @@
 """Unit tests for pure functions in scripts/prepare_data.py (TC-DATA-01..08)."""
+
 from __future__ import annotations
 
 import pandas as pd
@@ -22,16 +23,19 @@ def test_combine_narrative_handles_missing_parts():
     assert out.tolist() == ["a", "b", ""]
 
 
-@pytest.mark.parametrize("text,expected", [
-    ("Pilot was UNRESPONSIVE on approach", {"pilot_incapacitation"}),
-    ("flight was diverted to KJAX", {"diversion"}),
-    ("the diversion was uneventful", {"diversion"}),
-    ("flew over diverse terrain", set()),
-    ("made a precautionary landing", {"forced_landing"}),
-    ("radio failure then lost communication", {"comms_loss"}),
-    ("pilot became unconscious and the plane diverted", {"pilot_incapacitation", "diversion"}),
-    ("routine flight", set()),
-])
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Pilot was UNRESPONSIVE on approach", {"pilot_incapacitation"}),
+        ("flight was diverted to KJAX", {"diversion"}),
+        ("the diversion was uneventful", {"diversion"}),
+        ("flew over diverse terrain", set()),
+        ("made a precautionary landing", {"forced_landing"}),
+        ("radio failure then lost communication", {"comms_loss"}),
+        ("pilot became unconscious and the plane diverted", {"pilot_incapacitation", "diversion"}),
+        ("routine flight", set()),
+    ],
+)
 def test_tag_categories_keyword_rules(text, expected):
     """TC-DATA-02: each category regex hits its positives and avoids near-miss words."""
     df = pd.DataFrame({"ev_id": ["e"], "text": [text]})
@@ -59,11 +63,14 @@ def test_value_counts_dict_top_n():
     assert value_counts_dict(s, top=1) == {"c": 3}
 
 
-@pytest.mark.parametrize("passage,fallback,expected", [
-    ("[14 CFR § 91.3] text", "fb", "14 CFR § 91.3"),
-    ("no bracket here", "fb", "fb"),
-    ("text [not at start]", "fb", "fb"),
-])
+@pytest.mark.parametrize(
+    "passage,fallback,expected",
+    [
+        ("[14 CFR § 91.3] text", "fb", "14 CFR § 91.3"),
+        ("no bracket here", "fb", "fb"),
+        ("text [not at start]", "fb", "fb"),
+    ],
+)
 def test_extract_source(passage, fallback, expected):
     """TC-DATA-06: citation comes from a leading [..] tag, otherwise from the fallback."""
     assert extract_source(passage, fallback) == expected
@@ -72,17 +79,26 @@ def test_extract_source(passage, fallback, expected):
 def test_dedupe_passages_filters_short_missing_and_duplicates():
     """TC-DATA-07"""
     long_a, long_b = "A" * 100, "B" * 100
-    recs = [{"input": long_a}, {"input": long_a + " tail"}, {"input": "short"},
-            {"citation": "none"}, {"input": "  " + long_b + "  "}]
+    recs = [
+        {"input": long_a},
+        {"input": long_a + " tail"},
+        {"input": "short"},
+        {"citation": "none"},
+        {"input": "  " + long_b + "  "},
+    ]
     out = list(dedupe_passages(recs, min_len=80, key_len=50))
     assert [p["passage"] for p in out] == [long_a, long_b]
 
 
 def test_to_corpus_rows_assigns_sequential_ids():
     """TC-DATA-08"""
-    rows = list(to_corpus_rows([
-        {"passage": "[X 1] t", "citation": "c1", "domain": "d"},
-        {"passage": "plain", "citation": "c2", "domain": "d"},
-    ]))
+    rows = list(
+        to_corpus_rows(
+            [
+                {"passage": "[X 1] t", "citation": "c1", "domain": "d"},
+                {"passage": "plain", "citation": "c2", "domain": "d"},
+            ]
+        )
+    )
     assert [r["id"] for r in rows] == ["P00000", "P00001"]
     assert [r["source"] for r in rows] == ["X 1", "c2"]

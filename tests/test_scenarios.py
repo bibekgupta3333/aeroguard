@@ -1,10 +1,17 @@
 """Consistency checks on data/scenarios/scenarios.yaml (TC-SCN-01..07)."""
+
 from __future__ import annotations
 
 import pytest
 
 DECISIONS = {"SELECT_PLAN", "DEFER_TO_FALLBACK", "CONTINUE_LOST_COMMS_POLICY"}
-EVENT_TYPES = {"atc_comm_lost", "pilot_unresponsive", "pilot_checkin_ok", "site_closed", "site_ready"}
+EVENT_TYPES = {
+    "atc_comm_lost",
+    "pilot_unresponsive",
+    "pilot_checkin_ok",
+    "site_closed",
+    "site_ready",
+}
 SITE_EVENTS = {"site_closed", "site_ready"}
 
 

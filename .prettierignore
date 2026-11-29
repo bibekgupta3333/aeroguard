@@ -1,0 +1,8 @@
+data/raw/
+data/interim/
+data/processed/
+.venv/
+node_modules/
+package-lock.json
+*.csv
+*.jsonl

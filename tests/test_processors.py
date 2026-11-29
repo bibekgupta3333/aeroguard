@@ -1,4 +1,5 @@
 """Integration tests for DatasetProcessor classes on a mini project (TC-DATA-10..14)."""
+
 from __future__ import annotations
 
 import json
@@ -41,7 +42,10 @@ def test_faa_stats_builder(mini_project):
 def test_rag_corpus_builder(mini_project):
     """TC-DATA-12: dedup, filtering, ids, source fallback."""
     summary = RagCorpusBuilder(DataPaths(mini_project)).run()
-    rows = [json.loads(l) for l in open(mini_project / "data/processed/rag_corpus.jsonl")]
+    rows = [
+        json.loads(line)
+        for line in (mini_project / "data/processed/rag_corpus.jsonl").read_text().splitlines()
+    ]
     assert summary == {"passages": 2} and len(rows) == 2
     assert rows[0]["source"] == "14 CFR § 91.3" and rows[0]["domain"] == "regulations"
     assert rows[1]["source"] == "FAA-H-8083-32"
@@ -56,6 +60,7 @@ def test_pipeline_runs_all_processors_in_order(mini_project):
 
 def test_pipeline_accepts_any_processor_subclass(tmp_path):
     """TC-DATA-14: open/closed seam, so a new processor plugs in without changing the pipeline."""
+
     class Fake(DatasetProcessor):
         name = "fake"
 

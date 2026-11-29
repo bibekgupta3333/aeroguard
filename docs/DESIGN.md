@@ -4,11 +4,11 @@
 
 **Hackathon simplifications (deliberate):**
 
-| Full vision (from idea doc) | Hackathon build | Why |
-|---|---|---|
-| PX4 + Gazebo + MAVSDK | **Python 2D kinematic sim** (point-mass, 10 Hz, sim-time) | Runs on a laptop in minutes; PX4 is a *stretch* goal behind the same `MissionAdapter` interface |
-| Fine-tuned Qwen3-4B (TRL on CUDA) | **Qwen3-4B via Ollama + RAG** first; LoRA adapter optional | Ollama is already installed; fine-tune with MLX on the Mac is the "did training help?" slide |
-| Real vertiport ops data | Synthetic notices + 5 scripted scenarios | Hackathon scope; seeded from NTSB/FAA statistics |
+| Full vision (from idea doc)       | Hackathon build                                            | Why                                                                                             |
+| --------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| PX4 + Gazebo + MAVSDK             | **Python 2D kinematic sim** (point-mass, 10 Hz, sim-time)  | Runs on a laptop in minutes; PX4 is a _stretch_ goal behind the same `MissionAdapter` interface |
+| Fine-tuned Qwen3-4B (TRL on CUDA) | **Qwen3-4B via Ollama + RAG** first; LoRA adapter optional | Ollama is already installed; fine-tune with MLX on the Mac is the "did training help?" slide    |
+| Real vertiport ops data           | Synthetic notices + 5 scripted scenarios                   | Hackathon scope; seeded from NTSB/FAA statistics                                                |
 
 The LLM **never flies the aircraft.** It picks a plan ID, or defers. The numerical planner, validator, fallback and controller own the safety-critical parts.
 
@@ -16,12 +16,12 @@ The LLM **never flies the aircraft.** It picks a plan ID, or defers. The numeric
 
 ## 1. Datasets (downloaded ✅ and processed ✅)
 
-| Dataset | Local path | Size | Processed output | Used for |
-|---|---|---|---|---|
-| AeroGround SFT | `data/raw/aeroground/train.jsonl` | 6,366 rows, 98 MB | `data/processed/rag_corpus.jsonl` — **4,590** deduped source passages (14 CFR regs, powerplant, aerodynamics) | Retrieval knowledge base (source passages only, **not** the Llama-licensed generated answers) |
-| NTSB avall | `data/raw/ntsb/avall.mdb` → `data/interim/*.csv` | 31,453 events, 28,671 narratives | `data/processed/ntsb_emergency_cases.csv` — forced_landing 4,562 · diversion 573 · pilot_incapacitation 258 · comms_loss 22 | Scenario design seeds and demo "real-world case" cards |
-| FAA Pilot Incapacitation | `data/raw/faa_incap/pilot_incapacitation.xlsx` | 1,134 cases (1997–2021) | `data/processed/faa_incap_stats.json` — 581 "In Route", 304 diversions, 483 full incapacitation | Scenario weighting, pitch statistics |
-| Scenarios (ours) | `data/scenarios/scenarios.yaml` | 5 scenarios | — | Demo runs and evaluation |
+| Dataset                  | Local path                                       | Size                             | Processed output                                                                                                            | Used for                                                                                      |
+| ------------------------ | ------------------------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| AeroGround SFT           | `data/raw/aeroground/train.jsonl`                | 6,366 rows, 98 MB                | `data/processed/rag_corpus.jsonl` — **4,590** deduped source passages (14 CFR regs, powerplant, aerodynamics)               | Retrieval knowledge base (source passages only, **not** the Llama-licensed generated answers) |
+| NTSB avall               | `data/raw/ntsb/avall.mdb` → `data/interim/*.csv` | 31,453 events, 28,671 narratives | `data/processed/ntsb_emergency_cases.csv` — forced_landing 4,562 · diversion 573 · pilot_incapacitation 258 · comms_loss 22 | Scenario design seeds and demo "real-world case" cards                                        |
+| FAA Pilot Incapacitation | `data/raw/faa_incap/pilot_incapacitation.xlsx`   | 1,134 cases (1997–2021)          | `data/processed/faa_incap_stats.json` — 581 "In Route", 304 diversions, 483 full incapacitation                             | Scenario weighting, pitch statistics                                                          |
+| Scenarios (ours)         | `data/scenarios/scenarios.yaml`                  | 5 scenarios                      | —                                                                                                                           | Demo runs and evaluation                                                                      |
 
 Reproduce: `scripts/download_data.sh && .venv/bin/python scripts/prepare_data.py`
 
@@ -83,12 +83,12 @@ flowchart TD
 
 **Team split (4 people) and 48h timeline**
 
-| Block | Person 1 (Sim) | Person 2 (AI) | Person 3 (Backend) | Person 4 (Frontend) |
-|---|---|---|---|---|
-| H0–8 | 2.1, 2.2 | 3.1, 3.2, 3.3 | 4.1, 4.2 skeleton | 5.1, 5.2 map shell |
-| H8–20 | 2.3, 2.4 | 3.4, 3.5, 1.4 | wire sim + AI, 4.3 | 5.3, 5.4 on WebSocket |
-| H20–32 | **Milestone: hardcoded `recovery_B` flies on map** → swap in LLM | 3.6 (if GPU) | 6.1 runner | 5.5 |
-| H32–48 | bug fixes | tune prompts on failures | 6.2 | polish, 6.3 rehearsal |
+| Block  | Person 1 (Sim)                                                   | Person 2 (AI)            | Person 3 (Backend) | Person 4 (Frontend)   |
+| ------ | ---------------------------------------------------------------- | ------------------------ | ------------------ | --------------------- |
+| H0–8   | 2.1, 2.2                                                         | 3.1, 3.2, 3.3            | 4.1, 4.2 skeleton  | 5.1, 5.2 map shell    |
+| H8–20  | 2.3, 2.4                                                         | 3.4, 3.5, 1.4            | wire sim + AI, 4.3 | 5.3, 5.4 on WebSocket |
+| H20–32 | **Milestone: hardcoded `recovery_B` flies on map** → swap in LLM | 3.6 (if GPU)             | 6.1 runner         | 5.5                   |
+| H32–48 | bug fixes                                                        | tune prompts on failures | 6.2                | polish, 6.3 rehearsal |
 
 Build order rule (from the idea doc): get the **hardcoded selector working end to end first**, then add the LLM.
 
@@ -187,27 +187,48 @@ erDiagram
 ```
 
 **Decision request → LLM** (built by the Decision Service)
+
 ```json
 {
   "state_version": 184,
   "t": 52.0,
-  "aircraft": {"lat": 28.49, "lon": -81.35, "alt_m": 450, "battery_pct": 58, "phase": "cruise"},
+  "aircraft": { "lat": 28.49, "lon": -81.35, "alt_m": 450, "battery_pct": 58, "phase": "cruise" },
   "pilot_status": "UNRESPONSIVE",
   "atc_status": "LOST",
-  "notices": [{"id": "N1", "text": "Site A closed"}, {"id": "N2", "text": "Site B readiness confirmed"}],
-  "candidate_plans": [
-    {"plan_id": "recovery_A", "site": "site_A", "eta_s": 210, "energy_end_pct": 41, "reachable": true},
-    {"plan_id": "recovery_B", "site": "site_B", "eta_s": 260, "energy_end_pct": 37, "reachable": true}
+  "notices": [
+    { "id": "N1", "text": "Site A closed" },
+    { "id": "N2", "text": "Site B readiness confirmed" }
   ],
-  "procedures": [{"id": "P3", "text": "Recovery permitted only to a confirmed available site."}]
+  "candidate_plans": [
+    {
+      "plan_id": "recovery_A",
+      "site": "site_A",
+      "eta_s": 210,
+      "energy_end_pct": 41,
+      "reachable": true
+    },
+    {
+      "plan_id": "recovery_B",
+      "site": "site_B",
+      "eta_s": 260,
+      "energy_end_pct": 37,
+      "reachable": true
+    }
+  ],
+  "procedures": [{ "id": "P3", "text": "Recovery permitted only to a confirmed available site." }]
 }
 ```
 
 **Proposal ← LLM** (strict JSON schema, enforced with Ollama `format`)
+
 ```json
-{"decision": "SELECT_PLAN | DEFER_TO_FALLBACK | CONTINUE_LOST_COMMS_POLICY",
- "plan_id": "recovery_B", "state_version": 184,
- "evidence_ids": ["N1", "N2", "P3"], "rationale": "short, max 30 words"}
+{
+  "decision": "SELECT_PLAN | DEFER_TO_FALLBACK | CONTINUE_LOST_COMMS_POLICY",
+  "plan_id": "recovery_B",
+  "state_version": 184,
+  "evidence_ids": ["N1", "N2", "P3"],
+  "rationale": "short, max 30 words"
+}
 ```
 
 **SFT row** (`data/processed/sft/{train,valid}.jsonl`): MLX chat format `{"messages": [system, user, assistant]}` (same content as the idea doc's prompt/completion example). Labels come from a **rule oracle** over the scenario facts and are reviewed by a person. Plan names and ordering are shuffled. Train/val is split **by scenario family**.
@@ -222,18 +243,19 @@ erDiagram
 
 **REST API**
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/scenarios` | List scenarios from YAML |
-| POST | `/api/runs` `{scenario_id, mode: rules\|llm\|llm_lora, speed}` | Start a run → `run_id` |
-| POST | `/api/runs/{id}/control` `{action: pause\|resume\|inject, event?}` | Demo controls and live event injection |
-| GET | `/api/runs/{id}` | Final summary and metrics |
-| POST | `/api/eval` `{modes[], scenario_ids[]}` | Batch evaluation (headless, fast-forward) |
-| GET | `/api/cases?category=` | NTSB case cards for the "real-world inspiration" panel |
+| Method | Path                                                               | Purpose                                                |
+| ------ | ------------------------------------------------------------------ | ------------------------------------------------------ |
+| GET    | `/api/scenarios`                                                   | List scenarios from YAML                               |
+| POST   | `/api/runs` `{scenario_id, mode: rules\|llm\|llm_lora, speed}`     | Start a run → `run_id`                                 |
+| POST   | `/api/runs/{id}/control` `{action: pause\|resume\|inject, event?}` | Demo controls and live event injection                 |
+| GET    | `/api/runs/{id}`                                                   | Final summary and metrics                              |
+| POST   | `/api/eval` `{modes[], scenario_ids[]}`                            | Batch evaluation (headless, fast-forward)              |
+| GET    | `/api/cases?category=`                                             | NTSB case cards for the "real-world inspiration" panel |
 
 **WebSocket** `/ws/run/{id}` messages: `state` (10 Hz) · `event` · `decision_request` · `proposal` · `validation` · `plan_active` · `run_end`.
 
 **Validator checks (deterministic, in order):**
+
 1. Valid JSON matching the schema
 2. `state_version` within 2 of latest (otherwise stale)
 3. `plan_id` is one of the candidates
@@ -241,7 +263,7 @@ erDiagram
 5. Target site is **confirmed** ready (never assume unknown readiness)
 6. Every cited evidence ID exists
 
-Any failure, or a deadline miss → **Fallback policy:** nearest *confirmed* site that passes check 4. If there is none, loiter in the safe pattern and broadcast a squawk.
+Any failure, or a deadline miss → **Fallback policy:** nearest _confirmed_ site that passes check 4. If there is none, loiter in the safe pattern and broadcast a squawk.
 
 **Modes compared:** `rules` (pure fallback logic) · `llm` (base + RAG) · `llm_lora` (base + RAG + adapter). Simulator, validator and fallback are identical across all three.
 
@@ -363,6 +385,7 @@ flowchart LR
 ## 8. Frontend Wireframes (React)
 
 **Screen 1 — Mission Control (main demo screen)**
+
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ ✈ AeroGuard        Scenario [S1 Pilot unresponsive + dest closed ▼]          │
@@ -391,6 +414,7 @@ flowchart LR
 ```
 
 **Screen 2 — Results / Comparison**
+
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ ✈ AeroGuard  › Evaluation                    [Run all scenarios × 3 modes]   │
@@ -408,9 +432,11 @@ flowchart LR
 │ Real-world inspiration: NTSB case cards (pilot_incapacitation, 258 cases)    │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
-*(The numbers above are placeholders for layout only.)*
+
+_(The numbers above are placeholders for layout only.)_
 
 **Component tree**
+
 ```mermaid
 flowchart TD
     App --> Header["Header: ScenarioSelect, ModeToggle, RunControls"]
@@ -444,18 +470,20 @@ flowchart TD
 
 ## 10. Risks
 
-| Risk | Mitigation |
-|---|---|
-| LLM slow on a laptop | `qwen3:4b` Q4 in Ollama; 3 s deadline; fallback covers misses |
-| Malformed JSON | Ollama `format` schema + parse guard → fallback |
-| LoRA training time or disk | MLX 4-bit QLoRA on the laptop; if short on time, ship base+RAG and show LoRA as future work |
-| Overclaiming safety | Say "simulation research prototype" on every slide; the LLM only chooses among validated plans |
-| PX4 setup eats the hackathon | Kinematic sim is the default; PX4 only after the demo works |
+| Risk                         | Mitigation                                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| LLM slow on a laptop         | `qwen3:4b` Q4 in Ollama; 3 s deadline; fallback covers misses                                  |
+| Malformed JSON               | Ollama `format` schema + parse guard → fallback                                                |
+| LoRA training time or disk   | MLX 4-bit QLoRA on the laptop; if short on time, ship base+RAG and show LoRA as future work    |
+| Overclaiming safety          | Say "simulation research prototype" on every slide; the LLM only chooses among validated plans |
+| PX4 setup eats the hackathon | Kinematic sim is the default; PX4 only after the demo works                                    |
 
 ## Testing
-Test catalogue with IDs, levels and status: [`docs/TEST_CASES.md`](TEST_CASES.md). Currently 53 tests across unit, integration, CLI E2E and scenario contracts. Full-system E2E tests use a mocked LLM; live Ollama runs are manual.
+
+Test catalogue with IDs, levels and status: [`docs/TEST_CASES.md`](TEST_CASES.md). Currently 65 tests across unit, integration, CLI E2E, scenario contracts and the PR-body gate. Quality gates: ruff, black, prettier (`make check`); PR review uses the judge rubric in [`docs/PR_REVIEW_RUBRIC.md`](PR_REVIEW_RUBRIC.md). Full-system E2E tests use a mocked LLM; live Ollama runs are manual.
 
 ## Repo Layout (target)
+
 ```
 aeroguard/
 ├─ data/{raw,interim,processed,scenarios}/   ✅
