@@ -67,3 +67,23 @@ def test_eval_counts_failed_attempts(tmp_path: Path) -> None:
     assert result["metrics"]["llm"]["completed_runs"] == 0
     assert result["metrics"]["llm"]["errored_runs"] == 5
     assert result["metrics"]["llm"]["correct_decision_rate"] == 0
+
+
+def test_replay_hides_legacy_proposal_and_restores_validation(tmp_path: Path) -> None:
+    """TC-API-04: legacy journal proposals cannot expose unchecked text or IDs."""
+    import json
+
+    run_id = "a" * 32
+    legacy = {"type": "proposal", "t": 0, "data": {"plan_id": "invented", "rationale": "unsafe"}}
+    validation = {
+        "type": "validation",
+        "t": 0,
+        "data": {"accepted": False, "reason": "unknown_plan"},
+    }
+    (tmp_path / f"{run_id}.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in (legacy, validation)) + "\n", encoding="utf-8"
+    )
+    with TestClient(build_app(runs_dir=tmp_path)) as client:
+        reply = client.get(f"/api/runs/{run_id}/replay")
+    assert reply.status_code == 200
+    assert reply.json() == {"messages": [validation]}

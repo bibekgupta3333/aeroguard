@@ -20,6 +20,7 @@ from backend.decision.fallback import FallbackPolicy
 from backend.decision.llm import OllamaDecider
 from backend.decision.prompt import PromptBuilder
 from backend.decision.retriever import Bm25Retriever
+from backend.decision.schemas import proposal_rationale
 from backend.decision.service import DecisionService
 from backend.decision.validator import Validator
 from backend.planner.generator import CandidatePlan
@@ -60,7 +61,7 @@ def proposal_json(**overrides: object) -> str:
         "plan_id": "recovery_B",
         "state_version": 184,
         "evidence_ids": ["N2"],
-        "rationale": "Site B is confirmed ready.",
+        "rationale": proposal_rationale(overrides.get("decision", "SELECT_PLAN")),
     }
     return json.dumps({**proposal, **overrides})
 
@@ -74,7 +75,8 @@ def proposal_json(**overrides: object) -> str:
         proposal_json(coordinates=[1, 2]),
         proposal_json(plan_id=None),
         proposal_json(decision="DEFER_TO_FALLBACK"),
-        proposal_json(rationale="word " * 31),
+        proposal_json(rationale="Invented readiness."),
+        proposal_json(rationale="Deferred to fallback."),
         proposal_json(evidence_ids="N2"),
         proposal_json().replace('"state_version": 184', '"state_version": 0, "state_version": 184'),
     ],

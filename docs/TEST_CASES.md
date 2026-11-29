@@ -107,17 +107,19 @@ flowchart TB
 
 ### Live runner, API, and evaluation
 
-| ID        | Case                                                 | Expected                                                                                                             |
-| --------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| TC-RUN-01 | Rules baseline across S1–S5                          | Four landings and one hold. S4 switches from B to C. S3 continues without a diversion.                               |
-| TC-RUN-02 | Fixed B selector in S1                               | Validator rejects the early request, then accepts B after its readiness notice.                                      |
-| TC-RUN-03 | Decision task waits while sim runs                   | Live telemetry keeps ticking and the task is canceled at shutdown.                                                   |
-| TC-API-01 | Scenario catalogue, live stream, control, and replay | Scenario metadata, telemetry, and journal replay agree.                                                              |
-| TC-API-02 | Headless evaluation, input validation, and restart   | All five cases run and completed journals resolve after restart.                                                     |
-| TC-RUN-04 | Pilot check-in after diversion or loiter             | Hand back with ATC available or lost. Resume the nominal route or hold for a closed destination.                     |
-| TC-RUN-05 | Delayed invalid headless proposal                    | Sim time advances, the displayed reason uses checked facts, and rejected proposals count as zero executed takeovers. |
-| TC-API-03 | Failed batch rows                                    | Failures stay in the attempted count and correct-decision denominator.                                               |
-| TC-E2E-12 | Mocked Ollama output and site closure                | An accepted choice is rejected on recheck after closure and fallback selects another eligible site.                  |
+| ID        | Case                                                 | Expected                                                                                                                           |
+| --------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| TC-RUN-01 | Rules baseline across S1–S5                          | Four landings and one hold. S4 switches from B to C. S3 continues without a diversion.                                             |
+| TC-RUN-02 | Fixed B selector in S1                               | Validator rejects the early request, then accepts B after its readiness notice.                                                    |
+| TC-RUN-03 | Decision task waits while sim runs                   | Live telemetry keeps ticking and the task is canceled at shutdown.                                                                 |
+| TC-API-01 | Scenario catalogue, live stream, control, and replay | Scenario metadata, telemetry, and journal replay agree.                                                                            |
+| TC-API-02 | Headless evaluation, input validation, and restart   | All five cases run and completed journals resolve after restart.                                                                   |
+| TC-RUN-04 | Pilot check-in after diversion or loiter             | Hand back with ATC available or lost. Resume the nominal route or hold for a closed destination.                                   |
+| TC-RUN-05 | Delayed invalid headless proposal                    | Sim time advances, replay and live output omit rejected proposal content, and rejected proposals count as zero executed takeovers. |
+| TC-API-03 | Failed batch rows                                    | Failures stay in the attempted count and correct-decision denominator.                                                             |
+| TC-RUN-06 | Battery drops on the final tick before touchdown     | The watchdog suspends the reserve-invalid recovery before the next tick.                                                           |
+| TC-API-04 | Replay of a legacy journal                           | Unchecked proposal text and IDs stay out of replay. Validation and other events remain available.                                  |
+| TC-E2E-12 | Mocked Ollama output and site closure                | An accepted choice is rejected on recheck after closure and fallback selects another eligible site.                                |
 
 The browser suite exercises stream rendering, timeline controls, fallback attribution, evaluation, and replay. The optional live backend smoke test is described in the [frontend guide](../frontend/README.md).
 

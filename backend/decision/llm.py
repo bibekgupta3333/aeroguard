@@ -7,7 +7,14 @@ import httpx
 
 from .fallback import can_continue_lost_comms, can_take_over, meets_reserve, site_is_ready
 from .prompt import PromptBuilder
-from .schemas import DecisionAttempt, DecisionRequest, Evidence, Proposal
+from .schemas import (
+    Decision,
+    DecisionAttempt,
+    DecisionRequest,
+    Evidence,
+    Proposal,
+    proposal_rationale,
+)
 
 # ---------- pure functions ----------
 
@@ -29,11 +36,11 @@ def output_schema(request: DecisionRequest, procedures: tuple[Evidence, ...]) ->
         if ids
         else {"type": "array", "maxItems": 0}
     )
-    branches = [("DEFER_TO_FALLBACK", [None], "Deferred to fallback.")]
+    branches: list[tuple[Decision, list[str | None]]] = [("DEFER_TO_FALLBACK", [None])]
     if eligible and can_take_over(request):
-        branches.insert(0, ("SELECT_PLAN", eligible, "Recovery requested."))
+        branches.insert(0, ("SELECT_PLAN", list(eligible)))
     if can_continue_lost_comms(request):
-        branches.insert(0, ("CONTINUE_LOST_COMMS_POLICY", [None], "Lost communications policy."))
+        branches.insert(0, ("CONTINUE_LOST_COMMS_POLICY", [None]))
     schema["anyOf"] = [
         {
             "type": "object",
@@ -43,10 +50,10 @@ def output_schema(request: DecisionRequest, procedures: tuple[Evidence, ...]) ->
                 **properties,
                 "decision": {"const": decision},
                 "plan_id": {"enum": plans},
-                "rationale": {"const": rationale},
+                "rationale": {"const": proposal_rationale(decision)},
             },
         }
-        for decision, plans, rationale in branches
+        for decision, plans in branches
     ]
     return schema
 

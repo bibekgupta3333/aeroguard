@@ -52,4 +52,12 @@ class RunLogger:
     @classmethod
     def read(cls, path: Path) -> list[Message]:
         with path.open(encoding="utf-8") as journal:
-            return [json.loads(line) for line in journal]
+            messages = (json.loads(line) for line in journal)
+            # Legacy proposals contain unchecked model text and IDs. Keep their validated
+            # actions, telemetry and rejection records available for replay.
+            return [
+                message
+                for message in messages
+                if message["type"] != "proposal"
+                or message["data"].get("explanation_source") == "validator"
+            ]

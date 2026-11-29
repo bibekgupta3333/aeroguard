@@ -52,7 +52,7 @@ def test_hardcoded_selector_reaches_b_through_validator(tmp_path: Path) -> None:
                 state_version=request.state_version,
                 decision="SELECT_PLAN",
                 plan_id="recovery_B",
-                rationale="Invented readiness and flight control advice.",
+                rationale="Recovery requested.",
                 evidence_ids=(),
             )
             return DecisionAttempt(proposal.model_dump_json())
@@ -73,7 +73,7 @@ def test_hardcoded_selector_reaches_b_through_validator(tmp_path: Path) -> None:
     assert any(m["type"] == "validation" and not m["data"]["accepted"] for m in messages)
     explanations = [m["data"]["rationale"] for m in messages if m["type"] == "proposal"]
     assert any(text.startswith("site_B is confirmed ready.") for text in explanations)
-    assert all("Invented" not in text for text in explanations)
+    assert all(text != "Recovery requested." for text in explanations)
     assert any(m["type"] == "plan_active" and m["data"]["source"] == "llm" for m in messages)
 
 
@@ -159,9 +159,9 @@ def test_headless_ticks_then_rejects_without_executing_bad_proposal(tmp_path: Pa
             proposal = Proposal(
                 state_version=request.state_version,
                 decision="SELECT_PLAN",
-                plan_id="recovery_B",
-                rationale="Invented readiness and flight control advice.",
-                evidence_ids=(),
+                plan_id="invented-plan",
+                rationale="Recovery requested.",
+                evidence_ids=("invented-evidence",),
             )
             return DecisionAttempt(proposal.model_dump_json())
 
@@ -181,11 +181,45 @@ def test_headless_ticks_then_rejects_without_executing_bad_proposal(tmp_path: Pa
         for m in runner.logger.messages
         if m["type"] == "decision_request"
     }
-    proposals = [m for m in runner.logger.messages if m["type"] == "proposal"]
-    assert proposals
-    assert all(p["t"] > requests[p["data"]["state_version"]] for p in proposals)
-    assert all(p["data"]["rationale"] == "The proposal did not pass validation." for p in proposals)
+    checked = [m for m in runner.logger.messages if m["type"] == "validation"]
+    assert checked
+    assert all(m["t"] > requests[m["data"]["state_version"]] for m in checked)
+    assert not any(m["type"] == "proposal" for m in runner.logger.messages)
     assert not any(m["type"] == "plan_active" for m in runner.logger.messages)
     assert result["decision"] == "CONTINUE_LOST_COMMS_POLICY"
     assert result["metrics"]["unnecessary_takeovers"] == 0
     assert result["metrics"]["validator_rejections"] > 0
+
+
+def test_battery_drop_suspends_recovery_on_last_tick_before_touchdown(tmp_path: Path) -> None:
+    """TC-RUN-06: a reserve-invalidating update suspends a current approach immediately."""
+    from dataclasses import replace
+
+    from backend.runner.scenarios import Event
+
+    runs = manager(tmp_path)
+    original = next(iter(runs.catalog.scenarios.values()))
+    events = (Event(type="pilot_unresponsive"), Event(type="site_ready", site="site_B"))
+    runs.catalog.scenarios[original.id] = replace(original, events=events)
+    nominal = asyncio.run(runs.build(original.id, "rules", 1).run(headless=True))
+    assert nominal["landed_site"] == "site_B"
+    update_at = round(nominal["sim_seconds"] - 0.1, 1)
+    drop = Event(t=update_at, type="battery_low", pct=19)
+    runs.catalog.scenarios[original.id] = replace(original, events=(*events, drop))
+
+    runner = runs.build(original.id, "rules", 1)
+    result = asyncio.run(runner.run(headless=True))
+
+    assert result["outcome"] == "holding"
+    assert not result["correct_decision"]
+    assert result["landed_site"] is None
+    assert any(
+        row["type"] == "validation"
+        and row["t"] == update_at
+        and row["data"]["reason"] == "active_plan_reserve_invalid"
+        for row in runner.logger.messages
+    )
+    assert not any(
+        row["type"] == "state" and row["data"]["phase"] == "landed"
+        for row in runner.logger.messages
+    )

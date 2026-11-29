@@ -7,7 +7,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.planner import CandidatePlan
 from backend.sim.aircraft import AircraftState
@@ -17,6 +17,14 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 
 
 # ---------- pure functions ----------
+
+
+def proposal_rationale(decision: Decision) -> str:
+    return {
+        "SELECT_PLAN": "Recovery requested.",
+        "DEFER_TO_FALLBACK": "Deferred to fallback.",
+        "CONTINUE_LOST_COMMS_POLICY": "Lost communications policy.",
+    }[decision]
 
 
 def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -37,17 +45,12 @@ class Proposal(BaseModel):
     evidence_ids: tuple[NonEmpty, ...]
     rationale: NonEmpty
 
-    @field_validator("rationale")
-    @classmethod
-    def short_rationale(cls, text: str) -> str:
-        if not 1 <= len(text.split()) <= 30:
-            raise ValueError("rationale must contain 1 to 30 words")
-        return text
-
     @model_validator(mode="after")
-    def plan_matches_decision(self) -> Self:
+    def fields_match_decision(self) -> Self:
         if (self.decision == "SELECT_PLAN") != (self.plan_id is not None):
             raise ValueError("plan_id must be supplied only for SELECT_PLAN")
+        if self.rationale != proposal_rationale(self.decision):
+            raise ValueError("rationale must match the selected decision")
         return self
 
     @classmethod

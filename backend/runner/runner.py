@@ -7,6 +7,7 @@ from collections import deque
 from dataclasses import asdict, replace
 from typing import Any
 
+from backend.decision.fallback import meets_reserve
 from backend.decision.schemas import (
     Action,
     DecisionAttempt,
@@ -198,12 +199,10 @@ class ScenarioRunner:
                 "notices": [asdict(notice) for notice in request.notices],
             },
         )
-        if self._pilot == "UNRESPONSIVE" and request.site_status.get(self._target) == "closed":
+        if reason := self._unsafe_approach(request):
             # Suspend the invalid approach immediately and let inference propose a new route.
             hold_request = replace(request, candidate_plans=())
-            outcome = self._decisions.resolve(
-                request, hold_request, DecisionAttempt(error="active_site_closed")
-            )
+            outcome = self._decisions.resolve(request, hold_request, DecisionAttempt(error=reason))
             self._emit(
                 "validation",
                 {
@@ -215,6 +214,18 @@ class ScenarioRunner:
             )
             self._execute(outcome.choice, "watchdog")
         self._pending = asyncio.create_task(self._decisions.propose(request))
+
+    def _unsafe_approach(self, request: DecisionRequest) -> str | None:
+        if self._pilot != "UNRESPONSIVE":
+            return None
+        if self._target is not None and request.site_status.get(self._target) == "closed":
+            return "active_site_closed"
+        if self._last_plan is not None and not any(
+            plan.plan_id == self._last_plan and meets_reserve(plan, request.reserve_pct)
+            for plan in request.candidate_plans
+        ):
+            return "active_plan_reserve_invalid"
+        return None
 
     def _hand_back(self) -> None:
         """End emergency automation when the simulated pilot checks in."""
@@ -255,12 +266,15 @@ class ScenarioRunner:
         outcome = self._decisions.resolve(request, latest, attempt)
         validation = outcome.validation
         self._latencies.append(attempt.latency_ms)
-        if validation.proposal is not None:
+        if validation.proposal is not None and (
+            validation.accepted or validation.reason == "deferred"
+        ):
             self._emit(
                 "proposal",
                 {
                     **validation.proposal.model_dump(mode="json", exclude={"rationale"}),
                     "rationale": explain_validation(validation, latest),
+                    "explanation_source": "validator",
                     "latency_ms": attempt.latency_ms,
                     "procedures": [asdict(procedure) for procedure in attempt.procedures],
                 },

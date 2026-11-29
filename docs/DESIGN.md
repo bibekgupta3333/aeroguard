@@ -264,7 +264,7 @@ erDiagram
 5. Target site is **confirmed** ready (never assume unknown readiness)
 6. Every cited evidence ID exists
 
-Any failure or deadline miss invokes fallback. It chooses the nearest confirmed and reachable site with reserve, or enters simulated loiter and broadcasts a squawk. Pilot check-in ends emergency automation and returns the simulator to its nominal route or a pilot-controlled hold if the destination is closed.
+Any failure or deadline miss invokes fallback. It chooses the nearest confirmed and reachable site with reserve, or enters simulated loiter and broadcasts a squawk. An active emergency approach is suspended before the next tick if the target closes or a state update invalidates the reserve. Pilot check-in ends emergency automation and returns the simulator to its nominal route or a pilot-controlled hold if the destination is closed.
 
 **Modes compared:** `rules` (pure fallback logic) · `llm` (base + RAG) · `llm_lora` (base + RAG + adapter). Simulator, validator and fallback are identical across all three.
 
@@ -379,7 +379,7 @@ flowchart LR
     GGUF --> EVAL["Same eval harness: rules vs llm vs llm_lora"]
 ```
 
-**Decision experiment.** Gemma receives free-text notices, retrieved passages, and structured readiness and energy facts. Its output format restricts plan IDs to eligible candidates from the request. The independent validator checks the latest facts before executing a choice. The proposal response format uses a bounded reason list, and the journal and UI display an explanation derived from the validation result. Both modes use the same scripted notices and conditions. The [recorded benchmark](../runs/eval_gemma3_1b.json) reports proposal acceptance separately from the resulting flight outcome.
+**Decision experiment.** Gemma receives free-text notices, retrieved passages, and structured readiness and energy facts. Its output format restricts plan IDs to eligible candidates from the request. The independent validator checks the latest facts before executing a choice. The response format and runtime parser enforce the decision-specific reason vocabulary. The journal and UI display explanations derived from validation. Rejected proposals contribute only validation results, and legacy journal replay skips unchecked proposal records. Both modes use the same scripted notices and conditions. The [recorded benchmark](../runs/eval_gemma3_1b.json) reports proposal acceptance separately from the resulting flight outcome.
 
 ---
 

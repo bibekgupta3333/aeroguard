@@ -3,7 +3,14 @@ from __future__ import annotations
 from time import perf_counter
 
 from .fallback import FallbackPolicy
-from .schemas import Action, Decision, DecisionAttempt, DecisionRequest, Proposal
+from .schemas import (
+    Action,
+    Decision,
+    DecisionAttempt,
+    DecisionRequest,
+    Proposal,
+    proposal_rationale,
+)
 
 
 class RuleDecider:
@@ -18,19 +25,16 @@ class RuleDecider:
         if choice.plan is not None:
             decision = "SELECT_PLAN"
             plan_id = choice.plan.plan_id
-            rationale = "Recovery requested."
         elif choice.action == Action.CONTINUE_LOST_COMMS_POLICY:
             decision = "CONTINUE_LOST_COMMS_POLICY"
-            rationale = "Lost communications policy."
         else:
             decision = "DEFER_TO_FALLBACK"
-            rationale = "Deferred to fallback."
         proposal = Proposal(
             decision=decision,
             plan_id=plan_id,
             state_version=request.state_version,
             evidence_ids=(),
-            rationale=rationale,
+            rationale=proposal_rationale(decision),
         )
         return DecisionAttempt(
             proposal_json=proposal.model_dump_json(), latency_ms=(perf_counter() - started) * 1000
