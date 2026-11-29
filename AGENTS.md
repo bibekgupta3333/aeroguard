@@ -40,7 +40,10 @@ Reference implementation: `scripts/prepare_data.py` (pure transforms + `DatasetP
 ## Python conventions
 - Python 3.12, type hints everywhere, `from __future__ import annotations`.
 - Run data scripts with `.venv/bin/python -I` (isolated mode, so downloaded data can't shadow imports).
-- Tests: `pytest`, in `tests/` mirroring the package path. Pure functions need unit tests.
+- Tests: `pytest` (config in `pyproject.toml`). Pure functions need unit tests, classes need integration tests, and every feature needs an E2E case.
+- Each test docstring starts with its TC-ID from `docs/TEST_CASES.md`. Add the row there when you add a test.
+- Full-system E2E tests use a **mocked LLM** (deterministic). Live Ollama tests are marked `llm`.
+- Never merge with failing tests.
 - Format and lint with `ruff format` and `ruff check`.
 
 ## Data rules
@@ -56,6 +59,8 @@ Reference implementation: `scripts/prepare_data.py` (pure transforms + `DatasetP
 | Process data | `.venv/bin/python -I scripts/prepare_data.py` |
 | LLM (inference) | `ollama pull qwen3:4b` |
 | LoRA (Mac) | `mlx_lm.lora --model mlx-community/Qwen3-4B-Instruct-2507-4bit --train --data data/processed/sft` |
+| Install deps | `.venv/bin/pip install -r requirements.txt` |
+| Tests (all / e2e / no real data) | `.venv/bin/python -m pytest` · `-m e2e` · `-m "not data"` |
 | Backend | `uvicorn backend.app:app --reload` |
 | Frontend | `cd frontend && npm run dev` |
 

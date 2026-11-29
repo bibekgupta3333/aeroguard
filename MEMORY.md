@@ -4,6 +4,7 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Current state (2026-11-28)
 - M0 done: datasets downloaded and processed. Design pack in `docs/DESIGN.md`. WBS in `WBS.md`.
+- Test suite: 53 passing, 2 expected skips (`docs/TEST_CASES.md`). Data pipeline, CLI E2E and scenario contracts are covered.
 - Next: WBS 2.1 (Aircraft model) and 4.1 (FastAPI skeleton) in parallel → M1.
 
 ## Key decisions
@@ -23,6 +24,8 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 - FAA incapacitation: 1,134 cases; 581 "In Route"; 304 diversions; 483 incapacitation vs 642 impairment.
 
 ## Gotchas
+- Plan/site naming convention: `recovery_X` ↔ `site_X`. The planner and validator must use the same mapping (see `plan_site()` in `tests/test_scenarios.py`).
+- Tests import `prepare_data` via `pythonpath = ["scripts"]` in `pyproject.toml`; the fixtures live in `tests/conftest.py` (`mini_project`).
 - NTSB ships as an Access `.mdb`. Needs `brew install mdbtools`, then `mdb-export`.
 - The NTSB `Occurrences` table is empty in the current export. Use `events` + `narratives`.
 - pandas `str.contains` warns on capturing groups. Use `(?:…)`.

@@ -452,6 +452,9 @@ flowchart TD
 | Overclaiming safety | Say "simulation research prototype" on every slide; the LLM only chooses among validated plans |
 | PX4 setup eats the hackathon | Kinematic sim is the default; PX4 only after the demo works |
 
+## Testing
+Test catalogue with IDs, levels and status: [`docs/TEST_CASES.md`](TEST_CASES.md). Currently 53 tests across unit, integration, CLI E2E and scenario contracts. Full-system E2E tests use a mocked LLM; live Ollama runs are manual.
+
 ## Repo Layout (target)
 ```
 aeroguard/
@@ -460,5 +463,6 @@ aeroguard/
 ├─ backend/  app.py  sim/  runner/  planner/  decision/{retriever,prompt,llm,validator,fallback}.py
 ├─ training/ gen_sft.py  train_lora.sh  Modelfile
 ├─ frontend/ (Vite React TS)  src/{pages,components,store,hooks}
-└─ docs/DESIGN.md                             ✅
+├─ tests/  conftest.py  test_*.py              ✅
+└─ docs/{DESIGN,TEST_CASES}.md                ✅
 ```

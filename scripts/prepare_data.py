@@ -10,7 +10,7 @@ generated answers are under Llama 3 terms and are NOT used for training.
 
 Style: classes own I/O and orchestration (OOP); transforms are pure functions.
 
-Run:  python scripts/prepare_data.py   (after scripts/download_data.sh)
+Run:  python scripts/prepare_data.py [--root DIR]   (after scripts/download_data.sh)
 """
 from __future__ import annotations
 
@@ -104,6 +104,7 @@ class DatasetProcessor(ABC):
 
     def __init__(self, paths: DataPaths) -> None:
         self.paths = paths
+        paths.processed.mkdir(parents=True, exist_ok=True)
 
     @abstractmethod
     def run(self) -> dict:
@@ -175,9 +176,15 @@ class DataPipeline:
 
 def build_pipeline(paths: DataPaths | None = None) -> DataPipeline:
     paths = paths or DataPaths()
-    paths.processed.mkdir(parents=True, exist_ok=True)
     return DataPipeline([NtsbCaseExtractor(paths), FaaStatsBuilder(paths), RagCorpusBuilder(paths)])
 
 
+def parse_root(argv: list[str] | None = None) -> Path:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", type=Path, default=ROOT, help="project root containing data/")
+    return ap.parse_args(argv).root.resolve()
+
+
 if __name__ == "__main__":
-    build_pipeline().run()
+    build_pipeline(DataPaths(root=parse_root())).run()

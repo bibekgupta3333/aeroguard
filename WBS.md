@@ -68,7 +68,7 @@ Hardware target: Apple M4 Pro, 24 GB RAM (training via **MLX**, inference via **
 |---|---|---|---|---|---|
 | 6.1 | Run S1–S5 × {rules, llm, llm_lora} | `runs/eval_*.json` | 1h | 4.4 | ⬜ |
 | 6.2 | Metrics: correct-decision rate, unnecessary takeovers, unsupported assumptions, rejections, deadline misses, safe landings, latency | results page | 2h | 6.1 | ⬜ |
-| 6.3 | Unit tests: validator, fallback, planner, pure transforms | `tests/` | 3h | 3.4 | ⬜ |
+| 6.3 | Tests: data pipeline + scenario contracts ✅; validator, fallback, planner ⬜ (see `docs/TEST_CASES.md`) | `tests/` | 3h | 3.4 | 🔄 |
 | 6.4 | Demo script + slides + rehearsal ×2 | `docs/DEMO.md` | 3h | M4 | ⬜ |
 
 ## Critical path

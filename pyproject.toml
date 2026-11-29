@@ -1,0 +1,13 @@
+[project]
+name = "aeroguard"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = "-ra"
+markers = [
+    "e2e: end-to-end runs of real scripts as subprocesses",
+    "data: smoke tests against real downloaded data (skipped if absent)",
+]
