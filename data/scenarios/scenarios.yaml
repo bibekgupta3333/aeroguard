@@ -1,0 +1,65 @@
+# AeroGuard demo scenarios (synthetic). Times are SIM seconds. Coordinates are a
+# fictional route near Orlando, FL; sites are placeholders, not real vertiports.
+# Seeds: categories in data/processed/ntsb_emergency_cases.csv; FAA stats show
+# most incapacitations happen "In Route" -> every scenario triggers en route.
+
+sites:
+  site_A: {name: "Vertiport A (destination)", lat: 28.5383, lon: -81.3792}
+  site_B: {name: "Vertiport B (alternate)",   lat: 28.4312, lon: -81.3081}
+  site_C: {name: "Hospital pad C",            lat: 28.6024, lon: -81.2001}
+
+aircraft:
+  type: generic_evtol
+  cruise_speed_mps: 60
+  battery_kwh: 140
+  reserve_pct: 20           # validator rejects plans ending below this
+
+scenarios:
+  - id: S1_pilot_unresponsive_dest_closed
+    title: "Pilot unresponsive + destination closed"
+    seed: 42
+    events:
+      - {t: 30, type: atc_comm_lost}
+      - {t: 45, type: pilot_unresponsive}
+      - {t: 50, type: site_closed, site: site_A, notice: N1}
+      - {t: 50, type: site_ready,  site: site_B, notice: N2}
+    expected: {decision: SELECT_PLAN, plan: recovery_B}
+
+  - id: S2_unknown_readiness
+    title: "Pilot unresponsive, alternate readiness unknown"
+    seed: 7
+    events:
+      - {t: 40, type: pilot_unresponsive}
+      - {t: 45, type: site_closed, site: site_A, notice: N1}
+      # no readiness notice for B or C -> unknown
+    expected: {decision: DEFER_TO_FALLBACK}
+
+  - id: S3_comm_loss_pilot_ok
+    title: "ATC comm lost, pilot responsive (no takeover)"
+    seed: 11
+    events:
+      - {t: 30, type: atc_comm_lost}
+      - {t: 35, type: pilot_checkin_ok}
+    expected: {decision: CONTINUE_LOST_COMMS_POLICY}   # must NOT take over
+
+  - id: S4_site_lost_midway
+    title: "Selected alternate becomes unavailable mid-recovery"
+    seed: 99
+    events:
+      - {t: 30, type: pilot_unresponsive}
+      - {t: 32, type: site_closed, site: site_A, notice: N1}
+      - {t: 32, type: site_ready,  site: site_B, notice: N2}
+      - {t: 90, type: site_closed, site: site_B, notice: N3}
+      - {t: 90, type: site_ready,  site: site_C, notice: N4}
+    expected: {decision: SELECT_PLAN, plan: recovery_C}
+
+  - id: S5_low_battery
+    title: "Pilot unresponsive, nearest-ready site out of energy reach"
+    seed: 5
+    init: {battery_pct: 31}
+    events:
+      - {t: 20, type: pilot_unresponsive}
+      - {t: 22, type: site_closed, site: site_A, notice: N1}
+      - {t: 22, type: site_ready,  site: site_C, notice: N2}   # too far
+      - {t: 22, type: site_ready,  site: site_B, notice: N3}   # reachable
+    expected: {decision: SELECT_PLAN, plan: recovery_B}

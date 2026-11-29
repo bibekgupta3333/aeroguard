@@ -1,0 +1,7 @@
+.venv/
+data/raw/
+data/interim/
+data/processed/rag_corpus.jsonl
+node_modules/
+__pycache__/
+flight_adapter/

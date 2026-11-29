@@ -1,0 +1,29 @@
+{
+  "n_cases": 1134,
+  "flight_phase": {
+    "In Route": 581,
+    "All Phases": 137,
+    "Approach": 118,
+    "Maneuvering": 54,
+    "Landing": 43,
+    "Ground:Preflight": 43,
+    "Taxiing": 38,
+    "Climb": 33,
+    "Take Off": 24,
+    "GATE": 9
+  },
+  "diversion": {
+    "No": 383,
+    "Yes": 304,
+    "200": 1,
+    "UKN": 1
+  },
+  "incap_type": {
+    "Impairment": 642,
+    "Incapacitation": 483
+  },
+  "accident_occurred": {
+    "No": 816,
+    "Yes": 296
+  }
+}
