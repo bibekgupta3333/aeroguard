@@ -205,7 +205,7 @@ def build_pipeline(paths: DataPaths | None = None) -> DataPipeline:
 def parse_root(argv: list[str] | None = None) -> Path:
     import argparse
 
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="Prepare AeroGuard processed datasets.")
     ap.add_argument("--root", type=Path, default=ROOT, help="project root containing data/")
     return ap.parse_args(argv).root.resolve()
 

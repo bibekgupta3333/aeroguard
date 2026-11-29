@@ -1,4 +1,4 @@
-"""Tests for the PR-body hard gate (TC-PR-01..06)."""
+"""Tests for the PR-body hard gate (TC-PR-01..11)."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def test_template_comments_and_empty_table_count_as_empty():
 def test_diagram_sections_require_mermaid():
     """TC-PR-04"""
     assert find_problems(body(Architecture="just prose")) == [
-        "section needs a ```mermaid diagram: ## Architecture"
+        "section needs a non-empty ```mermaid diagram: ## Architecture"
     ]
 
 
@@ -70,3 +70,41 @@ def test_cli_exit_codes(tmp_path):
     assert subprocess.run([sys.executable, "-I", script, str(good)]).returncode == 0
     res = subprocess.run([sys.executable, "-I", script, str(bad)], capture_output=True, text=True)
     assert res.returncode == 1 and "missing section: ## Conclusion" in res.stdout
+
+
+def test_heading_inside_code_fence_is_ignored():
+    """TC-PR-07: judge finding, so a '## ' line inside a code block does not cut the section."""
+    arch = "```python\n## just a comment\nx = 1\n```\n\n" + MERMAID
+    assert find_problems(body(Architecture=arch)) == []
+
+
+def test_headings_hidden_in_one_fence_do_not_pass():
+    """TC-PR-08: judge finding, so all 7 headings inside a single fence is not a valid body."""
+    fake = "## Introduction\n\n```\n" + body() + "\n```"
+    problems = " ".join(find_problems(fake))
+    # Headings inside the fence (as GitHub renders it) are not sections.
+    assert "missing section: ## Changelog" in problems
+
+
+def test_duplicate_heading_is_rejected():
+    """TC-PR-09: a stray second heading cannot hide or replace the first."""
+    problems = find_problems(body() + "\n\n## Introduction\n")
+    assert problems == ["duplicate section: ## Introduction appears 2 times"]
+
+
+@pytest.mark.parametrize(
+    "diagram,ok",
+    [
+        ("```mermaid\n```", False),  # empty fence
+        ("see ```mermaid inline", False),  # not a fence
+        ("~~~mermaid\nflowchart LR\n  A --> B\n~~~", True),  # tilde fence
+    ],
+)
+def test_mermaid_fence_must_be_real_and_non_empty(diagram, ok):
+    """TC-PR-10"""
+    assert (find_problems(body(Architecture=diagram)) == []) is ok
+
+
+def test_trailing_hashes_in_heading_allowed():
+    """TC-PR-11"""
+    assert find_problems(body().replace("## Changelog\n", "## Changelog ##\n")) == []

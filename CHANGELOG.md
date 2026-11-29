@@ -15,6 +15,9 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 - GitHub Actions CI: ruff, black --check, pytest, prettier --check, and a PR-body section gate.
 - `.github/pull_request_template.md` with 7 required sections; `scripts/check_pr_body.py` enforces them (+ 12 tests, TC-PR-01..06).
 - `docs/PR_REVIEW_RUBRIC.md`: LLM-as-judge PR review (hard gates + 7 weighted criteria, PASS ≥ 80).
+- CI author gate (single author, no co-author trailers); PR-body gate re-runs on description edits.
+- PR checker is fence-aware and rejects duplicates and empty Mermaid blocks (TC-PR-07..11, from judge review).
+- Scenario tests are parametrized from the YAML; TC-SCN-07 respects event order.
 
 ### Changed
 

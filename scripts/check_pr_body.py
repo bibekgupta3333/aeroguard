@@ -2,6 +2,10 @@
 
 Usage:  python scripts/check_pr_body.py <file>     (or PR body on stdin)
 Exit 0 if valid, 1 with a list of problems otherwise. Used by CI on every PR.
+
+Rules: headings must be exactly `## <Section>` (case-insensitive; trailing #'s allowed).
+Headings inside fenced code blocks (``` or ~~~) are ignored. A diagram section needs a
+non-empty ```mermaid (or ~~~mermaid) fence. Duplicate section headings are rejected.
 """
 
 from __future__ import annotations
@@ -22,6 +26,16 @@ REQUIRED_SECTIONS: tuple[str, ...] = (
 )
 DIAGRAM_SECTIONS: frozenset[str] = frozenset({"Architecture", "Sequence Diagram", "Web Diagram"})
 
+FENCE_RE = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")
+HEADING_RE = re.compile(r"^##\s+(.+?)\s*#*\s*$")
+
+
+@dataclass(frozen=True)
+class Section:
+    text: str
+    has_mermaid: bool
+    occurrences: int
+
 
 # ---------- pure functions ----------
 
@@ -30,10 +44,53 @@ def strip_comments(md: str) -> str:
     return re.sub(r"<!--.*?-->", "", md, flags=re.DOTALL)
 
 
+def parse_sections(md: str) -> dict[str, Section]:
+    """Fence-aware parse of '## Heading' sections (first occurrence wins)."""
+    texts: dict[str, list[str]] = {}
+    mermaid: dict[str, bool] = {}
+    counts: dict[str, int] = {}
+    current: str | None = None
+    fence: str | None = None
+    fence_lang, fence_body = "", []
+
+    def append(line: str) -> None:
+        if current is not None and counts[current] == 1:
+            texts[current].append(line)
+
+    for line in strip_comments(md).splitlines():
+        m = FENCE_RE.match(line)
+        if fence:
+            if m and m.group(1) == fence and not m.group(2):
+                has_content = any(b.strip() for b in fence_body)
+                if fence_lang == "mermaid" and has_content and current is not None:
+                    mermaid[current] = mermaid[current] or counts[current] == 1
+                fence = None
+            else:
+                fence_body.append(line)
+            append(line)
+            continue
+        if m:
+            fence, fence_lang, fence_body = m.group(1), m.group(2).lower(), []
+            append(line)
+            continue
+        h = HEADING_RE.match(line)
+        if h:
+            current = h.group(1).strip().lower()
+            counts[current] = counts.get(current, 0) + 1
+            texts.setdefault(current, [])
+            mermaid.setdefault(current, False)
+            continue
+        append(line)
+
+    return {
+        name: Section("\n".join(texts[name]).strip(), mermaid[name], counts[name])
+        for name in counts
+    }
+
+
 def split_sections(md: str) -> dict[str, str]:
-    """Map each '## Heading' (case-insensitive) to its body text."""
-    parts = re.split(r"^##\s+(.+?)\s*$", strip_comments(md), flags=re.MULTILINE)
-    return {parts[i].strip().lower(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
+    """Map each '## Heading' (lower-cased) to its body text."""
+    return {name: s.text for name, s in parse_sections(md).items()}
 
 
 def is_substantive(body: str) -> bool:
@@ -46,21 +103,19 @@ def is_substantive(body: str) -> bool:
     return bool(lines)
 
 
-def has_mermaid(body: str) -> bool:
-    return "```mermaid" in body
-
-
 def find_problems(md: str, required: tuple[str, ...] = REQUIRED_SECTIONS) -> list[str]:
-    sections = split_sections(md)
+    sections = parse_sections(md)
     problems = []
     for name in required:
-        body = sections.get(name.lower())
-        if body is None:
-            problems.append(f"missing section: ## {name}")
-        elif not is_substantive(body):
+        sec = sections.get(name.lower())
+        if sec is None:
+            problems.append(f"missing section: ## {name} (heading must be exactly '## {name}')")
+        elif sec.occurrences > 1:
+            problems.append(f"duplicate section: ## {name} appears {sec.occurrences} times")
+        elif not is_substantive(sec.text):
             problems.append(f"empty section: ## {name}")
-        elif name in DIAGRAM_SECTIONS and not has_mermaid(body):
-            problems.append(f"section needs a ```mermaid diagram: ## {name}")
+        elif name in DIAGRAM_SECTIONS and not sec.has_mermaid:
+            problems.append(f"section needs a non-empty ```mermaid diagram: ## {name}")
     return problems
 
 

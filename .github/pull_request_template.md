@@ -1,4 +1,5 @@
-<!-- All 7 sections are REQUIRED. CI (`scripts/check_pr_body.py`) fails if any is missing or empty. -->
+<!-- All 7 sections are REQUIRED. CI (`scripts/check_pr_body.py`) fails if any is missing, empty or duplicated.
+     Keep each heading exactly as written (no extra text). Diagram sections need a non-empty ```mermaid block. -->
 
 ## Introduction
 

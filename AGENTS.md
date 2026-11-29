@@ -72,7 +72,7 @@ Reference implementation: `scripts/prepare_data.py` (pure transforms + `DatasetP
 | Lint / format / all checks       | `make lint` · `make format` · `make check`                                                        |
 | Check a PR body                  | `python scripts/check_pr_body.py body.md`                                                         |
 | LoRA (Mac)                       | `mlx_lm.lora --model mlx-community/Qwen3-4B-Instruct-2507-4bit --train --data data/processed/sft` |
-| Install deps                     | `.venv/bin/pip install -r requirements.txt`                                                       |
+| Install deps                     | `make install` (dev deps + prettier)                                                              |
 | Tests (all / e2e / no real data) | `.venv/bin/python -m pytest` · `-m e2e` · `-m "not data"`                                         |
 | Backend                          | `uvicorn backend.app:app --reload`                                                                |
 | Frontend                         | `cd frontend && npm run dev`                                                                      |

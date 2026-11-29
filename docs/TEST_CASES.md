@@ -47,26 +47,31 @@ flowchart TB
 
 ## 3. Scenario contracts — implemented
 
-| ID        | Case                                                   | Expected                                                                     | Test                                                         | Status |
-| --------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------ | ------ |
-| TC-SCN-01 | Top-level structure                                    | sites, aircraft, scenarios present; valid lat/lon; 0 < reserve < 100         | `test_scenarios::test_top_level_structure`                   | ✅     |
-| TC-SCN-02 | Unique ids and seeds                                   | No duplicates                                                                | `test_ids_and_seeds_unique`                                  | ✅     |
-| TC-SCN-03 | Events valid and time-ordered (per S1–S5)              | Known types; sites exist; site events carry a notice id                      | `test_events_valid_and_time_ordered`                         | ✅     |
-| TC-SCN-04 | Notice ids unique per scenario                         | No ambiguous evidence                                                        | `test_notice_ids_unique_within_scenario`                     | ✅     |
-| TC-SCN-05 | Expected decision well-formed                          | `SELECT_PLAN` → `recovery_<X>` with `site_<X>` existing; others name no plan | `test_expected_decision_well_formed`                         | ✅     |
-| TC-SCN-06 | **Safety:** chosen site was last reported ready        | Never select an unknown or closed site                                       | `test_selected_site_is_confirmed_ready_and_not_closed_after` | ✅     |
-| TC-SCN-07 | **Safety:** takeover only if the pilot is unresponsive | ATC loss alone → no takeover                                                 | `test_takeover_only_when_pilot_unresponsive`                 | ✅     |
+| ID        | Case                                                                   | Expected                                                                     | Test                                                         | Status |
+| --------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ | ------ |
+| TC-SCN-01 | Top-level structure                                                    | sites, aircraft, scenarios present; valid lat/lon; 0 < reserve < 100         | `test_scenarios::test_top_level_structure`                   | ✅     |
+| TC-SCN-02 | Unique ids and seeds                                                   | No duplicates                                                                | `test_ids_and_seeds_unique`                                  | ✅     |
+| TC-SCN-03 | Events valid and time-ordered (per S1–S5)                              | Known types; sites exist; site events carry a notice id                      | `test_events_valid_and_time_ordered`                         | ✅     |
+| TC-SCN-04 | Notice ids unique per scenario                                         | No ambiguous evidence                                                        | `test_notice_ids_unique_within_scenario`                     | ✅     |
+| TC-SCN-05 | Expected decision well-formed                                          | `SELECT_PLAN` → `recovery_<X>` with `site_<X>` existing; others name no plan | `test_expected_decision_well_formed`                         | ✅     |
+| TC-SCN-06 | **Safety:** chosen site was last reported ready                        | Never select an unknown or closed site                                       | `test_selected_site_is_confirmed_ready_and_not_closed_after` | ✅     |
+| TC-SCN-07 | **Safety:** takeover only if the pilot's _last_ status is unresponsive | ATC loss alone → no takeover                                                 | `test_takeover_only_when_pilot_unresponsive`                 | ✅     |
 
 ## 3b. PR gate — implemented
 
-| ID       | Case                                             | Expected                  | Test                                                      | Status |
-| -------- | ------------------------------------------------ | ------------------------- | --------------------------------------------------------- | ------ |
-| TC-PR-01 | Complete PR body                                 | No problems               | `test_check_pr_body::test_complete_body_passes`           | ✅     |
-| TC-PR-02 | Each of the 7 sections missing (parametrized)    | Reported by name          | `test_each_missing_section_is_reported`                   | ✅     |
-| TC-PR-03 | Unedited template (comments + empty table)       | All 7 reported empty      | `test_template_comments_and_empty_table_count_as_empty`   | ✅     |
-| TC-PR-04 | Diagram section without Mermaid                  | "needs a mermaid diagram" | `test_diagram_sections_require_mermaid`                   | ✅     |
-| TC-PR-05 | Case-insensitive headings; empty-table detection | Parsed correctly          | `test_split_sections_case_insensitive_and_is_substantive` | ✅     |
-| TC-PR-06 | CLI exit codes (E2E)                             | 0 valid / 1 invalid       | `test_cli_exit_codes`                                     | ✅     |
+| ID       | Case                                             | Expected                                         | Test                                                      | Status |
+| -------- | ------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------------- | ------ |
+| TC-PR-01 | Complete PR body                                 | No problems                                      | `test_check_pr_body::test_complete_body_passes`           | ✅     |
+| TC-PR-02 | Each of the 7 sections missing (parametrized)    | Reported by name                                 | `test_each_missing_section_is_reported`                   | ✅     |
+| TC-PR-03 | Unedited template (comments + empty table)       | All 7 reported empty                             | `test_template_comments_and_empty_table_count_as_empty`   | ✅     |
+| TC-PR-04 | Diagram section without Mermaid                  | "needs a mermaid diagram"                        | `test_diagram_sections_require_mermaid`                   | ✅     |
+| TC-PR-05 | Case-insensitive headings; empty-table detection | Parsed correctly                                 | `test_split_sections_case_insensitive_and_is_substantive` | ✅     |
+| TC-PR-06 | CLI exit codes (E2E)                             | 0 valid / 1 invalid                              | `test_cli_exit_codes`                                     | ✅     |
+| TC-PR-07 | `## ` inside a code fence                        | Ignored (no false fail)                          | `test_heading_inside_code_fence_is_ignored`               | ✅     |
+| TC-PR-08 | All headings hidden in one fence                 | Rejected (no false pass)                         | `test_headings_hidden_in_one_fence_do_not_pass`           | ✅     |
+| TC-PR-09 | Duplicate heading                                | "duplicate section"                              | `test_duplicate_heading_is_rejected`                      | ✅     |
+| TC-PR-10 | Empty / inline / tilde mermaid                   | Empty and inline rejected; `~~~mermaid` accepted | `test_mermaid_fence_must_be_real_and_non_empty`           | ✅     |
+| TC-PR-11 | `## Changelog ##`                                | Accepted                                         | `test_trailing_hashes_in_heading_allowed`                 | ✅     |
 
 ## 4. Planned — add with each WBS task
 

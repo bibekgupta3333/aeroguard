@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import pytest
+import yaml
+
+from conftest import PROJECT_ROOT
 
 DECISIONS = {"SELECT_PLAN", "DEFER_TO_FALLBACK", "CONTINUE_LOST_COMMS_POLICY"}
 EVENT_TYPES = {
@@ -39,9 +42,15 @@ def test_ids_and_seeds_unique(scenarios_doc):
     assert len(ids) == len(set(ids)) and len(seeds) == len(set(seeds))
 
 
-@pytest.fixture(params=range(5), ids=lambda i: f"S{i + 1}")
-def scenario(request, scenarios_doc):
-    return scenarios_doc["scenarios"][request.param]
+ALL_SCENARIOS = yaml.safe_load((PROJECT_ROOT / "data/scenarios/scenarios.yaml").read_text())[
+    "scenarios"
+]
+
+
+@pytest.fixture(params=ALL_SCENARIOS, ids=lambda s: s["id"].split("_")[0])
+def scenario(request):
+    """Parametrized from the YAML, so new scenarios are checked automatically."""
+    return request.param
 
 
 def test_events_valid_and_time_ordered(scenario, scenarios_doc):
@@ -83,9 +92,8 @@ def test_selected_site_is_confirmed_ready_and_not_closed_after(scenario):
 
 
 def test_takeover_only_when_pilot_unresponsive(scenario):
-    """TC-SCN-07: no takeover decision unless the pilot is unresponsive (ATC loss alone is not enough)."""
-    types = {e["type"] for e in scenario["events"]}
-    if scenario["expected"]["decision"] in {"SELECT_PLAN", "DEFER_TO_FALLBACK"}:
-        assert "pilot_unresponsive" in types
-    else:
-        assert "pilot_unresponsive" not in types
+    """TC-SCN-07: takeover only if the pilot's LAST status is unresponsive (ATC loss alone is not enough)."""
+    pilot = [e["type"] for e in scenario["events"] if e["type"].startswith("pilot_")]
+    unresponsive = bool(pilot) and pilot[-1] == "pilot_unresponsive"
+    takeover = scenario["expected"]["decision"] in {"SELECT_PLAN", "DEFER_TO_FALLBACK"}
+    assert takeover == unresponsive

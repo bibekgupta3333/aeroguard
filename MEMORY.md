@@ -5,7 +5,7 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 ## Current state (2026-11-28)
 
 - M0 done: datasets downloaded and processed. Design pack in `docs/DESIGN.md`. WBS in `WBS.md`.
-- Test suite: 65 passing, 2 expected skips (`docs/TEST_CASES.md`). Covers the data pipeline, CLI E2E, scenario contracts and the PR-body gate.
+- Test suite: 72 passing, 2 expected skips (`docs/TEST_CASES.md`). Covers the data pipeline, CLI E2E, scenario contracts and the PR-body gate.
 - Quality: `make check` = ruff + black + prettier + pytest. CI runs on GitHub (`bibekgupta3333/aeroguard`, **public** repo).
 - PR process: 7-section template + LLM-as-judge rubric (`docs/PR_REVIEW_RUBRIC.md`). The agent self-merges on PASS.
 - Next: WBS 2.1 (Aircraft model) and 4.1 (FastAPI skeleton) in parallel → M1.

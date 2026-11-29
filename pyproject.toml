@@ -6,10 +6,11 @@ requires-python = ">=3.12"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = "-ra"
+addopts = "-ra --strict-markers"
 markers = [
     "e2e: end-to-end runs of real scripts as subprocesses",
     "data: smoke tests against real downloaded data (skipped if absent)",
+    "llm: live Ollama model tests (run manually)",
 ]
 
 [tool.black]

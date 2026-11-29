@@ -480,7 +480,7 @@ flowchart TD
 
 ## Testing
 
-Test catalogue with IDs, levels and status: [`docs/TEST_CASES.md`](TEST_CASES.md). Currently 65 tests across unit, integration, CLI E2E, scenario contracts and the PR-body gate. Quality gates: ruff, black, prettier (`make check`); PR review uses the judge rubric in [`docs/PR_REVIEW_RUBRIC.md`](PR_REVIEW_RUBRIC.md). Full-system E2E tests use a mocked LLM; live Ollama runs are manual.
+Test catalogue with IDs, levels and status: [`docs/TEST_CASES.md`](TEST_CASES.md). Currently 72 tests across unit, integration, CLI E2E, scenario contracts and the PR-body gate. Quality gates: ruff, black, prettier (`make check`); PR review uses the judge rubric in [`docs/PR_REVIEW_RUBRIC.md`](PR_REVIEW_RUBRIC.md). Full-system E2E tests use a mocked LLM; live Ollama runs are manual.
 
 ## Repo Layout (target)
 
