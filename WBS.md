@@ -147,7 +147,7 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 
 | ID   | Priority | Task and acceptance criteria                                                                                                                                                | Est | Depends   | Status |
 | ---- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------- | ------ |
-| 11.1 | P0       | Session ownership for run mutations, bounded runs/inference, cancellation, expiry and cleanup. Two-user isolation and overload behavior tested                              | 4h  | 7.4       | ⬜     |
+| 11.1 | P0       | Session ownership for run mutations, bounded runs/inference, cancellation, expiry and cleanup. Two-user isolation and overload behavior tested                              | 4h  | 7.4       | 🔄     |
 | 11.2 | P0       | Incremental journal/checkpoint persistence and interrupted-run outcome. Single-worker polling ownership, rate-limit backoff, health/readiness, reconnect and restart tested | 4h  | 11.1, 7.1 | ⬜     |
 
 ### 12. Hosting and submission — All

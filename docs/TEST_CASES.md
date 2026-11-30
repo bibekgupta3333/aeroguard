@@ -268,3 +268,18 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-NOTICE-11 | Missing allowed sites abstains; naive scenario time is rejected.           | `tests/decision/test_notices.py::test_empty_sites_and_invalid_context_do_not_call_model`  |
 | TC-NOTICE-12 | Eight facts and past/future windows survive for the parent time reducer.   | `tests/decision/test_notices.py::test_bounded_batch_and_historical_dates_are_retained`    |
 | TC-NOTICE-13 | Invalid deadlines cannot disable the wall-clock bound.                     | `tests/decision/test_notices.py::test_deadline_configuration`                             |
+
+## Session admission and ownership service (WBS 11.1)
+
+| ID            | Acceptance evidence                                                      | Implementation                                                                                |
+| ------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| TC-SESSION-01 | owners read their runs; foreign and unowned runs fail identically.       | `tests/api/test_sessions.py::test_two_owners_and_generic_denials`                             |
+| TC-SESSION-02 | issue protected random cookies; only known cookies resume sessions.      | `tests/api/test_sessions.py::test_cookie_issuance_and_forgery`                                |
+| TC-SESSION-03 | reserve before await prevents global and per-session oversubscription.   | `tests/api/test_sessions.py::test_pending_and_active_share_both_limits`                       |
+| TC-SESSION-04 | finally releases a slot after actual async cancellation or failure.      | `tests/api/test_sessions.py::test_cancellation_and_creation_error_release`                    |
+| TC-SESSION-05 | completion frees capacity once but preserves owner-only replay.          | `tests/api/test_sessions.py::test_completion_retains_ownership_and_frees_capacity`            |
+| TC-SESSION-06 | expire idle owners at the boundary, pin work, refresh on completion.     | `tests/api/test_sessions.py::test_expiration_is_idle_and_mutations_cannot_refresh_unknown`    |
+| TC-SESSION-07 | cap sessions, reject overload, and reclaim idle sessions without growth. | `tests/api/test_sessions.py::test_session_table_is_bounded_and_expired_entries_are_reclaimed` |
+| TC-SESSION-08 | bound all ownership slots and evict only oldest completed records.       | `tests/api/test_sessions.py::test_retention_is_bounded_and_never_evicts_pending_or_active`    |
+| TC-SESSION-09 | released/claimed reservations and duplicate run IDs cannot steal slots.  | `tests/api/test_sessions.py::test_reservation_cannot_be_reused_or_steal_an_existing_run`      |
+| TC-SESSION-10 | reject configurations that disable capacity or idle expiry.              | `tests/api/test_sessions.py::test_invalid_limits`                                             |
