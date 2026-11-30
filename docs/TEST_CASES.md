@@ -152,3 +152,31 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-SFT-EVAL-06 | CLI explicit output, limit and overwrite protection                                                              | `tests/training/test_evaluate_ollama.py` |
 | TC-SFT-EVAL-07 | Reject invalid CLI limits and deadlines                                                                          | `tests/training/test_evaluate_ollama.py` |
 | TC-SFT-EVAL-08 | Invalid/empty validation dataset fails explicitly                                                                | `tests/training/test_evaluate_ollama.py` |
+
+## Live observation snapshots (WBS 7.1)
+
+| ID        | Acceptance evidence                                                      | Implementation                                                                                           |
+| --------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| TC-OBS-01 | source offset and cache elapsed time both count toward freshness.        | `tests/api/test_observations.py::test_source_time_cache_age_and_units`                                   |
+| TC-OBS-02 | repeated provider timestamps remain stale after a successful HTTP fetch. | `tests/api/test_observations.py::test_provider_snapshot_duplicates_never_reset_age`                      |
+| TC-OBS-03 | missing source time uses a labeled receive-time assumption once.         | `tests/api/test_observations.py::test_missing_provider_time_is_explicit_and_duplicates_are_conservative` |
+| TC-OBS-04 | advancing snapshot time with increasing seen_pos preserves source age.   | `tests/api/test_observations.py::test_new_snapshot_with_unchanged_position_time_is_not_fresh`            |
+| TC-OBS-05 | ground, unknown and zero barometric altitude remain distinguishable.     | `tests/api/test_observations.py::test_unknown_and_ground_are_distinct`                                   |
+| TC-OBS-06 | invalid identity, bounds and nonfinite fields never enter the cache.     | `tests/api/test_observations.py::test_malformed_reports_are_rejected`                                    |
+| TC-OBS-07 | normalize case, collapse duplicate identity and retain non-ICAO flags.   | `tests/api/test_observations.py::test_normalized_duplicates_and_non_icao_ids`                            |
+| TC-OBS-08 | resolve only a known snapshot/aircraft pair inside bounded retention.    | `tests/api/test_observations.py::test_unknown_snapshot_id_pair_and_expiry`                               |
+| TC-OBS-09 | the record count bound evicts the oldest snapshot before its TTL.        | `tests/api/test_observations.py::test_snapshot_count_bound`                                              |
+| TC-OBS-10 | all radius reports remain selectable beyond the nearest 20 markers.      | `tests/api/test_observations.py::test_selected_lookup_and_observation_survive_display_cap`               |
+| TC-OBS-11 | selected-ID requests serialize with radius requests and are reused.      | `tests/api/test_observations.py::test_selected_id_request_uses_shared_lock_spacing_and_cache`            |
+| TC-OBS-12 | Retry-After overrides the 60-second shared provider failure backoff.     | `tests/api/test_observations.py::test_retry_after_blocks_both_request_types`                             |
+| TC-OBS-13 | failures without Retry-After suppress all requests for 60 seconds.       | `tests/api/test_observations.py::test_failure_default_backoff`                                           |
+| TC-OBS-14 | malformed IDs never reach upstream; unknown IDs use a bounded cache.     | `tests/api/test_observations.py::test_selected_unknown_and_invalid_id_do_not_repeat_requests`            |
+| TC-OBS-15 | corrupt provider timestamps cannot silently assume current freshness.    | `tests/api/test_observations.py::test_invalid_provider_timestamp_fails_closed`                           |
+| TC-OBS-16 | HTTP selection exposes metadata and a readable stale rejection.          | `tests/api/test_observations.py::test_selected_route_and_stale_reason`                                   |
+| TC-OBS-17 | observation value objects require aware timestamps and resist mutation.  | `tests/api/test_observations.py::test_observation_model_rejects_naive_time_and_is_immutable`             |
+| TC-OBS-18 | out-of-order snapshots preserve the oldest known source time.            | `tests/api/test_observations.py::test_older_snapshot_and_old_source_report_cannot_gain_freshness`        |
+| TC-OBS-19 | a selected track leaving the feed is fetched under the same limiter.     | `tests/api/test_observations.py::test_selected_disappearing_from_radius_is_refetched_by_id`              |
+| TC-OBS-20 | malformed or short retry instructions cannot bypass failure backoff.     | `tests/api/test_observations.py::test_invalid_retry_after_keeps_minimum_backoff`                         |
+| TC-OBS-21 | a future-derived observation never enters the selectable cache.          | `tests/api/test_observations.py::test_future_source_time_is_rejected`                                    |
+| TC-OBS-22 | an unrelated provider ID never resolves as the requested aircraft.       | `tests/api/test_observations.py::test_selected_response_must_match_requested_identity`                   |
+| TC-OBS-23 | two known IDs remain bound to their own server-issued snapshots.         | `tests/api/test_observations.py::test_snapshot_cannot_resolve_aircraft_from_another_snapshot`            |

@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Preserve traffic observation provenance and advancing source ages; add bounded server snapshots and selected-aircraft lookup beyond the map display limit with coordinated provider requests/backoff.
+
 - Prepare the local Gemma QLoRA toolchain and pinned base checkpoint; document GPU/tokenizer checks and the held-out base diagnostic in `training/STATUS.md`.
 - Add dataset/review preflight and a held-out Ollama evaluator with per-family scores, deadline handling and failure-inclusive metrics.
 

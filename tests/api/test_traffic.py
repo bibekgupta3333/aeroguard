@@ -58,7 +58,11 @@ def test_traffic_calls_adsb_fi_without_credentials_and_reuses_snapshot(tmp_path:
         assert data["advisory"]["decision"] == "review_nearby"
         assert data["advisory"]["nearby_count"] == 2
         assert data["advisory"]["nearest_id"] == "abc123"
-        assert data["aircraft"] == [
+        legacy_fields = {"id", "lat", "lon", "track", "alt", "gspeed", "callsign"}
+        assert [
+            {key: value for key, value in row.items() if key in legacy_fields}
+            for row in data["aircraft"]
+        ] == [
             {
                 "id": "abc123",
                 "lat": 28.5,
@@ -79,7 +83,13 @@ def test_traffic_calls_adsb_fi_without_credentials_and_reuses_snapshot(tmp_path:
             },
         ]
         clock = 9
-        assert client.get("/api/traffic").json() == data
+        cached = client.get("/api/traffic").json()
+        assert cached["fetched_at"] == data["fetched_at"]
+        assert cached["snapshot_id"] == data["snapshot_id"]
+        assert [row["age_s"] for row in cached["aircraft"]] == [10.2, 10.2]
+        assert cached["aircraft"][0]["observed_at"] == data["aircraft"][0]["observed_at"]
+        assert cached["aircraft"][0]["alt_unit"] == "ft"
+        assert cached["aircraft"][1]["on_ground"] is True
         assert calls == 1
         clock = 10
         assert client.get("/api/traffic").json()["status"] == "ok"

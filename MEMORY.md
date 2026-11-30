@@ -2,6 +2,13 @@
 
 Running notes so any agent or teammate can pick up context. Newest first within each section.
 
+## Live workflow implementation (2026-11-30)
+
+- WBS 7.1 implemented: server-issued observation snapshots retain timestamps, age including cache time, aircraft identity/type and explicit aviation units. Selected-ID lookup retains access beyond the nearest 20 reports, with shared request spacing/backoff and Retry-After.
+- Snapshot-to-aircraft resolution rejects forged/expired pairs and observations older than 15 seconds. Repeated source reports cannot gain freshness through HTTP success. Public track availability and profile eligibility remain variable.
+- Existing traffic response fields remain compatible; cached observation age now advances as required. New deterministic observation tests and the updated legacy cache assertions pass.
+- Earlier investigation, training preparation and Finder metadata cleanup are committed in separate groups using the sole owner identity. Human training-label review remains pending.
+
 ## Fine-tuning preparation (2026-11-29)
 
 - Final checks: `make check` passes (175 passed, 2 skipped). Independent review led to full split/review/base/adapter fingerprints, strict JSON comparisons and completion checks. All actual human review statuses remain pending.
