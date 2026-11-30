@@ -119,11 +119,11 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 | ID  | Priority | Task and acceptance criteria                                                                                                                                                                                                            | Est | Depends  | Status |
 | --- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | -------- | ------ |
 | 8.1 | P0       | Document proxy envelope and conservative turn/descent/landing/hold energy allowances; planner and simulator share profile. Tests cover reserve boundary and unsupported airliner inputs                                                 | 4h  | 7.3      | 🔄     |
-| 8.2 | P0       | Scenario corridor constraints and periodic active-plan watchdog; invalidate expired, unreachable or incompatible missions while flight and inference continue independently                                                             | 4h  | 8.1, 8.3 | ⬜     |
-| 8.3 | P0       | Versioned site records with capability, profile compatibility, source, confirmation and validity interval. Fictional readiness is visibly labeled; unknown/expired readiness never eligible                                             | 3h  | 7.3      | ⬜     |
+| 8.2 | P0       | Scenario corridor constraints and periodic active-plan watchdog; invalidate expired, unreachable or incompatible missions while flight and inference continue independently                                                             | 4h  | 8.1, 8.3 | 🔄     |
+| 8.3 | P0       | Versioned site records with capability, profile compatibility, source, confirmation and validity interval. Fictional readiness is visibly labeled; unknown/expired readiness never eligible                                             | 3h  | 7.3      | ✅     |
 | 8.4 | P1       | Wind/advisory scenario fixtures and timestamped METAR context with freshness policy. Weather changes affect eligibility only through documented modeled constraints                                                                     | 4h  | 8.1, 8.3 | ⬜     |
 | 8.5 | P2       | Aircraft-relative traffic awareness using report age, vertical separation and uncertainty; validate before making proximity/conflict claims                                                                                             | 5h  | 7.1, 7.4 | ⬜     |
-| 8.6 | P0       | Interactive lifecycle with ongoing hold monitoring, energy exhaustion, bounded hold budget, stop and pilot handback. Report landing, unresolved emergency and failure separately; no automatic successful completion after 45 s holding | 4h  | 8.2      | ⬜     |
+| 8.6 | P0       | Interactive lifecycle with ongoing hold monitoring, energy exhaustion, bounded hold budget, stop and pilot handback. Report landing, unresolved emergency and failure separately; no automatic successful completion after 45 s holding | 4h  | 8.2      | ✅     |
 
 ### 9. Useful bounded language interpretation — AI + Frontend
 
@@ -133,7 +133,7 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 | 9.2 | P0       | Async Gemma notice interpreter extracts bounded site facts and source spans; handles negation, charging vs landing, uncertain times and injection. It has no mission execution authority | 4h  | 9.1      | ⬜     |
 | 9.3 | P0       | Preview/correct/confirm notice facts; deterministic authority/time/conflict reducer. Evidence must support status; interpretation alone cannot establish operational readiness           | 4h  | 9.2, 8.3 | ⬜     |
 | 9.4 | P1       | Reviewed profile-specific procedure bundles and relevance tests; preserve full applicable constraints and surface evidence in the UI                                                     | 3h  | 8.1, 9.1 | ⬜     |
-| 9.5 | P0       | Bind proposals to plan/state snapshots and wall-clock age; coalesce notice bursts, cancel obsolete work, revalidate latest facts and reachability before adapter execution               | 3h  | 9.3, 8.2 | ⬜     |
+| 9.5 | P0       | Bind proposals to plan/state snapshots and wall-clock age; coalesce notice bursts, cancel obsolete work, revalidate latest facts and reachability before adapter execution               | 3h  | 9.3, 8.2 | ✅     |
 
 ### 10. Evaluation and evidence — AI + Sim
 

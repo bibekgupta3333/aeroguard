@@ -4,6 +4,10 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- WBS 8.3/8.6/9.5 implemented: time-valid, profile-compatible synthetic landing records, independent charging capabilities, authority/conflict reduction and read-only arrival forecasts; expiry and known future closures disqualify a plan before arrival. Every flight tick rechecks active approaches. Interactive holding continues with 5 s reviews to the 800 s scenario budget and ends unresolved when no option exists; depletion and explicit stop remain distinct.
+- A runner wall-clock guard cancels stuck decisions at 3 s independently of the decider. Changed facts coalesce at the next tick, invalidate obsolete work and revalidate before adapter execution. Legacy manual events retain synthetic validity through the fixed scenario budget. Corridor geometry beyond the Orlando envelope remains open in 8.2.
+- Real-feed smoke succeeded: 17 reports, one eligible, server initialized a rules-mode simulated copy at the observed position and accepted stop. No real aircraft commands were sent. A dedicated local verification backend was started on 127.0.0.1:8010.
+
 - WBS 8.1 adds opt-in conservative planning buffers: 15 s turn allowance, 20 s landing allowance and 30 s hold allowance, charged at the same 200 kW draw as the kinematic simulator. Candidate records expose direct airtime and margin. Existing fixed scenarios retain their original default estimates. Bank-limited turn dynamics and phase-specific power are still open; these buffers do not establish aircraft fidelity.
 
 - WBS 7.2/7.4 implemented: selection/review in Live Traffic calls `POST /api/scenario-forks`, creates an independent 1× run and displays real reference versus simulated trajectory. Freshness is revalidated server-side. Synthetic state and fictional sites are visible. Stop wakes paused runs, cancels pending inference, writes a terminal result and supports replay.

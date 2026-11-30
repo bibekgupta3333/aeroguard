@@ -6,6 +6,9 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add time-valid, profile-compatible site records with separate charging capability, conservative conflict resolution and arrival forecasts. Recheck approaches every simulation tick and bound stuck decision workers independently.
+- Keep interactive holds under monitoring until recovery, depletion, stop or an explicit unresolved scenario limit.
+
 - Add conservative recovery planning allowances and expose their time/energy margins without changing the fixed-scenario defaults.
 
 - Select a live aircraft, review explicit proxy assumptions and start an independent 1× simulated scenario with checked event-driven recovery, stop and replay. Show the observed reference separately from the simulated trajectory.

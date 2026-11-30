@@ -229,3 +229,23 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-PLN-ALLOW-08 | physical speed and capacity must remain finite and positive.         | `tests/planner/test_profile_allowances.py::test_physical_performance_rejects_zero_negative_and_nonfinite`          |
 | TC-PLN-ALLOW-09 | actual constant-draw flight fits inside the conservative budget.     | `tests/planner/test_profile_allowances.py::test_actual_simulation_time_and_energy_stay_below_guarded_estimate`     |
 | TC-PLN-ALLOW-10 | margins cannot make a depleted or terminal aircraft eligible.        | `tests/planner/test_profile_allowances.py::test_depleted_and_terminal_states_remain_ineligible_with_allowances`    |
+
+## Time-valid site facts and runtime guards (WBS 8.3, 8.6, 9.5)
+
+| ID             | Acceptance evidence                                                                       | Implementation                                                                                       |
+| -------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| TC-SITE-01     | Unknown is the default and returned maps cannot mutate run facts.                         | `tests/runner/test_site_status.py::test_default_unknown_and_isolation`                               |
+| TC-SITE-02     | Use inclusive effect/exclusive expiry and version time transitions.                       | `tests/runner/test_site_status.py::test_validity_and_expiry_revisions`                               |
+| TC-SITE-03     | Charging or unconfirmed availability cannot establish landing readiness.                  | `tests/runner/test_site_status.py::test_confirmation_and_capability`                                 |
+| TC-SITE-04     | Only allowlisted sites and compatible landing capabilities contribute.                    | `tests/runner/test_site_status.py::test_profile_and_allowlist`                                       |
+| TC-SITE-05     | An out-of-order old closure cannot replace a newer readiness report.                      | `tests/runner/test_site_status.py::test_newest_report_and_arrival_order`                             |
+| TC-SITE-06     | Higher authority dominates recency and equal-time conflict closes.                        | `tests/runner/test_site_status.py::test_authority_and_conservative_ties`                             |
+| TC-SITE-07     | Expiring a closure never resurrects an older ready confirmation.                          | `tests/runner/test_site_status.py::test_expiry_cannot_auto_reopen`                                   |
+| TC-SITE-08     | Neither future reports nor future effects establish current readiness.                    | `tests/runner/test_site_status.py::test_future_report_and_effect`                                    |
+| TC-SITE-09     | Updates are idempotent, records immutable and evidence auditable.                         | `tests/runner/test_site_status.py::test_immutable_history_and_evidence_provenance`                   |
+| TC-SITE-10     | Reject invalid status, time windows, ranks and synthetic mislabeling.                     | `tests/runner/test_site_status.py::test_invalid_records`                                             |
+| TC-SITE-11     | Query time is explicit, finite and nonnegative.                                           | `tests/runner/test_site_status.py::test_invalid_query_time`                                          |
+| TC-SITE-12     | Replay is deterministic and one site's facts cannot affect another.                       | `tests/runner/test_site_status.py::test_replay_and_independent_sites`                                |
+| TC-SITE-13     | Arrival forecasts respect known future closures without importing hindsight.              | `tests/runner/test_site_status.py::test_projection_uses_only_known_reports_without_revision_changes` |
+| TC-FORK-RUN-03 | A landing window must cover estimated arrival; expired windows never authorize a recovery | `tests/runner/test_fork_runner.py`                                                                   |
+| TC-FORK-RUN-04 | A stuck decider is cancelled by the runner wall-clock guard while telemetry advances      | `tests/runner/test_fork_runner.py`                                                                   |
