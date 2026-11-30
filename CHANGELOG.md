@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add immutable simulation-fork initialization with explicit eVTOL proxy assumptions, original observation provenance, aviation-unit conversions and a bounded Orlando eligibility envelope.
+
 - Preserve traffic observation provenance and advancing source ages; add bounded server snapshots and selected-aircraft lookup beyond the map display limit with coordinated provider requests/backoff.
 
 - Prepare the local Gemma QLoRA toolchain and pinned base checkpoint; document GPU/tokenizer checks and the held-out base diagnostic in `training/STATUS.md`.

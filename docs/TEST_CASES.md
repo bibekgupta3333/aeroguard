@@ -180,3 +180,18 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-OBS-21 | a future-derived observation never enters the selectable cache.          | `tests/api/test_observations.py::test_future_source_time_is_rejected`                                    |
 | TC-OBS-22 | an unrelated provider ID never resolves as the requested aircraft.       | `tests/api/test_observations.py::test_selected_response_must_match_requested_identity`                   |
 | TC-OBS-23 | two known IDs remain bound to their own server-issued snapshots.         | `tests/api/test_observations.py::test_snapshot_cannot_resolve_aircraft_from_another_snapshot`            |
+
+## Simulation initialization (WBS 7.3)
+
+| ID         | Acceptance evidence                                                      | Implementation                                                                |
+| ---------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| TC-FORK-01 | Convert aviation units and approximate ground-track heading explicitly.  | `tests/test_initialization.py::test_conversions`                              |
+| TC-FORK-02 | Accept the inclusive 15-second boundary without consulting a clock.      | `tests/test_initialization.py::test_freshness_boundary`                       |
+| TC-FORK-03 | Reject unsupported, unknown, ground, or incomplete observations.         | `tests/test_initialization.py::test_ineligible_observations`                  |
+| TC-FORK-04 | Reject bad numbers, wrong datum, and inconsistent observation timelines. | `tests/test_initialization.py::test_invalid_snapshot`                         |
+| TC-FORK-05 | Require acceptance and bounded explicit synthetic inputs.                | `tests/test_initialization.py::test_invalid_assumptions`                      |
+| TC-FORK-06 | Preserve observations while deterministically selecting proxy state.     | `tests/test_initialization.py::test_proxy_state_provenance_and_determinism`   |
+| TC-FORK-07 | Include numeric boundaries and the S5 synthetic low-energy state.        | `tests/test_initialization.py::test_inclusive_envelope_and_assumption_bounds` |
+| TC-FORK-08 | Prevent profile widening and normalize aware timestamps to UTC.          | `tests/test_initialization.py::test_fixed_profile_and_utc_normalization`      |
+| TC-FORK-09 | Enforce the 35 NM radial envelope for origin and destination.            | `tests/test_initialization.py::test_radial_envelope`                          |
+| TC-FORK-10 | Reject malformed mission coordinates before constructing a state.        | `tests/test_initialization.py::test_invalid_destination`                      |

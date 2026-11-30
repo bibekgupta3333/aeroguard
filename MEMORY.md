@@ -4,6 +4,8 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- WBS 7.3 implemented as frozen observation/profile/assumption/initialization records, unit conversions and a deterministic initializer. Eligible snapshots must be confirmed airborne, no older than 15 seconds, within 35 NM of Orlando, at most 3000 barometric feet and 150 knots. Generic proxy acceptance is explicit; synthetic altitude, speed and energy remain distinct from observed quantities. 51 initializer tests pass.
+
 - WBS 7.1 implemented: server-issued observation snapshots retain timestamps, age including cache time, aircraft identity/type and explicit aviation units. Selected-ID lookup retains access beyond the nearest 20 reports, with shared request spacing/backoff and Retry-After.
 - Snapshot-to-aircraft resolution rejects forged/expired pairs and observations older than 15 seconds. Repeated source reports cannot gain freshness through HTTP success. Public track availability and profile eligibility remain variable.
 - Existing traffic response fields remain compatible; cached observation age now advances as required. New deterministic observation tests and the updated legacy cache assertions pass.
