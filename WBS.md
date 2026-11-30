@@ -187,3 +187,5 @@ The event schedule supplied by the owner lists December 2 at 4 PM submission and
 - Required formatting/checks pass; authored and reviewed PR follows the repository rubric before merge.
 
 WBS 1.6 still needs human review. WBS 2.5 remains optional. WBS 3.6–3.7 are requested work awaiting human-reviewed labels and actual training/export evidence. WBS 6.4 is open, and 6.6 needs a release-specific refresh under 12.3. WBS 7.0–7.4 and M5 are implemented; later operational, notice, evaluation and hosting milestones remain open.
+
+Notice interpretation (9.2) is implemented, but its semantic quality is not established by interface completion. WBS 10.1 remains open for human-reviewed held-out evidence and comparison; base Gemma is still subject to confirmation and fallback.

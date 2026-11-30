@@ -4,6 +4,8 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- Prompt debugging: removing wire regex patterns alone did not change the observed no-fact responses. Clearer instructions plus authored examples improved a small development probe; runtime site/span/date/confirmation bounds remain intact. A later held-out-group evaluation is recorded separately. No custom weights or validated AI advantage are claimed.
+
 - WBS 9.1/9.3/11.1 integrated: fork-only written notices have preview and explicit, editable human confirmation APIs/UI. Confirmed facts alone enter the site ledger; charging never implies landing readiness. Source spans, UTC windows and synthetic provenance are retained. Confirmation time defines received simulation chronology; original external reported UTC remains provenance. Manual event buttons and confirmed notice updates have equal operator authority so later closures win.
 - All run mutation, live reads and WebSocket paths require the owning browser session. New journals persist `access_scope=session`, including fixed scenarios, so eviction/restart cannot accidentally make them public. Only explicitly allowlisted legacy fixtures lacking privacy markers can be public. Private replay after restart fails closed until durable owner identities are implemented.
 - API/eval admission reserves slots before awaited construction, releases failures/cancellation and reclaims unused unreturned sessions. Interrupted evaluations are prunable; only the latest 32 completed/error runners remain in memory. Watchdog and adapter fallback contributions are now counted explicitly, and stop before initial trigger performs no automation.

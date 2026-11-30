@@ -66,6 +66,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Fixed
 
+- Clarify notice extraction with authored examples, distinguish review from uncertainty, and preserve runtime validation while simplifying wire grammar constraints.
+
 - Keep run journals private after eviction/restart, reclaim failed admissions and interrupted evaluations, prevent initial automation after stop, and count watchdog/adapter fallback sources.
 
 - Use standard OpenStreetMap tiles for the demo basemap so it loads without a CARTO key.

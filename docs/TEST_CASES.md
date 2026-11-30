@@ -323,3 +323,6 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | FE-NOTICE-08         | Exact source spans and timezone-aware UTC normalization                            | `frontend/tests/notices.spec.ts`                                                              |
 | FE-NOTICE-09         | Unresolved/depleted outcomes explain that no landing occurred                      | `frontend/tests/notices.spec.ts`                                                              |
 | FE-NOTICE-10         | Arrival availability is distinct from physical reachability                        | `frontend/tests/notices.spec.ts`                                                              |
+
+| TC-NOTICE-15 | Wire grammar keeps enum/length bounds while runtime enforces nonblank fields | `tests/decision/test_notices.py` |
+| TC-NOTICE-16 | Authored examples require whole evidence sentences and explicit clarification behavior | `tests/decision/test_notices.py` |

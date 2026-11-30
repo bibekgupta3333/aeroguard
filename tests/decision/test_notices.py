@@ -16,6 +16,8 @@ from backend.decision.notices import (
     NoticeFact,
     NoticeInput,
     NoticeInterpretation,
+    _messages,
+    _output_schema,
     build_notice_interpreter,
 )
 
@@ -376,3 +378,38 @@ def test_deadline_configuration(deadline: float) -> None:
     """TC-NOTICE-13: Invalid deadlines cannot disable the wall-clock bound."""
     with pytest.raises(ValueError):
         build_notice_interpreter(deadline_s=deadline)
+
+
+def test_wire_schema_omits_regex_but_runtime_rejects_blank_values() -> None:
+    """TC-NOTICE-15: Grammar compatibility preserves strict runtime nonblank and wire bounds."""
+    props = _output_schema(("site_A",))["$defs"]["NoticeFact"]["properties"]
+    for name in ("site_id", "source_span"):
+        assert "pattern" not in props[name]
+        assert props[name]["minLength"] == 1
+        assert props[name]["maxLength"] == 4000
+        for blank in ("", " ", "\t\n", "\u2003"):
+            with pytest.raises(ValidationError):
+                NoticeFact.model_validate_json(json.dumps(fact(**{name: blank})))
+    assert props["site_id"]["enum"] == ["site_A"]
+    # Producing a wire schema must not mutate the runtime model's own schema.
+    assert NoticeFact.model_json_schema()["properties"]["source_span"]["pattern"] == r"\S"
+
+
+def test_prompt_examples_separate_ambiguity_from_pending_human_review() -> None:
+    """TC-NOTICE-16: Authored examples show complete source sentences and explicit null clarification."""
+    messages = _messages(notice(), ("site_A", "site_B"), NOW)
+    assert [message["role"] for message in messages] == ["system", "user"]
+    system = messages[0]["content"]
+    assert "Pending human review is not a reason to request clarification" in system
+    assert "Only output capabilities actually mentioned" in system
+    examples = [
+        InterpretedNotice.model_validate_json(line.removeprefix("Example output: "))
+        for line in system.splitlines()
+        if line.startswith("Example output: ")
+    ]
+    assert len(examples) == 2
+    assert len(examples[0].facts) == 1 and examples[0].clarification is None
+    span = examples[0].facts[0].source_span
+    assert span.startswith("example_pad landing is ready") and span.endswith(".")
+    assert examples[1].facts == () and examples[1].clarification is not None
+    assert json.loads(messages[1]["content"])["notice"] == notice().model_dump(mode="json")
