@@ -154,9 +154,9 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 
 | ID   | Priority | Task and acceptance criteria                                                                                                                                                                                         | Est | Depends          | Status |
 | ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------- | ------ |
-| 12.1 | P0       | Add owner-selected open-source license; inventory dataset/API/model attribution and allowed public demo/retention use; exclude secrets and sensitive data                                                            | 1h  | 7.0              | ⬜     |
-| 12.2 | P0       | GCP deployment artifacts and public HTTPS release hosting UI, API and Ollama. Benchmark Gemma latency/capacity on chosen instance, bound spend and verify on another device. Requires accessible GCP project/credits | 5h  | 11.1, 11.2, 12.1 | ⬜     |
-| 12.3 | P0       | Update setup/architecture/WBS and record 3–5 min deployed walkthrough of L1 then L4; rehearse Q&A and future work, verify public repo/URL and event submission details                                               | 3h  | 10.2, 10.3, 12.2 | ⬜     |
+| 12.1 | P0       | Add owner-selected open-source license; inventory dataset/API/model attribution and allowed public demo/retention use; exclude secrets and sensitive data                                                            | 1h  | 7.0              | 🔄     |
+| 12.2 | P0       | GCP deployment artifacts and public HTTPS release hosting UI, API and Ollama. Benchmark Gemma latency/capacity on chosen instance, bound spend and verify on another device. Requires accessible GCP project/credits | 5h  | 11.1, 11.2, 12.1 | 🔄     |
+| 12.3 | P0       | Update setup/architecture/WBS and record 3–5 min deployed walkthrough of L1 then L4; rehearse Q&A and future work, verify public repo/URL and event submission details                                               | 3h  | 10.2, 10.3, 12.2 | 🔄     |
 
 ## Execution order and scope budget
 

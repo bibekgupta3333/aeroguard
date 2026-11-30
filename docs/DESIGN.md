@@ -12,6 +12,14 @@
 
 The LLM **never flies the aircraft.** It picks a plan ID, or defers. The numerical planner, validator, fallback and controller own the safety-critical parts.
 
+The current extension is documented in [the live-aircraft plan](LIVE_AIRCRAFT_PLAN.md): a
+server-held fresh ADS-B snapshot initializes a separate generic eVTOL proxy. Session ownership
+protects the run. Written notices pass bounded Gemma extraction and explicit operator confirmation
+before time-valid site records can affect the numerical planner. Arrival forecasts and every-tick
+checks guard execution; the journal checkpoints during flight. No real flight-control connection
+is present. [Preliminary notice evaluation](../runs/eval_notices_gemma3_1b_prompt_v2.json) does not
+establish AI superiority, and [custom training](../training/STATUS.md) awaits human label review.
+
 ---
 
 ## 1. Datasets (downloaded ✅ and processed ✅)
@@ -23,7 +31,7 @@ The LLM **never flies the aircraft.** It picks a plan ID, or defers. The numeric
 | FAA Pilot Incapacitation | `data/raw/faa_incap/pilot_incapacitation.xlsx`   | 1,134 cases (1997–2021)          | `data/processed/faa_incap_stats.json` — 581 "In Route", 304 diversions, 483 full incapacitation                             | Scenario weighting, pitch statistics                                                          |
 | Scenarios (ours)         | `data/scenarios/scenarios.yaml`                  | 5 scenarios                      | —                                                                                                                           | Demo runs and evaluation                                                                      |
 
-Reproduce: `scripts/download_data.sh && .venv/bin/.venv/bin/python -I scripts/prepare_data.py`
+Reproduce: `scripts/download_data.sh && .venv/bin/python -I scripts/prepare_data.py`
 
 ```mermaid
 flowchart LR

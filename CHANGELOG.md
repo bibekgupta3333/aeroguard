@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add MIT source licensing and a primary-source inventory of separate third-party terms. Prepare single-VM GCP packaging with non-root UI/API, internal Ollama, Caddy TLS, persistent volumes and a print-only infrastructure plan; public deployment remains pending.
+
 - Add a 60-case, family-separated notice benchmark with pending human review, regex/oracle references, failure-inclusive metrics and preliminary local Gemma reports. Publish limitations and model identity without claiming AI superiority.
 
 - Add editable written-notice previews and explicit confirmation before synthetic facts can alter recovery. Protect run reads, controls, notices and WebSocket streams with session ownership and bounded admission.

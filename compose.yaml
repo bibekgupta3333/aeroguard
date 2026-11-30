@@ -1,0 +1,137 @@
+name: aeroguard
+
+x-app: &app
+  image: aeroguard-backend:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN to a DNS hostname you control}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [edge]
+    cpus: "0.25"
+    mem_limit: 256m
+    logging: *logging
+
+  runs-init:
+    <<: *app
+    user: "0:0"
+    command:
+      [
+        "python",
+        "-c",
+        "import os; os.chown('/app/runs', 10001, 10001); os.chmod('/app/runs', 0o700)",
+      ]
+    volumes:
+      - runs:/app/runs
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    logging: *logging
+
+  backend:
+    <<: *app
+    user: "10001:10001"
+    init: true
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - runs:/app/runs
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      runs-init:
+        condition: service_completed_successfully
+      model-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [edge, inference]
+    cpus: "1.0"
+    mem_limit: 2g
+    logging: *logging
+
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "4"
+      OLLAMA_CONTEXT_LENGTH: "2048"
+      OLLAMA_KEEP_ALIVE: 5m
+    volumes:
+      - models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks: [inference]
+    cpus: "3.0"
+    mem_limit: 8g
+    memswap_limit: 8g
+    logging: *logging
+
+  model-init:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    command: ["pull", "gemma3:1b"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    networks: [inference]
+    restart: "no"
+    mem_limit: 256m
+    logging: *logging
+
+networks:
+  edge:
+  # No host ports. Outbound access is needed for Ollama's model download.
+  inference:
+
+volumes:
+  models:
+  runs:
+  caddy_data:
+  caddy_config:

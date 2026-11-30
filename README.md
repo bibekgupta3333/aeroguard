@@ -67,3 +67,11 @@ held-out-group output. Under strict, unreviewed span/date matching it underperfo
 regex reference. Human confirmation remains required; no AI superiority or real-flight safety
 claim follows from this prototype. [Training status](training/STATUS.md) distinguishes prepared
 tooling from a completed custom model.
+
+## License and deployment
+
+Original source is licensed under [MIT](LICENSE). Models, datasets, maps and provider services
+retain the terms in [third-party notices](THIRD_PARTY_NOTICES.md).
+The [GCP deployment guide](docs/DEPLOY_GCP.md) includes a single-VM container plan and local
+verification evidence. It is **not a public deployment**. GCP project/access, DNS, hosted-service
+obligations and public end-to-end verification remain open.
