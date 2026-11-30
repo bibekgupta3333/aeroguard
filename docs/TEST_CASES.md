@@ -249,3 +249,22 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-SITE-13     | Arrival forecasts respect known future closures without importing hindsight.              | `tests/runner/test_site_status.py::test_projection_uses_only_known_reports_without_revision_changes` |
 | TC-FORK-RUN-03 | A landing window must cover estimated arrival; expired windows never authorize a recovery | `tests/runner/test_fork_runner.py`                                                                   |
 | TC-FORK-RUN-04 | A stuck decider is cancelled by the runner wall-clock guard while telemetry advances      | `tests/runner/test_fork_runner.py`                                                                   |
+
+## Bounded written-notice interpretation (WBS 9.2)
+
+| ID           | Acceptance evidence                                                        | Implementation                                                                            |
+| ------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| TC-NOTICE-01 | HTTP extraction preserves separate capabilities, negation and times.       | `tests/decision/test_notices.py::test_provenance_dates_charging_and_landing`              |
+| TC-NOTICE-02 | Any unsupported fact discards the entire proposed batch.                   | `tests/decision/test_notices.py::test_rejects_unsupported_facts_atomically`               |
+| TC-NOTICE-03 | Dates must be valid aware ISO timestamps, never epoch coercions.           | `tests/decision/test_notices.py::test_datetime_lexical_validation`                        |
+| TC-NOTICE-04 | Malformed, duplicate, extra or excessive output fails closed.              | `tests/decision/test_notices.py::test_rejects_malformed_and_unbounded_output`             |
+| TC-NOTICE-05 | Uncertainty cannot assert availability or relay model instructions.        | `tests/decision/test_notices.py::test_uncertainty_requires_safe_clarification`            |
+| TC-NOTICE-14 | Mocked ambiguous negation abstains without inventing readiness.            | `tests/decision/test_notices.py::test_not_closed_does_not_prove_ready`                    |
+| TC-NOTICE-06 | Injection remains user data; even a matching quote grants no authority.    | `tests/decision/test_notices.py::test_injection_has_no_authority`                         |
+| TC-NOTICE-07 | Wall deadline cancels delayed inference while independent ticks run.       | `tests/decision/test_notices.py::test_deadline_cancels_transport_and_leaves_loop_running` |
+| TC-NOTICE-08 | Obsolete parent work can cancel inference without swallowing cancellation. | `tests/decision/test_notices.py::test_caller_cancellation_propagates`                     |
+| TC-NOTICE-09 | Model/HTTP failures return no facts and never expose diagnostics.          | `tests/decision/test_notices.py::test_model_errors_are_safe`                              |
+| TC-NOTICE-10 | Inputs and nested preview values are immutable and bounded.                | `tests/decision/test_notices.py::test_frozen_models_and_input_bounds`                     |
+| TC-NOTICE-11 | Missing allowed sites abstains; naive scenario time is rejected.           | `tests/decision/test_notices.py::test_empty_sites_and_invalid_context_do_not_call_model`  |
+| TC-NOTICE-12 | Eight facts and past/future windows survive for the parent time reducer.   | `tests/decision/test_notices.py::test_bounded_batch_and_historical_dates_are_retained`    |
+| TC-NOTICE-13 | Invalid deadlines cannot disable the wall-clock bound.                     | `tests/decision/test_notices.py::test_deadline_configuration`                             |

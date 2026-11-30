@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add bounded local-LLM interpretation of site notices with exact evidence spans, separate landing/charging capabilities, UTC validity windows and mandatory confirmation marking.
+
 - Add time-valid, profile-compatible site records with separate charging capability, conservative conflict resolution and arrival forecasts. Recheck approaches every simulation tick and bound stuck decision workers independently.
 - Keep interactive holds under monitoring until recovery, depletion, stop or an explicit unresolved scenario limit.
 

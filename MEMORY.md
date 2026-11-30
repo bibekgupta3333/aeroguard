@@ -4,6 +4,8 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- WBS 9.2 implemented: local Gemma receives untrusted written notices and returns bounded site/capability/status proposals with exact source spans and UTC windows. Interpretation has a wall deadline, body/field bounds and safe errors; malformed IDs, spans, dates and injections grant no execution authority. Semantic entailment still needs human preview/correction/confirmation and benchmark review.
+
 - WBS 8.3/8.6/9.5 implemented: time-valid, profile-compatible synthetic landing records, independent charging capabilities, authority/conflict reduction and read-only arrival forecasts; expiry and known future closures disqualify a plan before arrival. Every flight tick rechecks active approaches. Interactive holding continues with 5 s reviews to the 800 s scenario budget and ends unresolved when no option exists; depletion and explicit stop remain distinct.
 - A runner wall-clock guard cancels stuck decisions at 3 s independently of the decider. Changed facts coalesce at the next tick, invalidate obsolete work and revalidate before adapter execution. Legacy manual events retain synthetic validity through the fixed scenario budget. Corridor geometry beyond the Orlando envelope remains open in 8.2.
 - Real-feed smoke succeeded: 17 reports, one eligible, server initialized a rules-mode simulated copy at the observed position and accepted stop. No real aircraft commands were sent. A dedicated local verification backend was started on 127.0.0.1:8010.
