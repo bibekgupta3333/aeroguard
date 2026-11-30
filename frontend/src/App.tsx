@@ -19,6 +19,7 @@ import {
 import { TimelineBar } from "./components/timeline/TimelineBar";
 import { useRunSocket } from "./hooks/useRunSocket";
 import { EvaluationPage } from "./pages/Evaluation";
+import { LiveTrafficPage } from "./pages/LiveTrafficPage";
 import { errorMessage, type ApiClient } from "./services/api";
 import {
   DEFAULT_MODEL,
@@ -35,18 +36,25 @@ const speeds = [0.5, 1, 2, 4, 8, 16, 32];
 const noScenarios: Scenario[] = [];
 
 function usePage() {
-  const read = () => window.location.hash === "#evaluation";
-  const [evaluation, setEvaluation] = useState(read);
+  const read = () => {
+    if (window.location.hash === "#live") return "live";
+    if (window.location.hash === "#evaluation") return "evaluation";
+    return "mission";
+  };
+  const [page, setPage] = useState(read);
   useEffect(() => {
-    const update = () => setEvaluation(read());
+    const update = () => setPage(read());
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  return evaluation;
+  return page;
 }
 
 export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }) {
-  const evaluation = usePage();
+  const page = usePage();
+  const live = page === "live";
+  const mission = page === "mission";
+  const evaluation = page === "evaluation";
   const [catalog, setCatalog] = useState<Awaited<ReturnType<ApiClient["scenarios"]>>>();
   const [scenarioId, setScenarioId] = useState("");
   const [mode, setMode] = useState<Mode>("llm");
@@ -67,6 +75,7 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
   const reconnect = useRunSocket(socket);
 
   useEffect(() => {
+    if (live) return;
     const controller = new AbortController();
     setCatalogError("");
     api
@@ -89,7 +98,7 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
         if (!controller.signal.aborted) setCatalogError(errorMessage(failure));
       });
     return () => controller.abort();
-  }, [api, retry]);
+  }, [api, live, retry]);
 
   useEffect(() => {
     if (!run || run.replay || ended || connection !== "disconnected") return;
@@ -196,7 +205,10 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
           </span>
         </a>
         <nav aria-label="Main navigation">
-          <a href="#mission" aria-current={evaluation ? undefined : "page"}>
+          <a href="#live" aria-current={live ? "page" : undefined}>
+            <Radio size={16} /> Live traffic
+          </a>
+          <a href="#mission" aria-current={mission ? "page" : undefined}>
             <Activity size={16} /> Mission control
           </a>
           <a href="#evaluation" aria-current={evaluation ? "page" : undefined}>
@@ -204,10 +216,10 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
           </a>
         </nav>
         <span className="simulation">
-          <ShieldCheck size={16} /> Simulation only
+          <ShieldCheck size={16} /> {live ? "Traffic awareness" : "Simulation only"}
         </span>
       </header>
-      <div className="workspace global-notices" aria-label="Connection messages">
+      <div className="workspace global-notices" aria-label="Connection messages" hidden={live}>
         {catalogError && (
           <div className="inline-error" role="alert">
             <span>Scenario catalogue unavailable. {catalogError}</span>
@@ -227,7 +239,8 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
           </div>
         )}
       </div>
-      <main id="mission" hidden={evaluation} className="workspace">
+      {live && <LiveTrafficPage api={api} />}
+      <main id="mission" hidden={!mission} className="workspace">
         <div className="page-heading">
           <div>
             <p className="eyebrow">Flight operations</p>
@@ -322,7 +335,7 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
           )}
         </section>
         <div className="mission-grid">
-          <MapView scenario={scenario} catalogSites={catalog?.sites} />
+          <MapView scenario={scenario} catalogSites={catalog?.sites} api={api} active={mission} />
           <aside className="flight-panels" aria-label="Flight details">
             <AircraftStatusCard />
             <AIDecisionCard />

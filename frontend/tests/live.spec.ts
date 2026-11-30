@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("FE-04 connects Mission Control and Evaluation to FastAPI", async ({ page }) => {
   test.setTimeout(45_000);
-  await page.route("https://*.basemaps.cartocdn.com/**", (route) => route.abort());
+  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
   await page.goto("/");
   await expect(page.getByRole("combobox", { name: /^Scenario/ })).toHaveValue(
     "S1_pilot_unresponsive_dest_closed",

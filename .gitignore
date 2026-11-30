@@ -9,3 +9,5 @@ flight_adapter/
 runs/*.jsonl
 runs/*.tmp
 adapters/
+
+.env.local

@@ -451,6 +451,58 @@ select:disabled {
   font: 800 18px/1 system-ui;
   display: block;
 }
+.traffic-icon {
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffe174;
+  border-radius: 50%;
+  background: #253242;
+  color: #ffe174;
+  font-size: 16px;
+  line-height: 1;
+}
+.traffic-highlight {
+  box-shadow: 0 0 0 4px #ffe1744d;
+}
+.live-decision h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.live-attention {
+  color: #ffe174;
+}
+.live-facts {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.live-facts dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.live-facts dd {
+  margin: 0;
+  font-weight: 650;
+}
+.traffic-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--stroke);
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.traffic-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.traffic-controls a {
+  color: var(--accent);
+}
 .tile-warning {
   position: absolute;
   z-index: 450;

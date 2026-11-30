@@ -60,13 +60,15 @@ Hardware target: Apple M4 Pro, 24 GB RAM (training via **MLX**, inference via **
 
 ### 5. Frontend (React + Vite + TS) — P4
 
-| ID  | Task                                                             | Deliverable            | Est | Depends  | Status |
-| --- | ---------------------------------------------------------------- | ---------------------- | --- | -------- | ------ |
-| 5.1 | Scaffold, Tailwind, Zustand store, `useRunSocket` hook           | `frontend/`            | 2h  | –        | ✅     |
-| 5.2 | `MapView` (react-leaflet: aircraft, route, site markers)         | `components/map/`      | 4h  | 5.1      | ✅     |
-| 5.3 | `AIDecisionCard`, `CandidatePlansTable`, `AircraftStatusCard`    | `components/panel/`    | 4h  | 5.1      | ✅     |
-| 5.4 | `TimelineBar` + inject buttons                                   | `components/timeline/` | 3h  | 5.1, 4.1 | ✅     |
-| 5.5 | `EvaluationPage` (metrics table, scenario grid, NTSB case cards) | `pages/Evaluation.tsx` | 4h  | 4.4      | ✅     |
+| ID  | Task                                                             | Deliverable                                     | Est | Depends  | Status |
+| --- | ---------------------------------------------------------------- | ----------------------------------------------- | --- | -------- | ------ |
+| 5.1 | Scaffold, Tailwind, Zustand store, `useRunSocket` hook           | `frontend/`                                     | 2h  | –        | ✅     |
+| 5.2 | `MapView` (react-leaflet: aircraft, route, site markers)         | `components/map/`                               | 4h  | 5.1      | ✅     |
+| 5.3 | `AIDecisionCard`, `CandidatePlansTable`, `AircraftStatusCard`    | `components/panel/`                             | 4h  | 5.1      | ✅     |
+| 5.4 | `TimelineBar` + inject buttons                                   | `components/timeline/`                          | 3h  | 5.1, 4.1 | ✅     |
+| 5.5 | `EvaluationPage` (metrics table, scenario grid, NTSB case cards) | `pages/Evaluation.tsx`                          | 4h  | 4.4      | ✅     |
+| 5.6 | Opt-in adsb.fi traffic overlay near Orlando                      | `backend/api/traffic.py`, `LiveTraffic.tsx`     | 3h  | 5.2, 4.1 | ✅     |
+| 5.7 | Standalone live traffic advisories near Orlando                  | `backend/api/traffic.py`, `LiveTrafficPage.tsx` | 3h  | 5.6      | ✅     |
 
 ### 6. Evaluation & Demo — All
 
@@ -77,6 +79,7 @@ Hardware target: Apple M4 Pro, 24 GB RAM (training via **MLX**, inference via **
 | 6.3 | Unit, contract, API, decision, simulator, and training tests (see `docs/TEST_CASES.md`)                                             | `tests/`                                           | 3h  | 3.4      | ✅     |
 | 6.4 | Demo script, slides, and rehearsal evidence                                                                                         | `docs/DEMO.md`                                     | 3h  | 6.1, 6.2 | 🔄     |
 | 6.5 | Quality tooling: ruff, black, prettier, CI, PR template + judge rubric                                                              | `Makefile`, `.github/`, `docs/PR_REVIEW_RUBRIC.md` | 2h  | –        | ✅     |
+| 6.6 | Narrated concept and demo submission video                                                                                          | `submission/AeroGuard-Submission-Full.mp4`, `.srt` | 2h  | 5.7, 6.2 | ✅     |
 
 ## Critical path
 

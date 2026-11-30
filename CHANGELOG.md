@@ -6,6 +6,10 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add an opt-in adsb.fi overlay for live traffic near Orlando, with a key-free feed and shared refresh.
+- Add a standalone Live Traffic view with 10-second snapshots, nearby-report advisories, and closest-aircraft evidence.
+- Export a captioned 4:20 submission video with a live walkthrough, simulated recovery cases, evaluation, and future work.
+
 - React Mission Control with telemetry, route updates, decision and fallback status, scenario controls, batch comparison, and replay.
 - 10 Hz kinematic flight simulator, plan ETA and energy estimates, mission acknowledgement, five scenario runs, and JSONL journals.
 - Local `gemma3:1b` through Ollama, BM25 retrieval, six policy cards, structured proposals, independent validation, and deterministic fallback.
@@ -31,6 +35,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 - Repo reformatted with black and prettier; tests read JSONL without leaking file handles (ruff SIM115).
 
 ### Fixed
+
+- Use standard OpenStreetMap tiles for the demo basemap so it loads without a CARTO key.
 
 - End simulated recovery and hand back control on a pilot check-in.
 - Keep headless simulation ticking during inference and derive proposal explanations from checked facts.

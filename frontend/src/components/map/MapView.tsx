@@ -1,18 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { divIcon, type LatLngTuple } from "leaflet";
 import { LocateFixed, MapPinned, Plane, Radio } from "lucide-react";
-import {
-  MapContainer,
-  Marker,
-  Polyline,
-  TileLayer,
-  Tooltip,
-  ZoomControl,
-  useMap,
-} from "react-leaflet";
+import { MapContainer, Marker, Polyline, Tooltip, ZoomControl, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import type { ApiClient } from "../../services/api";
 import type { Scenario, Site } from "../../services/contract";
 import { humanize, selectFrame, useRunStore } from "../../store/runStore";
+
+import { LiveTrafficControls, TrafficMarker, useLiveTraffic } from "./LiveTraffic";
+import { TileBackdrop } from "./TileBackdrop";
 
 const orlando: LatLngTuple = [28.51, -81.3];
 const demoSites: Site[] = [
@@ -48,25 +44,6 @@ function MapViewport({ points, fit }: { points: LatLngTuple[]; fit: number }) {
   return null;
 }
 
-function TileBackdrop() {
-  const [unavailable, setUnavailable] = useState(false);
-  return (
-    <>
-      <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        attribution={
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        }
-        eventHandlers={{
-          tileerror: () => setUnavailable(true),
-          tileload: () => setUnavailable(false),
-        }}
-      />
-      {unavailable && <div className="tile-warning">Basemap tiles unavailable</div>}
-    </>
-  );
-}
-
 function AircraftMarker({ lat, lon, heading }: { lat: number; lon: number; heading?: number }) {
   const degrees = Number.isFinite(heading) ? heading : 0;
   const icon = useMemo(
@@ -90,9 +67,13 @@ function AircraftMarker({ lat, lon, heading }: { lat: number; lon: number; headi
 export function MapView({
   scenario,
   catalogSites,
+  api,
+  active,
 }: {
   scenario?: Scenario;
   catalogSites?: Site[];
+  api: ApiClient;
+  active: boolean;
 }) {
   const frame = useRunStore(selectFrame);
   const run = useRunStore((state) => state.run);
@@ -100,6 +81,9 @@ export function MapView({
   const connected = useRunStore((state) => state.connection === "connected" && !state.ended);
   const paused = useRunStore((state) => state.paused);
   const [fit, setFit] = useState(0);
+  const [trafficEnabled, setTrafficEnabled] = useState(false);
+  const trafficSuspended = Boolean(run?.replay || reviewTime !== null);
+  const traffic = useLiveTraffic(api, active && trafficEnabled && !trafficSuspended);
   const activeScenario = run?.scenario ?? scenario;
   const sites = activeScenario?.sites ?? catalogSites ?? demoSites;
   const nominal = activeScenario?.normal_route;
@@ -146,6 +130,9 @@ export function MapView({
           <MapViewport points={points} fit={fit} />
           <TileBackdrop />
           <ZoomControl position="topright" />
+          {traffic?.aircraft.map((aircraft) => (
+            <TrafficMarker key={aircraft.id} aircraft={aircraft} />
+          ))}
           {frame.activePlan && nominal && (
             <Polyline
               positions={nominal.map(({ lat, lon }) => [lat, lon])}
@@ -218,6 +205,12 @@ export function MapView({
           </span>
         )}
       </div>
+      <LiveTrafficControls
+        enabled={trafficEnabled}
+        suspended={trafficSuspended}
+        snapshot={traffic}
+        setEnabled={setTrafficEnabled}
+      />
     </section>
   );
 }

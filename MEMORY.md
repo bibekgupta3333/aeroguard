@@ -4,6 +4,7 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Current state (2026-11-28)
 
+- The 4:20 submission MP4 and SRT are in `submission/` with the `-Full` suffix. The 1:33 preview is also available. The video uses original local dashboard footage and Video Studio's local render and caption tools.
 - The demo runs through FastAPI, WebSocket telemetry, and the React Mission Control and Evaluation views. Local Ollama uses the installed `gemma3:1b`.
 - Rules and Gemma completed S1–S5. Both modes matched all five planned outcomes, with four landings and a hold with squawk 7700. Use the recorded benchmark for accepted proposal counts and fallback resolutions. Headless simulation continues advancing while proposals are pending. A correct simulated outcome can include fallback, so the report also counts accepted proposals.
 - The generated dataset contains 225 training and 75 validation rows across disjoint families. All 300 labels replay against the deterministic rule policy. The 60-row packet is ready for human review under WBS 1.6.
@@ -28,6 +29,10 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 - FAA incapacitation: 1,134 cases; 581 "In Route"; 304 diversions; 483 incapacitation vs 642 impairment.
 
 ## Gotchas
+
+- The live traffic overlay is off by default. The key-free adsb.fi feed shares 10-second snapshots across tabs. The Live Traffic page evaluates observed reports within 5 NM of a fixed Orlando reference point and remains separate from simulation and replay.
+
+- CARTO raster tiles now watermark unauthenticated requests. Mission Control uses standard OpenStreetMap tiles and retains flight overlays when tiles fail.
 
 - Plan/site naming convention: `recovery_X` ↔ `site_X`. The planner and validator must use the same mapping (see `plan_site()` in `tests/test_scenarios.py`).
 - Tests import `prepare_data` via `pythonpath = ["scripts"]` in `pyproject.toml`; the fixtures live in `tests/conftest.py` (`mini_project`).

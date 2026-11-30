@@ -4,6 +4,12 @@
 
 Open the [slides](DEMO_SLIDES.md), Mission Control, and the evaluation view in separate tabs. One person presents while the operator cues the runs and watches the timeline. The demo uses `llm` with `gemma3:1b` through local Ollama and retrieval, plus `rules` for comparison. LoRA is future work for this baseline.
 
+## Submission video
+
+Use the [4:20 narrated submission video](../submission/AeroGuard-Submission-Full.mp4) and its [SRT captions](../submission/AeroGuard-Submission-Full.srt). The walkthrough shows actual adsb.fi updates, Gemma proposing the simulated diversion to B, a mid-route closure, the arrival-energy check, the hold fallback, and the evaluation view. It closes with future validation work. Narration is synthesized locally and captions are embedded.
+
+The [1:33 preview](../submission/AeroGuard-Submission.mp4) is a shorter concept cut.
+
 ## Preflight and launch
 
 Run from the repository root. Use Python 3.12 for `make install`. The first block checks the data and scenario fixtures. Use `make data` only if the processed inputs need to be regenerated.

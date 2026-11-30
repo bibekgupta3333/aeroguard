@@ -38,7 +38,7 @@ const fallback = {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.route("https://*.basemaps.cartocdn.com/**", (route) => route.abort());
+  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
 });
 
 test("FE-01 streams repeated state versions and runs mission controls", async ({ page }) => {
@@ -66,6 +66,8 @@ test("FE-01 streams repeated state versions and runs mission controls", async ({
   await page.goto("/");
   await expect(page.getByLabel("Decision mode")).toHaveValue("llm");
   await expect(page.getByText("gemma3:1b")).toBeVisible();
+  await expect(page.getByText("Basemap tiles unavailable")).toBeVisible();
+  await expect(page.getByRole("link", { name: "OpenStreetMap" })).toBeVisible();
   await page.getByRole("button", { name: "Start run" }).click();
   const socket = await connected;
   await expect(page.getByText("Stream connected", { exact: true })).toBeVisible();
@@ -214,4 +216,106 @@ test("FE-03 remains usable on a narrow viewport and retries catalogue errors", a
   await expect(page.getByRole("heading", { name: "Flight map" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await expect(page.getByRole("button", { name: "Close site B" })).toBeDisabled();
+});
+
+test("FE-05 displays opt-in adsb.fi traffic separately from the simulation", async ({ page }) => {
+  let trafficCalls = 0;
+  await page.route("**/api/scenarios", (route) => route.fulfill({ json: catalog }));
+  await page.route("**/api/traffic", (route) => {
+    trafficCalls += 1;
+    return route.fulfill({
+      json: {
+        status: "ok",
+        aircraft: [
+          {
+            id: "abc123",
+            callsign: "TEST01",
+            lat: 28.5,
+            lon: -81.37,
+            track: 45,
+            alt: 4200,
+            gspeed: 185,
+          },
+        ],
+        fetched_at: "2026-11-29T12:00:00Z",
+        refresh_seconds: 10,
+      },
+    });
+  });
+
+  await page.goto("/");
+  const toggle = page.getByRole("checkbox", { name: "Show live traffic" });
+  await expect(toggle).not.toBeChecked();
+  await expect(page.getByRole("link", { name: "adsb.fi" })).toHaveAttribute(
+    "href",
+    "https://www.adsb.fi/",
+  );
+  expect(trafficCalls).toBe(0);
+  await toggle.check();
+  await expect(page.getByText(/1 tracked near Orlando/)).toBeVisible();
+  const marker = page.locator(".traffic-icon");
+  await expect(marker).toBeVisible();
+  await marker.hover();
+  await expect(page.getByText("TEST01")).toBeVisible();
+  await expect(page.locator(".aircraft-icon")).toHaveCount(0);
+  await toggle.uncheck();
+  await expect(marker).toHaveCount(0);
+});
+
+test("FE-06 updates live advisories without requesting a simulated run", async ({ page }) => {
+  let trafficCalls = 0;
+  const simulationRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/api\/(scenarios|runs)(?:\/|$)/.test(new URL(request.url()).pathname)) {
+      simulationRequests.push(request.url());
+    }
+  });
+  await page.clock.install();
+  await page.route("**/api/traffic", (route) => {
+    trafficCalls += 1;
+    const available = trafficCalls !== 3;
+    const near = trafficCalls === 1;
+    return route.fulfill({
+      json: {
+        status: available ? "ok" : "unavailable",
+        aircraft: available
+          ? [
+              {
+                id: "abc123",
+                callsign: "ORL21",
+                lat: near ? 28.52 : 28.67,
+                lon: -81.3,
+                track: 45,
+                alt: 4200,
+                gspeed: 185,
+              },
+            ]
+          : [],
+        fetched_at: available ? "2026-11-29T12:00:00Z" : null,
+        refresh_seconds: 10,
+        advisory: {
+          decision: !available ? "feed_unavailable" : near ? "review_nearby" : "monitor_area",
+          reference_lat: 28.51,
+          reference_lon: -81.3,
+          watch_radius_nm: 5,
+          nearby_count: near ? 1 : 0,
+          nearest_id: available ? "abc123" : null,
+          nearest_distance_nm: !available ? null : near ? 0.6 : 9.61,
+        },
+      },
+    });
+  });
+
+  await page.goto("/#live");
+  await expect(page.getByRole("heading", { name: "Live traffic", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Review nearby traffic" })).toBeVisible();
+  await expect(page.getByText("ORL21 · 0.60 NM")).toBeVisible();
+  await expect(page.locator(".traffic-highlight")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Start run" })).toBeHidden();
+  await page.clock.fastForward(10_010);
+  await expect(page.getByRole("heading", { name: "Monitor surrounding area" })).toBeVisible();
+  await page.clock.fastForward(10_010);
+  await expect(page.getByRole("heading", { name: "Live feed unavailable" })).toBeVisible();
+  await expect(page.locator(".traffic-icon")).toHaveCount(0);
+  expect(simulationRequests).toEqual([]);
 });

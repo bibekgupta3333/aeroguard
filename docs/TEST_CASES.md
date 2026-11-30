@@ -121,6 +121,12 @@ flowchart TB
 | TC-API-04 | Replay of a legacy journal                           | Unchecked proposal text and IDs stay out of replay. Validation and other events remain available.                                  |
 | TC-RUN-07 | Deeply nested model output                           | The validator rejects it and fallback completes S1, including the terminal journal message.                                        |
 | TC-E2E-12 | Mocked Ollama output and site closure                | An accepted choice is rejected on recheck after closure and fallback selects another eligible site.                                |
+| TC-API-05 | Empty or malformed adsb.fi snapshot                  | Distinguish a valid empty snapshot from an invalid response.                                                                       |
+| TC-API-06 | Live traffic request and snapshot                    | Use the key-free Orlando radius endpoint, normalize the response, and share a snapshot for 10 seconds.                             |
+| TC-API-07 | Provider access or availability errors               | Back off and clear aircraft from the overlay response.                                                                             |
+| FE-05     | Live traffic overlay                                 | No fetch until enabled. Render the separate traffic marker and clear it when disabled.                                             |
+| TC-API-08 | Live advisory and marker limit                       | Evaluate every usable report, count nearby aircraft, and keep the closest aircraft visible.                                        |
+| FE-06     | Standalone Live Traffic view                         | Refresh the advisory, update live markers, clear them on failure, and make no simulation requests.                                 |
 
 The browser suite exercises stream rendering, timeline controls, fallback attribution, evaluation, and replay. The optional live backend smoke test is described in the [frontend guide](../frontend/README.md).
 

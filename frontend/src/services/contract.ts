@@ -16,6 +16,32 @@ const coordinates = z.object({
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
 });
+const liveAircraftSchema = coordinates.extend({
+  id,
+  track: z.number().min(0).max(360).nullable(),
+  alt: z.number().int().nullable(),
+  gspeed: z.number().nonnegative().nullable(),
+  callsign: z.string().nullable(),
+});
+export type LiveAircraft = z.infer<typeof liveAircraftSchema>;
+const trafficAdvisorySchema = z.object({
+  decision: z.enum(["review_nearby", "monitor_area", "no_recent_reports", "feed_unavailable"]),
+  reference_lat: z.number().min(-90).max(90),
+  reference_lon: z.number().min(-180).max(180),
+  watch_radius_nm: z.number().positive(),
+  nearby_count: z.number().int().nonnegative(),
+  nearest_id: id.nullable(),
+  nearest_distance_nm: z.number().nonnegative().nullable(),
+});
+export const trafficSchema = z.object({
+  status: z.enum(["ok", "rate_limited", "unavailable"]),
+  aircraft: z.array(liveAircraftSchema),
+  fetched_at: z.iso.datetime({ offset: true }).nullable(),
+  refresh_seconds: z.literal(10),
+  advisory: trafficAdvisorySchema.optional(),
+});
+export type TrafficSnapshot = z.infer<typeof trafficSchema>;
+
 const route = z.array(coordinates);
 const readiness = z.string().transform((value) => {
   const status = value.toLowerCase();

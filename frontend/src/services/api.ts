@@ -6,6 +6,7 @@ import {
   runSummarySchema,
   scenariosSchema,
   startSchema,
+  trafficSchema,
   type Control,
   type Mode,
   type StartRun,
@@ -47,6 +48,10 @@ export class ApiClient {
 
   scenarios(signal?: AbortSignal) {
     return this.json("/api/scenarios", scenariosSchema, { signal });
+  }
+
+  traffic(signal?: AbortSignal) {
+    return this.json("/api/traffic", trafficSchema, { signal });
   }
 
   start(body: StartRun) {

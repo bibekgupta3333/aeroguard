@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from backend.api.routes import build_router
+from backend.api.traffic import AdsbTraffic, build_traffic_router
 from backend.api.ws import build_socket_router
 from backend.runner.manager import RunManager
 from backend.runner.scenarios import ScenarioCatalog
@@ -19,6 +20,7 @@ def build_app(
     runs_dir: Path = ROOT / "runs",
     *,
     manager: RunManager | None = None,
+    traffic: AdsbTraffic | None = None,
 ) -> FastAPI:
     manager = manager or RunManager(
         ScenarioCatalog(data_dir / "scenarios" / "scenarios.yaml"), data_dir, runs_dir
@@ -34,6 +36,7 @@ def build_app(
     app = FastAPI(title="AeroGuard Simulation", lifespan=lifespan)
     app.include_router(build_router(manager))
     app.include_router(build_socket_router(manager))
+    app.include_router(build_traffic_router(traffic or AdsbTraffic()))
     return app
 
 

@@ -1,0 +1,155 @@
+1
+00:00:00,230 --> 00:00:02,845
+Meet AeroGuard, a dashboard for live traffic
+
+2
+00:00:02,845 --> 00:00:05,331
+awareness and simulated emergency recovery.
+
+3
+00:00:05,997 --> 00:00:08,337
+If the only pilot stops responding and
+
+4
+00:00:08,337 --> 00:00:11,092
+the destination closes, where can the aircraft
+
+5
+00:00:11,092 --> 00:00:11,265
+go?
+
+6
+00:00:11,395 --> 00:00:13,709
+An alternate needs to be confirmed ready,
+
+7
+00:00:13,709 --> 00:00:15,942
+reachable, and within the energy budget.
+
+8
+00:00:16,597 --> 00:00:19,392
+The planner calculates arrival time and projected
+
+9
+00:00:19,392 --> 00:00:19,790
+energy.
+
+10
+00:00:19,920 --> 00:00:22,668
+Gemma, running locally in Ollama, can propose
+
+11
+00:00:22,668 --> 00:00:24,279
+a supplied plan or defer.
+
+12
+00:00:24,409 --> 00:00:27,667
+An independent validator checks current conditions before
+
+13
+00:00:27,667 --> 00:00:29,933
+the simulator executes the plan or uses
+
+14
+00:00:29,933 --> 00:00:30,443
+fallback.
+
+15
+00:00:31,097 --> 00:00:34,732
+Live Traffic uses real ADS-B reports from
+
+16
+00:00:34,732 --> 00:00:35,420
+adsb.fi.
+
+17
+00:00:35,550 --> 00:00:37,999
+Every ten seconds AeroGuard refreshes the map
+
+18
+00:00:37,999 --> 00:00:40,410
+and checks for reported aircraft within five
+
+19
+00:00:40,410 --> 00:00:42,861
+nautical miles of the Orlando reference point.
+
+20
+00:00:44,497 --> 00:00:46,814
+Now, Mission Control in simulation.
+
+21
+00:00:46,944 --> 00:00:49,742
+Radio contact is lost, the pilot stops
+
+22
+00:00:49,742 --> 00:00:51,920
+responding, and Site A closes.
+
+23
+00:00:52,050 --> 00:00:53,916
+A new notice confirms Site B is
+
+24
+00:00:53,916 --> 00:00:54,253
+ready.
+
+25
+00:00:54,383 --> 00:00:55,928
+Gemma proposes recovery B.
+
+26
+00:00:55,928 --> 00:00:58,380
+The validator accepts it, and the simulated
+
+27
+00:00:58,380 --> 00:01:00,449
+aircraft turns toward the alternate.
+
+28
+00:01:05,197 --> 00:01:06,997
+The simulator lands at Site B.
+
+29
+00:01:07,127 --> 00:01:09,652
+When no site qualifies, the fallback can
+
+30
+00:01:09,652 --> 00:01:10,542
+enter a hold.
+
+31
+00:01:12,597 --> 00:01:15,398
+Evaluation compares rules and Gemma across the
+
+32
+00:01:15,398 --> 00:01:16,901
+same five scripted cases.
+
+33
+00:01:17,031 --> 00:01:19,728
+Both reached five expected decisions here, with
+
+34
+00:01:19,728 --> 00:01:22,073
+four simulated landings and one hold per
+
+35
+00:01:22,073 --> 00:01:22,364
+mode.
+
+36
+00:01:24,397 --> 00:01:27,433
+AeroGuard brings live traffic awareness and repeatable
+
+37
+00:01:27,433 --> 00:01:29,629
+recovery experiments into one dashboard.
+
+38
+00:01:29,759 --> 00:01:32,329
+Every simulated decision can be inspected and
+
+39
+00:01:32,329 --> 00:01:32,833
+replayed.
