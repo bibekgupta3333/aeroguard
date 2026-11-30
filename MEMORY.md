@@ -4,6 +4,10 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- WBS 10.1 preparation has 60 deterministic authored-template cases across 10 disjoint development/evaluation families. All human review fields remain pending. The harness scores a deliberately simple regex baseline, a label-reading reference oracle and optional Gemma interpretation on identical inputs; no operational flight advantage is inferred.
+- Preliminary model evidence: the original prompt accepted no extracted facts across all 60 cases. Revised prompt was developed on development fixtures; the later 30-case evaluation group has 3 exact fact matches out of 11 expected (10 predicted), while regex matches 9/11 (12 predicted). These are unreviewed strict span/date matches and do not support an AI superiority claim. Both reports disclose denominators, failures and runtime/source identity. Training is still blocked on human SFT review.
+- WBS 10.2/10.3 remain in progress: source-specific execution metrics and separate browser/API/runtime tests exist, but reviewed semantic/downstream paired evidence and the complete release-specific walkthrough remain open.
+
 - Prompt debugging: removing wire regex patterns alone did not change the observed no-fact responses. Clearer instructions plus authored examples improved a small development probe; runtime site/span/date/confirmation bounds remain intact. A later held-out-group evaluation is recorded separately. No custom weights or validated AI advantage are claimed.
 
 - WBS 9.1/9.3/11.1 integrated: fork-only written notices have preview and explicit, editable human confirmation APIs/UI. Confirmed facts alone enter the site ledger; charging never implies landing readiness. Source spans, UTC windows and synthetic provenance are retained. Confirmation time defines received simulation chronology; original external reported UTC remains provenance. Manual event buttons and confirmed notice updates have equal operator authority so later closures win.

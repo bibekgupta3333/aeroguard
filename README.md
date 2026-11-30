@@ -56,3 +56,14 @@ recovery is still pending. Notice accuracy must be evaluated separately from gua
 Run `make check` for Python and formatting checks. Install Chromium with `cd frontend && npx playwright install chromium` and run `make demo-check` from the root to include the UI build and browser tests.
 
 Live traffic uses [adsb.fi open data](https://github.com/adsbfi/opendata) under its personal, non-commercial terms. The map credits [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+## Evidence and current limits
+
+The [notice benchmark fixtures](data/scenarios/notice_benchmark.json) contain 60 synthetic cases;
+all labels await human review. Run the offline references with
+`.venv/bin/python -m backend.eval.notice_benchmark --mode baseline`.
+The [revised-prompt evaluation](runs/eval_notices_gemma3_1b_prompt_v2.json) records local Gemma's
+held-out-group output. Under strict, unreviewed span/date matching it underperforms the simple
+regex reference. Human confirmation remains required; no AI superiority or real-flight safety
+claim follows from this prototype. [Training status](training/STATUS.md) distinguishes prepared
+tooling from a completed custom model.

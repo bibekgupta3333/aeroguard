@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add a 60-case, family-separated notice benchmark with pending human review, regex/oracle references, failure-inclusive metrics and preliminary local Gemma reports. Publish limitations and model identity without claiming AI superiority.
+
 - Add editable written-notice previews and explicit confirmation before synthetic facts can alter recovery. Protect run reads, controls, notices and WebSocket streams with session ownership and bounded admission.
 
 - Add bounded browser-session ownership and run admission reservations for public-runtime preparation.

@@ -139,9 +139,9 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 
 | ID   | Priority | Task and acceptance criteria                                                                                                                                                                                                   | Est | Depends        | Status |
 | ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | -------------- | ------ |
-| 10.1 | P0       | At least 60 reviewed notice cases across 10 families; held-out family/wording splits. Compare regex+rules, Gemma+same controls and structured-facts oracle on identical inputs; publish failures and sample sizes              | 5h  | 9.2, 9.3       | ⬜     |
-| 10.2 | P0       | Separate extracted-fact scores, model acceptance, validator/fallback actions, deadline p95, full-run violations, hold and landing outcomes. Attribute successful fallback accurately; no AI improvement claim without evidence | 3h  | 10.1, 8.6, 9.5 | ⬜     |
-| 10.3 | P0       | Browser E2E: select → assumptions → fork → pilot emergency → notice confirmation → diversion → later closure → replan → outcome/replay. Deterministic fixtures plus an opt-in live smoke check                                 | 3h  | 7.4, 8.6, 9.5  | ⬜     |
+| 10.1 | P0       | At least 60 reviewed notice cases across 10 families; held-out family/wording splits. Compare regex+rules, Gemma+same controls and structured-facts oracle on identical inputs; publish failures and sample sizes              | 5h  | 9.2, 9.3       | 🔄     |
+| 10.2 | P0       | Separate extracted-fact scores, model acceptance, validator/fallback actions, deadline p95, full-run violations, hold and landing outcomes. Attribute successful fallback accurately; no AI improvement claim without evidence | 3h  | 10.1, 8.6, 9.5 | 🔄     |
+| 10.3 | P0       | Browser E2E: select → assumptions → fork → pilot emergency → notice confirmation → diversion → later closure → replan → outcome/replay. Deterministic fixtures plus an opt-in live smoke check                                 | 3h  | 7.4, 8.6, 9.5  | 🔄     |
 
 ### 11. Public runtime reliability — Backend
 

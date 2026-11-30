@@ -326,3 +326,22 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 
 | TC-NOTICE-15 | Wire grammar keeps enum/length bounds while runtime enforces nonblank fields | `tests/decision/test_notices.py` |
 | TC-NOTICE-16 | Authored examples require whole evidence sentences and explicit clarification behavior | `tests/decision/test_notices.py` |
+
+## Preliminary notice benchmark (WBS 10.1)
+
+| ID                | Acceptance evidence                                                              | Implementation                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| TC-NOTICE-EVAL-01 | Exactly 60 template labels, all pending, with no model generation.               | `tests/eval/test_notice_benchmark.py::test_fixture_artifact_is_deterministic_and_unreviewed`               |
+| TC-NOTICE-EVAL-02 | Development and evaluation have no family, ID or raw-text overlap.               | `tests/eval/test_notice_benchmark.py::test_whole_families_and_wording_are_separated`                       |
+| TC-NOTICE-EVAL-03 | Landing, charging, closures and expired/future readiness stay distinct.          | `tests/eval/test_notice_benchmark.py::test_operational_expectations_do_not_auto_confirm`                   |
+| TC-NOTICE-EVAL-04 | Baseline recognizes only its documented literal clauses on raw text.             | `tests/eval/test_notice_benchmark.py::test_simple_regex_baseline_is_label_independent`                     |
+| TC-NOTICE-EVAL-05 | Full harness compares the same 60 inputs and preserves every denominator.        | `tests/eval/test_notice_benchmark.py::test_injected_oracle_and_baseline_receive_identical_inputs`          |
+| TC-NOTICE-EVAL-06 | Identity, capability, status, times and exact spans all affect matches.          | `tests/eval/test_notice_benchmark.py::test_every_fact_field_participates_in_matching`                      |
+| TC-NOTICE-EVAL-07 | Duplicated ready facts cannot inflate recall or precision.                       | `tests/eval/test_notice_benchmark.py::test_duplicate_predictions_are_penalized`                            |
+| TC-NOTICE-EVAL-08 | Exceptions/timeouts count as failed cases and false negatives, never vanish.     | `tests/eval/test_notice_benchmark.py::test_failures_deadlines_and_unsupported_readiness_keep_denominators` |
+| TC-NOTICE-EVAL-09 | Returned deadlines and missing clarification remain visible on empty labels.     | `tests/eval/test_notice_benchmark.py::test_model_reported_deadline_and_clarification_denominators`         |
+| TC-NOTICE-EVAL-10 | Limited runs disclose selection and total input counts; empty metrics are null.  | `tests/eval/test_notice_benchmark.py::test_group_limit_and_empty_selection`                                |
+| TC-NOTICE-EVAL-11 | Prep fixtures cannot represent approved reviews, duplicate IDs or leaked splits. | `tests/eval/test_notice_benchmark.py::test_artifact_rejects_fake_reviews_or_split_leakage`                 |
+| TC-NOTICE-EVAL-12 | CLI is offline by default, limits cases and refuses every overwrite.             | `tests/eval/test_notice_benchmark.py::test_cli_offline_preserves_existing_artifacts`                       |
+| TC-NOTICE-EVAL-13 | Parent cancellation cancels in-flight extraction and propagates.                 | `tests/eval/test_notice_benchmark.py::test_parent_cancellation_is_not_converted_to_failure`                |
+| TC-NOTICE-EVAL-14 | The unchanged NoticeInterpreter plugs into the harness over mocked HTTP.         | `tests/eval/test_notice_benchmark.py::test_existing_notice_interpreter_with_mocked_http`                   |
