@@ -4,6 +4,12 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- The patched-toolchain rerun exposed a stop/capacity race: `run_end` could arrive before the journal's completion callback released the admission slot. Stop now awaits cleanup asynchronously for up to 5 s, returning 202 while still stopping if necessary; a 200 stop acknowledgement means cleanup finished. Retention pruning also excludes finishing tasks. This fixes the race without sleeping in the regression test.
+
+- GitHub publication reported two existing high-severity Black alerts in the pinned development dependency. Requirements now target Black 26.10.1, covering GHSA-3936-cmfr-pm3m and GHSA-cg8m-r9f2-5wm2. Both current npm audits report zero vulnerabilities. WBS 11.3 records the verified tooling update; the patched formatter leaves all 68 Python files unchanged.
+- PR #4 is open with the seven required sections. The independent scoped re-review is PASS 91/100; GitHub CI remains the final PR gate. All commits use the owner identity without co-author trailers.
+- The latest Mac backend and built dashboard run at http://127.0.0.1:8000 with local Ollama readiness 200. Temporary Docker verification services have been stopped; named verification volumes are retained. No public deployment occurred.
+
 - Full isolated Compose verification succeeded: model pull/init, run volume initialization, health/readiness/UI over local-CA HTTPS, Secure session cookies, real WSS, owner replay 200/foreign replay 404 and named-volume persistence across backend recreation. No host CA was installed. CPU-only inference recorded 0 accepted proposals and 1 deadline within a 12 s observation before stop; GCP hardware performance is not established. The verification stack is temporary and its volumes are retained for inspection.
 - Final scoped independent code review PASS 91/100 after fixing persisted privacy markers, initial stop behavior, watchdog/adapter metrics, unused sessions and interrupted-run retention. Local full checks: 471 Python passed/2 skipped; 33 Playwright passed; production build passed. Cloud/public release and human review gates remain open.
 

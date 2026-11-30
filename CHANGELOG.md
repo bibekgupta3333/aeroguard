@@ -70,6 +70,10 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Fixed
 
+- Acknowledge stop after bounded asynchronous cleanup so new runs do not race journal finalization or unreleased capacity; exclude finishing tasks from retention eviction.
+
+- Upgrade Black to 26.10.1 for the two published development-tool advisories; rerun formatting and repository checks with the patched version.
+
 - Clarify notice extraction with authored examples, distinguish review from uncertainty, and preserve runtime validation while simplifying wire grammar constraints.
 
 - Keep run journals private after eviction/restart, reclaim failed admissions and interrupted evaluations, prevent initial automation after stop, and count watchdog/adapter fallback sources.
