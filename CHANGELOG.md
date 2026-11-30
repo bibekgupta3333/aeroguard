@@ -53,6 +53,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Changed
 
+- Persist coalesced run-journal checkpoints during execution, bound buffered messages, and recover replay up to an incomplete final record.
+
 - Stop tracking macOS Finder metadata and ignore it throughout the project.
 
 - Bind training to a reviewed input snapshot, record configuration/checksums/logs/completion, and verify artifact integrity before GGUF export. Human review remains pending; no custom adapter is claimed.

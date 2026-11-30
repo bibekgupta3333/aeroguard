@@ -283,3 +283,19 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-SESSION-08 | bound all ownership slots and evict only oldest completed records.       | `tests/api/test_sessions.py::test_retention_is_bounded_and_never_evicts_pending_or_active`    |
 | TC-SESSION-09 | released/claimed reservations and duplicate run IDs cannot steal slots.  | `tests/api/test_sessions.py::test_reservation_cannot_be_reused_or_steal_an_existing_run`      |
 | TC-SESSION-10 | reject configurations that disable capacity or idle expiry.              | `tests/api/test_sessions.py::test_invalid_limits`                                             |
+
+## Incremental run journals (WBS 11.2)
+
+| ID           | Acceptance evidence                                                      | Implementation                                                                                                    |
+| ------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| TC-JOURNAL01 | checkpoints survive interruption before close or run_end.                | `tests/runner/test_journal_persistence.py::test_open_journal_is_readable_at_both_checkpoint_thresholds`           |
+| TC-JOURNAL02 | close joins the writer and appends each completion record exactly once.  | `tests/runner/test_journal_persistence.py::test_close_flushes_once_without_duplicates`                            |
+| TC-JOURNAL03 | retain complete records when the final JSON/UTF-8 record is interrupted. | `tests/runner/test_journal_persistence.py::test_read_tolerates_only_truncated_final_record`                       |
+| TC-JOURNAL04 | a missing newline does not excuse a corrupt complete final record.       | `tests/runner/test_journal_persistence.py::test_read_rejects_malformed_unterminated_final_record`                 |
+| TC-JOURNAL05 | emit outside an event loop performs no I/O; close lazily flushes.        | `tests/runner/test_journal_persistence.py::test_synchronous_emit_and_empty_close`                                 |
+| TC-JOURNAL06 | a blocked disk worker cannot block telemetry, emit or the heartbeat.     | `tests/runner/test_journal_persistence.py::test_slow_disk_keeps_heartbeat_and_stream_live`                        |
+| TC-JOURNAL07 | subscribers drain queued records, wake on close and terminate.           | `tests/runner/test_journal_persistence.py::test_stream_drains_and_wakes_on_close`                                 |
+| TC-JOURNAL08 | bounded memory rejects overflow without silently dropping replay data.   | `tests/runner/test_journal_persistence.py::test_overflow_fails_deterministically_and_preserves_existing_messages` |
+| TC-JOURNAL09 | failed checkpoints preserve previous records and surface at close.       | `tests/runner/test_journal_persistence.py::test_writer_errors_surface_on_close_without_unhandled_tasks`           |
+| TC-JOURNAL10 | cancellation never races a second writer or invents run_end.             | `tests/runner/test_journal_persistence.py::test_cancelled_close_rejoins_single_writer`                            |
+| TC-JOURNAL11 | replay still filters unchecked proposals, including old journals.        | `tests/runner/test_journal_persistence.py::test_read_preserves_legacy_proposal_filter_and_final_valid_json`       |

@@ -4,6 +4,8 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- WBS 11.2 partially implemented: one background journal writer coalesces checkpoints at 10 messages/1 simulation second, serializes new records off the event loop and atomically publishes durable batches. Close joins the same writer. Memory is capped at 20,000 messages; replay tolerates only an incomplete final record and still filters unchecked legacy proposals. Durable owner identity after restart and disk retention/quota remain open.
+
 - Session service prepared for WBS 11.1: random HttpOnly SameSite=Strict browser cookies, owner-only run access, bounded session/ownership retention and atomic reservations before awaited construction. Default limits are 8 active globally and 2 per session; completion frees capacity and retains ownership for replay. API integration and its tests follow in the confirmation-workflow commit.
 
 - WBS 9.2 implemented: local Gemma receives untrusted written notices and returns bounded site/capability/status proposals with exact source spans and UTC windows. Interpretation has a wall deadline, body/field bounds and safe errors; malformed IDs, spans, dates and injections grant no execution authority. Semantic entailment still needs human preview/correction/confirmation and benchmark review.
