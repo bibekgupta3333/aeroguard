@@ -2,6 +2,14 @@
 
 Running notes so any agent or teammate can pick up context. Newest first within each section.
 
+## Investigation update (2026-11-29)
+
+- Audited baseline `90188b3` for the requested live-aircraft simulation workflow. Findings and proposed contracts, architecture, realistic cases and evaluation are in `docs/LIVE_AIRCRAFT_PLAN.md`; WBS 7–12 track implementation. This task changes planning documents only.
+- Live Traffic and Mission Control currently remain independent. The next milestone selects a fresh observed track and creates an independent simulated copy with explicitly accepted generic eVTOL assumptions. Energy, pilot state and site readiness are synthetic inputs; tracked airline dynamics are unsupported.
+- New priorities: observation age/units, immutable fork initialization, compatible time-valid sites, periodic plan checks, ongoing hold outcomes, bounded notice interpretation with confirmation, held-out AI contribution evaluation, session isolation/persistence and public GCP hosting/license.
+- Baseline verification: 145 tests passed, 2 skipped. Existing S1–S5 outcomes do not establish an AI advantage; separate model and fallback credit. Human SFT review remains pending.
+- Planning estimates exceed one person's short delivery window; WBS separates required scope from later realism work. Confirm actual team availability, GCP project/credits and event schedule before calendar commitments.
+
 ## Current state (2026-11-28)
 
 - The 4:20 submission MP4 and SRT are in `submission/` with the `-Full` suffix. The 1:33 preview is also available. The video uses original local dashboard footage and Video Studio's local render and caption tools.

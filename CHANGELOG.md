@@ -6,6 +6,9 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Investigate the live-aircraft simulation fork and document observation contracts, scenario lifecycle, realistic emergency cases, bounded notice interpretation, evaluation and public-hosting gaps in `docs/LIVE_AIRCRAFT_PLAN.md`.
+- Extend WBS with prioritized tasks 7–12, acceptance criteria, dependencies and estimates; preserve historical completion and keep proposed functionality open.
+
 - Add an opt-in adsb.fi overlay for live traffic near Orlando, with a key-free feed and shared refresh.
 - Add a standalone Live Traffic view with 10-second snapshots, nearby-report advisories, and closest-aircraft evidence.
 - Export a captioned 4:20 submission video with a live walkthrough, simulated recovery cases, evaluation, and future work.
