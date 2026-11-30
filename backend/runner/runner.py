@@ -22,6 +22,7 @@ from backend.sim.adapter import MissionAdapter
 from backend.sim.aircraft import Aircraft
 
 from .clock import SimClock
+from .initialization import ScenarioInitialization
 from .logger import RunLogger
 from .results import DecisionMetrics, RunResult
 from .scenarios import Event, Scenario, ScenarioCatalog, route_json
@@ -42,6 +43,7 @@ class ScenarioRunner:
         mode: str,
         model: str | None,
         speed: float,
+        initialization: ScenarioInitialization | None = None,
     ) -> None:
         self.id = run_id
         self.scenario = scenario
@@ -50,6 +52,11 @@ class ScenarioRunner:
         self.mode = mode
         self.model = model
         self.speed = speed
+        self.initialization = initialization
+        self._initialization_data = (
+            initialization.model_dump(mode="json") if initialization else None
+        )
+        self._stopped = False
         self.summary: RunResult | None = None
         self._aircraft = aircraft
         self._planner = planner
@@ -65,8 +72,8 @@ class ScenarioRunner:
         self._pending: asyncio.Task[DecisionAttempt] | None = None
         self._retired: set[asyncio.Task[DecisionAttempt]] = set()
         self._request: DecisionRequest | None = None
-        self._pilot = "RESPONSIVE"
-        self._atc = "CONNECTED"
+        self._pilot = initialization.assumptions.pilot_status if initialization else "RESPONSIVE"
+        self._atc = initialization.assumptions.atc_status if initialization else "CONNECTED"
         self._version = 0
         self._target = catalog.normal_site
         self._last_action: Action | None = None
@@ -83,10 +90,20 @@ class ScenarioRunner:
             valid_proposals=0,
         )
 
+    @property
+    def stopping(self) -> bool:
+        return self._stopped
+
     def pause(self) -> None:
-        self._resume.clear()
+        if not self._stopped:
+            self._resume.clear()
 
     def resume(self) -> None:
+        self._resume.set()
+
+    def stop(self) -> None:
+        self._stopped = True
+        self._cancel_pending()
         self._resume.set()
 
     def inject(self, event: Event) -> None:
@@ -95,10 +112,12 @@ class ScenarioRunner:
 
     async def run(self, *, headless: bool = False) -> RunResult:
         self._state()
+        if self.initialization and (self._pilot == "UNRESPONSIVE" or self._atc == "LOST"):
+            self._trigger()
         try:
             while True:
                 await self._resume.wait()
-                changed = self._apply_events()
+                changed = False if self._stopped else self._apply_events()
                 if changed:
                     self._version += 1
                     self._trigger()
@@ -353,6 +372,7 @@ class ScenarioRunner:
                 "pilot_status": self._pilot,
                 "atc_status": self._atc,
                 "site_statuses": {name: site.status for name, site in self._sites.items()},
+                **({"initialization": self._initialization_data} if self.initialization else {}),
                 "route": (
                     route_json((state.position, *self._aircraft.route[-1:]))
                     if self._aircraft.route
@@ -362,11 +382,14 @@ class ScenarioRunner:
         )
 
     def _terminal(self) -> str | None:
+        if self._stopped:
+            return "stopped"
         phase = self._aircraft.state.phase
         if phase in {"landed", "depleted"}:
             return phase
         if (
-            self._hold_started is not None
+            self.initialization is None
+            and self._hold_started is not None
             and not self._events
             and self._pending is None
             and self._clock.seconds - self._hold_started >= 45
@@ -402,4 +425,9 @@ class ScenarioRunner:
             "sim_seconds": self._clock.seconds,
             "latencies_ms": self._latencies,
             "metrics": self._metrics,
+            **(
+                {"initialization": self._initialization_data, "benchmark_applicable": False}
+                if self.initialization
+                else {}
+            ),
         }

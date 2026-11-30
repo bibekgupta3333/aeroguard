@@ -33,10 +33,11 @@ def build_app(
         finally:
             await manager.close()
 
+    traffic = traffic or AdsbTraffic()
     app = FastAPI(title="AeroGuard Simulation", lifespan=lifespan)
-    app.include_router(build_router(manager))
+    app.include_router(build_router(manager, traffic))
     app.include_router(build_socket_router(manager))
-    app.include_router(build_traffic_router(traffic or AdsbTraffic()))
+    app.include_router(build_traffic_router(traffic))
     return app
 
 

@@ -4,6 +4,10 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- WBS 7.2/7.4 implemented: selection/review in Live Traffic calls `POST /api/scenario-forks`, creates an independent 1× run and displays real reference versus simulated trajectory. Freshness is revalidated server-side. Synthetic state and fictional sites are visible. Stop wakes paused runs, cancels pending inference, writes a terminal result and supports replay.
+- The fork API and deterministic mocked-model rerun pass: B is selected, B closes during runtime, C is selected through the same validator/adapter, and the fork lands at C. Global catalogue and original observations remain unchanged. Fork runs have no benchmark expected label and mark `benchmark_applicable=false`; interactive holds continue to the simulation limit instead of ending after 45 seconds.
+- Frontend verification for the fork slice: production build and 22 Playwright cases pass. Human notice interpretation and stronger public-runtime controls are the next layer; no real aircraft controls are connected.
+
 - WBS 7.3 implemented as frozen observation/profile/assumption/initialization records, unit conversions and a deterministic initializer. Eligible snapshots must be confirmed airborne, no older than 15 seconds, within 35 NM of Orlando, at most 3000 barometric feet and 150 knots. Generic proxy acceptance is explicit; synthetic altitude, speed and energy remain distinct from observed quantities. 51 initializer tests pass.
 
 - WBS 7.1 implemented: server-issued observation snapshots retain timestamps, age including cache time, aircraft identity/type and explicit aviation units. Selected-ID lookup retains access beyond the nearest 20 reports, with shared request spacing/backoff and Retry-After.

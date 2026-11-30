@@ -940,3 +940,50 @@ table small {
 .result-actions small {
   flex-basis: 100%;
 }
+
+.traffic-selection,
+.aircraft-list {
+  display: grid;
+  gap: 12px;
+}
+.traffic-selection select {
+  width: 100%;
+}
+.traffic-selection .live-facts dd {
+  overflow-wrap: anywhere;
+}
+.assumption-accept {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.assumption-accept input {
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.aircraft-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.aircraft-list button[aria-pressed="true"] {
+  border-color: #8d97f5;
+}
+.fork-provenance {
+  margin-bottom: 18px;
+  padding: 18px;
+}
+.fork-provenance p {
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.observed-reference {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+}
+.observed-reference summary {
+  cursor: pointer;
+}
+.observed-reference p {
+  margin: 12px 0;
+}

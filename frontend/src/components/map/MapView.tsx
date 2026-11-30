@@ -8,6 +8,12 @@ import type { Scenario, Site } from "../../services/contract";
 import { humanize, selectFrame, useRunStore } from "../../store/runStore";
 
 import { LiveTrafficControls, TrafficMarker, useLiveTraffic } from "./LiveTraffic";
+import {
+  useSelectedAircraft,
+  useObservationClock,
+  observationAge,
+} from "../../hooks/useSelectedAircraft";
+import { ObservationFacts } from "../panel/TrafficSelection";
 import { TileBackdrop } from "./TileBackdrop";
 
 const orlando: LatLngTuple = [28.51, -81.3];
@@ -84,6 +90,26 @@ export function MapView({
   const [trafficEnabled, setTrafficEnabled] = useState(false);
   const trafficSuspended = Boolean(run?.replay || reviewTime !== null);
   const traffic = useLiveTraffic(api, active && trafficEnabled && !trafficSuspended);
+  const initialization = run?.initialization;
+  const selected = useSelectedAircraft(
+    api,
+    active && !trafficSuspended ? initialization?.observation.id : undefined,
+  );
+  const reference = initialization ? (selected.aircraft ?? initialization.observation) : undefined;
+  const now = useObservationClock();
+  const referenceAge = reference ? observationAge(reference, now) : null;
+  const [observedTrail, setObservedTrail] = useState<{ id?: string; points: LatLngTuple[] }>({
+    points: [],
+  });
+  useEffect(() => {
+    if (!reference || !run) return;
+    setObservedTrail((previous) => {
+      const points = previous.id === run.id ? previous.points : [];
+      const last = points.at(-1);
+      if (last?.[0] === reference.lat && last?.[1] === reference.lon) return previous;
+      return { id: run.id, points: [...points.slice(-119), [reference.lat, reference.lon]] };
+    });
+  }, [reference, run]);
   const activeScenario = run?.scenario ?? scenario;
   const sites = activeScenario?.sites ?? catalogSites ?? demoSites;
   const nominal = activeScenario?.normal_route;
@@ -130,9 +156,20 @@ export function MapView({
           <MapViewport points={points} fit={fit} />
           <TileBackdrop />
           <ZoomControl position="topright" />
-          {traffic?.aircraft.map((aircraft) => (
-            <TrafficMarker key={aircraft.id} aircraft={aircraft} />
-          ))}
+          {reference && !trafficSuspended && (
+            <>
+              <TrafficMarker aircraft={reference} highlighted />
+              {observedTrail.id === run?.id && (
+                <Polyline
+                  positions={observedTrail.points}
+                  pathOptions={{ color: "#8d97f5", weight: 2, dashArray: "3 6" }}
+                />
+              )}
+            </>
+          )}
+          {traffic?.aircraft
+            .filter((aircraft) => aircraft.id !== reference?.id)
+            .map((aircraft) => <TrafficMarker key={aircraft.id} aircraft={aircraft} />)}
           {frame.activePlan && nominal && (
             <Polyline
               positions={nominal.map(({ lat, lon }) => [lat, lon])}
@@ -205,6 +242,26 @@ export function MapView({
           </span>
         )}
       </div>
+      {reference && (
+        <details className="observed-reference">
+          <summary>
+            Observed reference · {reference.callsign || reference.id} ·{" "}
+            {trafficSuspended
+              ? "hidden during replay"
+              : selected.error
+                ? "unavailable"
+                : referenceAge === null
+                  ? "age unknown"
+                  : `${referenceAge.toFixed(1)} s${referenceAge > 15 ? " · stale" : ""}`}
+          </summary>
+          <p>
+            Purple dashed: observed trajectory. Teal/orange: simulated fork route. Reports never
+            steer the simulation.
+          </p>
+          {selected.error && <p role="status">{selected.error}</p>}
+          <ObservationFacts aircraft={reference} />
+        </details>
+      )}
       <LiveTrafficControls
         enabled={trafficEnabled}
         suspended={trafficSuspended}

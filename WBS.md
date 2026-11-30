@@ -21,7 +21,7 @@ Historical milestones M0–M4 describe the existing prototype. They do not estab
 
 | ID  | New milestone                  | Exit criteria                                                                                                                              | Status |
 | --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| M5  | Observed aircraft → simulation | Select a fresh report, review proxy assumptions, start a distinct 1× simulated flight, retain the real reference track                     | ⬜     |
+| M5  | Observed aircraft → simulation | Select a fresh report, review proxy assumptions, start a distinct 1× simulated flight, retain the real reference track                     | ✅     |
 | M6  | Changing emergency recovery    | Inject pilot and site changes during flight; replan, acknowledge execution, and distinguish landing, handback, unresolved hold and failure | ⬜     |
 | M7  | Measured AI contribution       | Reviewed notice benchmark compares language interpretation and downstream recovery with deterministic baselines                            | ⬜     |
 | M8  | Public submission              | GCP-hosted UI/API/LLM verified externally, open-source license, current documentation and 3–5 minute walkthrough                           | ⬜     |
@@ -110,9 +110,9 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 | --- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------ | ------ |
 | 7.0 | P0       | Investigate current architecture, runtime, provider constraints and real-life cases; publish findings and revised plan                                                                                                                         | Done | Existing prototype | ✅     |
 | 7.1 | P0       | Preserve observation timestamps, age including cache age, stable identity, ground/unknown flags and units. Validate payloads; selected-ID lookup respects shared provider limits and retry instructions                                        | 3h   | 7.0                | ✅     |
-| 7.2 | P0       | Select a marker/list row and inspect freshness, identity and suitability. Explain rejection and missing inputs; selected aircraft survives list refresh/cap                                                                                    | 3h   | 7.1                | ⬜     |
+| 7.2 | P0       | Select a marker/list row and inspect freshness, identity and suitability. Explain rejection and missing inputs; selected aircraft survives list refresh/cap                                                                                    | 3h   | 7.1                | ✅     |
 | 7.3 | P0       | Immutable snapshot/profile/assumption initializer; convert units centrally, distinguish altitude datum and ground velocity, reject out-of-envelope input. Explicit operator acceptance of generic eVTOL proxy and synthetic energy/pilot state | 4h   | 7.1                | ✅     |
-| 7.4 | P0       | Fork API and independent initial mission at observed position; preserve S1–S5. Browser shows separate observed/simulated trajectories at 1×; later ADS-B reports never overwrite sim state                                                     | 4h   | 7.2, 7.3           | ⬜     |
+| 7.4 | P0       | Fork API and independent initial mission at observed position; preserve S1–S5. Browser shows separate observed/simulated trajectories at 1×; later ADS-B reports never overwrite sim state                                                     | 4h   | 7.2, 7.3           | ✅     |
 
 ### 8. Operational model and continuous recovery — Sim + Backend
 
@@ -186,4 +186,4 @@ The event schedule supplied by the owner lists December 2 at 4 PM submission and
 - Documentation, `CHANGELOG.md` and `MEMORY.md` reflect actual implementation and limitations.
 - Required formatting/checks pass; authored and reviewed PR follows the repository rubric before merge.
 
-WBS 1.6 still needs human review. WBS 2.5 remains optional. WBS 3.6–3.7 are requested work awaiting human-reviewed labels and actual training/export evidence. WBS 6.4 is open, and 6.6 needs a release-specific refresh under 12.3. Only 7.0 is completed by this investigation; new functional milestones remain open.
+WBS 1.6 still needs human review. WBS 2.5 remains optional. WBS 3.6–3.7 are requested work awaiting human-reviewed labels and actual training/export evidence. WBS 6.4 is open, and 6.6 needs a release-specific refresh under 12.3. WBS 7.0–7.4 and M5 are implemented; later operational, notice, evaluation and hosting milestones remain open.

@@ -195,3 +195,22 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-FORK-08 | Prevent profile widening and normalize aware timestamps to UTC.          | `tests/test_initialization.py::test_fixed_profile_and_utc_normalization`      |
 | TC-FORK-09 | Enforce the 35 NM radial envelope for origin and destination.            | `tests/test_initialization.py::test_radial_envelope`                          |
 | TC-FORK-10 | Reject malformed mission coordinates before constructing a state.        | `tests/test_initialization.py::test_invalid_destination`                      |
+
+## Selected aircraft fork (WBS 7.2, 7.4)
+
+| ID             | Acceptance evidence                                                                                                          | Implementation                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| TC-FORK-API-01 | Fresh observation → fork → WebSocket → event injection → paused stop → replay                                                | `tests/api/test_forks.py`          |
+| TC-FORK-API-02 | Reject forged snapshots, unknown aircraft, supplied coordinates and unavailable modes                                        | `tests/api/test_forks.py`          |
+| TC-FORK-RUN-01 | Mock LLM selects B, then a runtime closure forces checked recovery to C without changing the observation or shared catalogue | `tests/runner/test_fork_runner.py` |
+| FE-07          | Marker selection, explicit assumptions review, independent flight, injection and stop controls                               | `frontend/tests/forks.spec.ts`     |
+| FE-08          | Selected aircraft remains accessible beyond the display cap                                                                  | `frontend/tests/forks.spec.ts`     |
+| FE-09          | Reject stale, incomplete, unsupported and ground observations                                                                | `frontend/tests/forks.spec.ts`     |
+| FE-10          | Review expires while browser waits                                                                                           | `frontend/tests/forks.spec.ts`     |
+| FE-11          | Selected lookup errors and explicit refresh recovery                                                                         | `frontend/tests/forks.spec.ts`     |
+| FE-12          | Rejected fork requires another review                                                                                        | `frontend/tests/forks.spec.ts`     |
+| FE-13          | Only configured model modes can start                                                                                        | `frontend/tests/forks.spec.ts`     |
+| FE-14          | Tuple routes, source metadata and legacy fixtures remain compatible                                                          | `frontend/tests/forks.spec.ts`     |
+
+| TC-FORK-RUN-02 | Stop cannot be undone by a racing pause | `tests/runner/test_fork_runner.py` |
+| TC-FORK-API-03 | Snapshot expiring during awaited construction is rejected and unregistered | `tests/api/test_forks.py` |

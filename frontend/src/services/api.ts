@@ -1,6 +1,9 @@
 import { z } from "zod";
 import {
   casesSchema,
+  forkSchema,
+  liveAircraftSchema,
+  type ForkRequest,
   evaluationSchema,
   replaySchema,
   runSummarySchema,
@@ -52,6 +55,16 @@ export class ApiClient {
 
   traffic(signal?: AbortSignal) {
     return this.json("/api/traffic", trafficSchema, { signal });
+  }
+
+  selectedAircraft(id: string, signal?: AbortSignal) {
+    return this.json(`/api/traffic/aircraft/${encodeURIComponent(id)}`, liveAircraftSchema, {
+      signal,
+    });
+  }
+
+  fork(body: ForkRequest) {
+    return this.json("/api/scenario-forks", forkSchema, this.post(body));
   }
 
   start(body: StartRun) {

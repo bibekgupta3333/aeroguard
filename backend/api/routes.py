@@ -8,7 +8,14 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.api.traffic import AdsbTraffic
 from backend.eval.evaluator import EvalReport, Evaluator
+from backend.runner.initialization import (
+    ForkAssumptions,
+    GenericSimulationProfile,
+    ObservedTrackSnapshot,
+    ScenarioInitializer,
+)
 from backend.runner.logger import RunLogger
 from backend.runner.manager import RunManager
 from backend.runner.scenarios import Event
@@ -24,10 +31,20 @@ class StartRun(BaseModel):
     speed: float = Field(default=1, ge=0.25, le=32)
 
 
+class ForkRun(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    snapshot_id: str = Field(min_length=1, max_length=128)
+    aircraft_id: str = Field(min_length=1, max_length=16, pattern=r"^[a-fA-F0-9~]+$")
+    mode: Mode = "rules"
+    speed: Literal[1] = 1
+    assumptions: ForkAssumptions
+
+
 class Control(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    action: Literal["pause", "resume", "inject"]
+    action: Literal["pause", "resume", "inject", "stop"]
     event: Event | None = None
 
 
@@ -50,7 +67,7 @@ def read_cases(path: Path, category: str | None, limit: int) -> list[dict]:
         return cases
 
 
-def build_router(manager: RunManager) -> APIRouter:
+def build_router(manager: RunManager, traffic: AdsbTraffic | None = None) -> APIRouter:
     router = APIRouter(prefix="/api")
     evaluator = Evaluator(manager)
 
@@ -82,6 +99,49 @@ def build_router(manager: RunManager) -> APIRouter:
         manager.start(runner)
         return {"run_id": runner.id, **({"model_version": runner.model} if runner.model else {})}
 
+    @router.post("/scenario-forks", status_code=201)
+    async def start_fork(request: ForkRun) -> dict:
+        if traffic is None:
+            raise HTTPException(503, "Observation service unavailable")
+        if request.mode not in manager.modes:
+            raise HTTPException(422, "Requested model is not configured")
+        site = manager.catalog.sites.get(request.assumptions.destination_site)
+        if site is None:
+            raise HTTPException(422, "Unknown simulated destination")
+        try:
+            observation = await traffic.observation(
+                request.snapshot_id, request.aircraft_id.lower()
+            )
+            if observation.altitude_reference != "barometric":
+                raise ValueError("Observed barometric altitude reference is required")
+            snapshot = ObservedTrackSnapshot.model_validate(
+                {
+                    **observation.model_dump(include=set(ObservedTrackSnapshot.model_fields)),
+                    "altitude_datum": "barometric",
+                }
+            )
+            initialization = ScenarioInitializer(GenericSimulationProfile()).initialize(
+                snapshot, request.assumptions, destination=site.position
+            )
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+        try:
+            runner = await manager.create_fork(initialization, request.mode, request.speed)
+        except (ValueError, OSError) as error:
+            raise HTTPException(503, f"Decision service unavailable: {error}") from error
+        # Model/retrieval construction can await slow I/O; freshness must still hold now.
+        try:
+            await traffic.observation(request.snapshot_id, request.aircraft_id.lower())
+        except ValueError as error:
+            manager.runs.pop(runner.id, None)
+            raise HTTPException(409, str(error)) from error
+        manager.start(runner)
+        return {
+            "run_id": runner.id,
+            **({"model_version": runner.model} if runner.model else {}),
+            "initialization": initialization.model_dump(mode="json"),
+        }
+
     @router.get("/runs/{run_id}")
     async def get_run(run_id: str) -> dict:
         runner = manager.runs.get(run_id)
@@ -101,11 +161,13 @@ def build_router(manager: RunManager) -> APIRouter:
         runner = manager.runs.get(run_id)
         if runner is None:
             raise HTTPException(404, "Unknown run")
-        if runner.summary or run_id not in manager.tasks:
+        if runner.summary or runner.stopping or run_id not in manager.tasks:
             raise HTTPException(409, "Run has ended")
         if (request.action == "inject") != (request.event is not None):
             raise HTTPException(422, "An event is required for inject only")
-        if request.action == "resume":
+        if request.action == "stop":
+            runner.stop()
+        elif request.action == "resume":
             runner.resume()
         elif request.action == "pause":
             runner.pause()

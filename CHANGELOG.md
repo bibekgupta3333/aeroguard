@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Select a live aircraft, review explicit proxy assumptions and start an independent 1× simulated scenario with checked event-driven recovery, stop and replay. Show the observed reference separately from the simulated trajectory.
+
 - Add immutable simulation-fork initialization with explicit eVTOL proxy assumptions, original observation provenance, aviation-unit conversions and a bounded Orlando eligibility envelope.
 
 - Preserve traffic observation provenance and advancing source ages; add bounded server snapshots and selected-aircraft lookup beyond the map display limit with coordinated provider requests/backoff.

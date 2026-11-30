@@ -2,7 +2,7 @@
 
 AeroGuard is a research prototype for rehearsing emergency recovery decisions in single-pilot electric aircraft. A local language model proposes a supplied recovery plan using simulated status notices and retrieved procedures. An independent validator checks the current aircraft state and can send the simulator to deterministic fallback.
 
-The dashboard also has a standalone [Live Traffic view](frontend/README.md#live-adsbfi-traffic) with real adsb.fi reports and proximity advisories near Orlando. It runs separately from simulated recovery.
+The dashboard also has a standalone [Live Traffic view](frontend/README.md#live-adsbfi-traffic) with real adsb.fi reports and proximity advisories near Orlando. Select a fresh, supported report to create an independent simulated eVTOL proxy. Subsequent real observations remain a reference layer.
 
 ## Run locally
 
@@ -27,6 +27,20 @@ npm --prefix frontend run dev
 ```
 
 Open [Mission Control](http://127.0.0.1:5173/), choose **S1**, select **LLM + RAG**, and click **Start run**. Open [Live Traffic](http://127.0.0.1:5173/#live) for real aircraft reports. Use **Evaluation** to compare Rules and Gemma on the same synthetic scenarios.
+
+## Try a tracked aircraft in the simulator
+
+Open **Live Traffic**, select an aircraft marker or list row, and inspect its age and units.
+Choose **Create simulated scenario**, review and accept the generic eVTOL proxy assumptions,
+select an available decision mode, and start the fork at 1×. Supported observations are airborne,
+no older than 15 seconds, within 35 NM of Orlando, at most 3,000 barometric feet and 150 knots.
+If none qualify, the interface explains the missing or unsupported input.
+
+Mission Control shows the observed reference separately from the independent simulated flight.
+Inject **Pilot unresponsive**, confirm simulated site readiness or close a site, and inspect the
+validator, recovery route and timeline. **Stop fork** ends a run even while paused.
+Energy, pilot status, site readiness, altitude and cruise speed are explicit simulation inputs.
+The proxy has generic eVTOL dynamics; this does not represent an observed airliner's performance.
 
 ## What to review
 

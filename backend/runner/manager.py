@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 from collections.abc import Callable
+from copy import copy
 from pathlib import Path
 from uuid import uuid4
 
@@ -13,9 +14,10 @@ from backend.planner import PlanGenerator
 from backend.sim.adapter import SimMissionAdapter
 from backend.sim.aircraft import Aircraft, AircraftState
 
+from .initialization import ScenarioInitialization
 from .logger import RunLogger
 from .runner import ScenarioRunner
-from .scenarios import ScenarioCatalog
+from .scenarios import Scenario, ScenarioCatalog
 
 
 class RunManager:
@@ -61,13 +63,61 @@ class RunManager:
 
     def build(self, scenario_id: str, mode: str, speed: float) -> ScenarioRunner:
         scenario = self.catalog.scenarios[scenario_id]
+        origin, *_ = self.catalog.normal_route
+        state = AircraftState(
+            *origin, 240, self.catalog.cruise_speed_mps, 0, scenario.initial_battery_pct
+        )
+        return self._build_runner(scenario, self.catalog, state, mode, speed)
+
+    def build_fork(
+        self, initialization: ScenarioInitialization, mode: str, speed: float = 1
+    ) -> ScenarioRunner:
+        """Build an independent mission without changing the shared scenario catalogue."""
+        catalog = copy(self.catalog)
+        catalog.sites = dict(self.catalog.sites)
+        catalog.normal_site = initialization.assumptions.destination_site
+        catalog.normal_route = (
+            initialization.aircraft_state.position,
+            *initialization.initial_route,
+        )
+        catalog.cruise_speed_mps = initialization.assumptions.speed_mps
+        catalog.battery_kwh = initialization.profile.battery_kwh
+        catalog.reserve_pct = initialization.profile.reserve_pct
+        scenario = Scenario(
+            id="live_aircraft_fork",
+            title=f"Simulated eVTOL proxy · {initialization.observation.callsign or initialization.observation.id}",
+            seed=42,
+            events=(),
+            expected_decision="",
+            expected_plan=None,
+            initial_battery_pct=initialization.assumptions.battery_pct,
+        )
+        return self._build_runner(
+            scenario,
+            catalog,
+            initialization.aircraft_state,
+            mode,
+            speed,
+            initialization=initialization,
+        )
+
+    def _build_runner(
+        self,
+        scenario: Scenario,
+        catalog: ScenarioCatalog,
+        state: AircraftState,
+        mode: str,
+        speed: float,
+        *,
+        initialization: ScenarioInitialization | None = None,
+    ) -> ScenarioRunner:
+        if mode not in self.modes:
+            raise ValueError(f"Unsupported decision mode: {mode}")
         decisions = self._decision_service(mode)
         run_id = uuid4().hex
-        catalog = self.catalog
-        origin, *waypoints = catalog.normal_route
         aircraft = Aircraft(
-            AircraftState(*origin, 240, catalog.cruise_speed_mps, 0, scenario.initial_battery_pct),
-            waypoints,
+            state,
+            catalog.normal_route[1:],
             cruise_speed_mps=catalog.cruise_speed_mps,
             battery_kwh=catalog.battery_kwh,
         )
@@ -79,7 +129,7 @@ class RunManager:
         return ScenarioRunner(
             run_id,
             scenario,
-            self.catalog,
+            catalog,
             aircraft,
             planner,
             SimMissionAdapter(aircraft),
@@ -88,7 +138,15 @@ class RunManager:
             mode=mode,
             model=self._model_names[mode],
             speed=speed,
+            initialization=initialization,
         )
+
+    async def create_fork(
+        self, initialization: ScenarioInitialization, mode: str, speed: float = 1
+    ) -> ScenarioRunner:
+        runner = await asyncio.to_thread(self.build_fork, initialization, mode, speed)
+        self.runs[runner.id] = runner
+        return runner
 
     async def create(self, scenario_id: str, mode: str, speed: float) -> ScenarioRunner:
         # First use can load the retrieval corpus, which must stay off the live event loop.
