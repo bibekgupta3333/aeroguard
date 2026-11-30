@@ -26,7 +26,9 @@ const metricRows: { label: string; value: (metrics: Metrics) => string | number 
   { label: "Unnecessary takeovers", value: (m) => m.unnecessary_takeovers },
   { label: "Unsupported assumptions", value: (m) => m.unsupported_assumptions },
   { label: "Accepted proposals", value: (m) => m.valid_proposals },
-  { label: "Fallback resolutions", value: (m) => m.fallback_uses },
+  { label: "Fallback resolutions (all sources)", value: (m) => m.fallback_uses },
+  { label: "Watchdog activations", value: (m) => m.watchdog_activations },
+  { label: "Adapter rejections", value: (m) => m.adapter_rejections },
   { label: "Validator rejections", value: (m) => m.validator_rejections },
   { label: "Deadline misses", value: (m) => m.deadline_misses },
   {

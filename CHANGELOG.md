@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add editable written-notice previews and explicit confirmation before synthetic facts can alter recovery. Protect run reads, controls, notices and WebSocket streams with session ownership and bounded admission.
+
 - Add bounded browser-session ownership and run admission reservations for public-runtime preparation.
 
 - Add bounded local-LLM interpretation of site notices with exact evidence spans, separate landing/charging capabilities, UTC validity windows and mandatory confirmation marking.
@@ -63,6 +65,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 - Repo reformatted with black and prettier; tests read JSONL without leaking file handles (ruff SIM115).
 
 ### Fixed
+
+- Keep run journals private after eviction/restart, reclaim failed admissions and interrupted evaluations, prevent initial automation after stop, and count watchdog/adapter fallback sources.
 
 - Use standard OpenStreetMap tiles for the demo basemap so it loads without a CARTO key.
 

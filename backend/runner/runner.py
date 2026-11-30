@@ -60,6 +60,7 @@ class ScenarioRunner:
             initialization.model_dump(mode="json") if initialization else None
         )
         self._stopped = False
+        self.session_protected = False
         self.summary: RunResult | None = None
         self._aircraft = aircraft
         self._planner = planner
@@ -99,6 +100,8 @@ class ScenarioRunner:
             unnecessary_takeovers=0,
             fallback_uses=0,
             valid_proposals=0,
+            watchdog_activations=0,
+            adapter_rejections=0,
         )
 
     @property
@@ -123,7 +126,11 @@ class ScenarioRunner:
 
     async def run(self, *, headless: bool = False) -> RunResult:
         self._state()
-        if self.initialization and (self._pilot == "UNRESPONSIVE" or self._atc == "LOST"):
+        if (
+            not self._stopped
+            and self.initialization
+            and (self._pilot == "UNRESPONSIVE" or self._atc == "LOST")
+        ):
             self._trigger()
         try:
             while True:
@@ -211,6 +218,7 @@ class ScenarioRunner:
                         status=status,
                         source="manual_synthetic",
                         provenance=payload["message"],
+                        source_authority=1,
                         confirmed=True,
                         reported_at=self._clock.seconds,
                         effective_at=self._clock.seconds,
@@ -239,8 +247,8 @@ class ScenarioRunner:
         known = set(self._sites)
         if any(record.site_id not in known for record in records):
             raise ValueError("Unknown simulated site")
+        self._site_ledger.update_many(records)
         for record in records:
-            self._site_ledger.update(record)
             self._emit(
                 "event",
                 {
@@ -359,6 +367,8 @@ class ScenarioRunner:
                     "source": "watchdog",
                 },
             )
+            self._metrics["fallback_uses"] += int(outcome.used_fallback)
+            self._metrics["watchdog_activations"] += 1
             self._execute(outcome.choice, "watchdog")
         self._request_started_at = asyncio.get_running_loop().time()
         self._pending = asyncio.create_task(self._decisions.propose(request))
@@ -421,7 +431,10 @@ class ScenarioRunner:
                 attempt = DecisionAttempt(error="decision_service_error")
         self._pending = None
         if asyncio.get_running_loop().time() - self._request_started_at >= self._max_proposal_age_s:
-            attempt = DecisionAttempt(error="deadline_exceeded")
+            attempt = DecisionAttempt(
+                error="deadline_exceeded",
+                latency_ms=(asyncio.get_running_loop().time() - self._request_started_at) * 1000,
+            )
         latest = self._snapshot()
         outcome = self._decisions.resolve(request, latest, attempt)
         validation = outcome.validation
@@ -482,6 +495,9 @@ class ScenarioRunner:
                     },
                 )
                 return
+            self._metrics["adapter_rejections"] += 1
+            self._metrics["fallback_uses"] += 1
+            source = "adapter_fallback"
             self._emit(
                 "event", {"type": "adapter_rejected", "message": ack.reason or "Unknown error"}
             )
@@ -514,6 +530,7 @@ class ScenarioRunner:
                 "pilot_status": self._pilot,
                 "atc_status": self._atc,
                 "site_statuses": {name: site.status for name, site in self._sites.items()},
+                **({"access_scope": "session"} if self.session_protected else {}),
                 **({"initialization": self._initialization_data} if self.initialization else {}),
                 "route": (
                     route_json((state.position, *self._aircraft.route[-1:]))
@@ -569,6 +586,7 @@ class ScenarioRunner:
             "sim_seconds": self._clock.seconds,
             "latencies_ms": self._latencies,
             "metrics": self._metrics,
+            **({"access_scope": "session"} if self.session_protected else {}),
             **(
                 {"initialization": self._initialization_data, "benchmark_applicable": False}
                 if self.initialization

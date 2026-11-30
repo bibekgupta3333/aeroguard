@@ -299,3 +299,27 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-JOURNAL09 | failed checkpoints preserve previous records and surface at close.       | `tests/runner/test_journal_persistence.py::test_writer_errors_surface_on_close_without_unhandled_tasks`           |
 | TC-JOURNAL10 | cancellation never races a second writer or invents run_end.             | `tests/runner/test_journal_persistence.py::test_cancelled_close_rejoins_single_writer`                            |
 | TC-JOURNAL11 | replay still filters unchecked proposals, including old journals.        | `tests/runner/test_journal_persistence.py::test_read_preserves_legacy_proposal_filter_and_final_valid_json`       |
+
+## Confirmed notices and protected run workflow (WBS 9.1, 9.3, 11.1)
+
+| ID                   | Acceptance evidence                                                                | Implementation                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| TC-NOTICE-API-01     | Model preview cannot set readiness until explicit operator confirmation.           | `tests/api/test_notice_workflow.py::test_interpretation_has_no_authority_before_confirmation` |
+| TC-NOTICE-API-02     | Reject forged sites, unsupported evidence, bad dates and truthy consent.           | `tests/api/test_notice_workflow.py::test_confirmation_rejects_unsupported_edits`              |
+| TC-SESSION-API-01    | Session ownership protects run data, control, notice preview and WebSocket.        | `tests/api/test_notice_workflow.py::test_other_session_cannot_read_mutate_or_stream_run`      |
+| TC-NOTICE-API-03     | A later operator closure overrides an earlier confirmed readiness notice.          | `tests/api/test_notice_workflow.py::test_manual_closure_can_supersede_confirmed_notice`       |
+| TC-SESSION-API-02    | Bound concurrent runs before construction and release slots on completion.         | `tests/api/test_notice_workflow.py::test_run_admission_limits_are_shared_and_release_on_stop` |
+| TC-SESSION-API-03    | Failed admissions reclaim unreturned session cookies and preserve capacity.        | `tests/api/test_notice_workflow.py::test_failed_creation_does_not_exhaust_cookie_sessions`    |
+| TC-SESSION-API-04    | Persist privacy scope so eviction and restart never make runs public.              | `tests/api/test_notice_workflow.py::test_eviction_does_not_make_owned_fixed_scenario_public`  |
+| TC-EVAL-LIFECYCLE-01 | Cancelled evaluations retain at most the completed-run memory limit.               | `tests/eval/test_eval_lifecycle.py::test_cancelled_evaluations_are_prunable`                  |
+| TC-SITE-14           | Conflicting record IDs reject a full batch without partial status/revision changes | `tests/runner/test_site_status.py`                                                            |
+| FE-NOTICE-01         | Charging extraction is preview-only until explicit confirmation                    | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-02         | Failed extraction permits bounded evidence/date corrections                        | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-03         | Changed source clears old preview and approval; eight-fact cap                     | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-04         | HTTP failures require renewed explicit confirmation                                | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-05         | Ending a run cancels stale preview work                                            | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-06         | Editing during a pending preview discards its late result                          | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-07         | Ordinary runs have no notice editor                                                | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-08         | Exact source spans and timezone-aware UTC normalization                            | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-09         | Unresolved/depleted outcomes explain that no landing occurred                      | `frontend/tests/notices.spec.ts`                                                              |
+| FE-NOTICE-10         | Arrival availability is distinct from physical reachability                        | `frontend/tests/notices.spec.ts`                                                              |

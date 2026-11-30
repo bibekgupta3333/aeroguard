@@ -13,6 +13,7 @@ from backend.decision.service import DecisionService, build_decision_service
 from backend.planner import PlanGenerator
 from backend.sim.adapter import SimMissionAdapter
 from backend.sim.aircraft import Aircraft, AircraftState
+from backend.sim.performance import RecoveryAllowances
 
 from .initialization import ScenarioInitialization
 from .logger import RunLogger
@@ -34,6 +35,7 @@ class RunManager:
         self.runs: dict[str, ScenarioRunner] = {}
         self.tasks: dict[str, asyncio.Task] = {}
         self.errors: dict[str, str] = {}
+        self._finished_callbacks: list[Callable[[str], None]] = []
         self._decision_factory = decision_factory
         self._decisions: dict[str, DecisionService] = {}
         self._model_names = {"rules": None, "llm": "gemma3:1b"}
@@ -42,6 +44,10 @@ class RunManager:
         self._ollama_url = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
         if "://" not in self._ollama_url:
             self._ollama_url = f"http://{self._ollama_url}"
+
+    @property
+    def ollama_url(self) -> str:
+        return self._ollama_url
 
     @property
     def modes(self) -> list[str]:
@@ -125,6 +131,7 @@ class RunManager:
             cruise_speed_mps=catalog.cruise_speed_mps,
             battery_kwh=catalog.battery_kwh,
             reserve_pct=catalog.reserve_pct,
+            allowances=RecoveryAllowances() if initialization else None,
         )
         return ScenarioRunner(
             run_id,
@@ -154,6 +161,19 @@ class RunManager:
         self.runs[runner.id] = runner
         return runner
 
+    def add_finished_callback(self, callback: Callable[[str], None]) -> None:
+        self._finished_callbacks.append(callback)
+
+    def prune(self) -> None:
+        completed = [
+            identifier
+            for identifier, runner in self.runs.items()
+            if runner.summary is not None or identifier in self.errors
+        ]
+        for identifier in completed[:-32]:
+            self.runs.pop(identifier, None)
+            self.errors.pop(identifier, None)
+
     def start(self, runner: ScenarioRunner) -> None:
         task = asyncio.create_task(runner.run())
         self.tasks[runner.id] = task
@@ -161,8 +181,13 @@ class RunManager:
 
     def _finished(self, runner: ScenarioRunner, task: asyncio.Task) -> None:
         self.tasks.pop(runner.id, None)
-        if not task.cancelled() and (error := task.exception()) is not None:
+        if task.cancelled():
+            self.errors[runner.id] = "Run interrupted"
+        elif (error := task.exception()) is not None:
             self.errors[runner.id] = str(error)
+        for callback in self._finished_callbacks:
+            callback(runner.id)
+        self.prune()
 
     async def close(self) -> None:
         tasks = tuple(self.tasks.values())

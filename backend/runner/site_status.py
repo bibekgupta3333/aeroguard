@@ -100,16 +100,25 @@ class SiteStatusLedger:
 
     def update(self, record: SiteAvailability) -> None:
         """Append a validated fact; history cannot be overwritten in place."""
-        if record.site_id not in self._site_ids:
-            raise ValueError(f"unsupported site ID: {record.site_id}")
-        existing = self._records.get(record.record_id)
-        if existing is not None:
-            if existing != record:
+        self.update_many((record,))
+
+    def update_many(self, records: Iterable[SiteAvailability]) -> None:
+        """Reject the complete batch before mutating history if any identity conflicts."""
+        pending: dict[str, SiteAvailability] = {}
+        for record in records:
+            if record.site_id not in self._site_ids:
+                raise ValueError(f"unsupported site ID: {record.site_id}")
+            existing = pending.get(record.record_id, self._records.get(record.record_id))
+            if existing is not None and existing != record:
                 raise ValueError("record_id already exists with different content")
-            return
-        self._records[record.record_id] = record
-        self._version += 1
-        self._last_signature = None
+            if record.record_id not in self._records:
+                pending[record.record_id] = record
+        if len(self._records) + len(pending) > 512:
+            raise ValueError("Site fact history capacity reached")
+        if pending:
+            self._records.update(pending)
+            self._version += len(pending)
+            self._last_signature = None
 
     def _reduce(
         self, t: float, *, reported_by: float | None = None

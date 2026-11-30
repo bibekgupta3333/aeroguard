@@ -94,6 +94,8 @@ def test_fork_replans_after_runtime_site_closure(tmp_path: Path) -> None:
     assert active.index("recovery_B") < active.index("recovery_C")
     assert result["landed_site"] == "site_C" and result["safe_landing"]
     assert result["metrics"]["valid_proposals"] >= 2
+    assert result["metrics"]["watchdog_activations"] >= 1
+    assert result["metrics"]["fallback_uses"] >= result["metrics"]["watchdog_activations"]
     assert runs.catalog.normal_route[0] != runner.catalog.normal_route[0]
     assert runs.catalog.sites["site_B"].status == "unknown"
     assert runner.initialization.observation.lat == 28.49
@@ -105,7 +107,13 @@ def test_stop_cannot_be_paused_again(tmp_path: Path) -> None:
     """TC-FORK-RUN-02 Stop remains terminal when a subsequent pause races with wakeup."""
     data = ROOT / "data"
     runs = RunManager(ScenarioCatalog(data / "scenarios/scenarios.yaml"), data, tmp_path)
-    runner = runs.build_fork(initialization(), "rules")
+    prepared = initialization()
+    prepared = prepared.model_copy(
+        update={
+            "assumptions": prepared.assumptions.model_copy(update={"pilot_status": "UNRESPONSIVE"})
+        }
+    )
+    runner = runs.build_fork(prepared, "rules")
     runner.pause()
     runner.stop()
     runner.pause()
@@ -114,6 +122,9 @@ def test_stop_cannot_be_paused_again(tmp_path: Path) -> None:
         return await asyncio.wait_for(runner.run(headless=True), timeout=1)
 
     assert asyncio.run(exercise())["outcome"] == "stopped"
+    assert not any(
+        message["type"] in {"decision_request", "plan_active"} for message in runner.logger.messages
+    )
 
 
 def test_expiring_landing_confirmation_interrupts_approach(tmp_path: Path) -> None:
@@ -200,3 +211,4 @@ def test_runner_deadline_cancels_a_stuck_decider(tmp_path: Path) -> None:
     assert result["outcome"] == "stopped"
     assert result["sim_seconds"] > 1 and result["metrics"]["deadline_misses"] >= 1
     assert cancelled
+    assert result["latencies_ms"] and result["latencies_ms"][0] >= 2900

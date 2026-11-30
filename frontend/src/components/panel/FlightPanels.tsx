@@ -167,6 +167,12 @@ export function AIDecisionCard() {
             {outcome.reason ? ` · ${humanize(outcome.reason)}` : ""}
           </p>
         )}
+        {outcome?.outcome === "unresolved" && (
+          <p className="tone-warn">Recovery remains unresolved. No landing was recorded.</p>
+        )}
+        {outcome?.outcome === "depleted" && (
+          <p className="tone-danger">Simulated battery depleted. No landing was recorded.</p>
+        )}
       </div>
     </section>
   );
@@ -226,6 +232,9 @@ export function CandidatePlansTable({
                       }
                     >
                       {humanize(status)}
+                      {plan.availability_covered === false && (
+                        <small className="tone-warn">Availability expires before arrival</small>
+                      )}
                     </td>
                   </tr>
                 );

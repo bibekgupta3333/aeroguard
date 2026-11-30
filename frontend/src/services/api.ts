@@ -15,6 +15,13 @@ import {
   type StartRun,
 } from "./contract";
 
+import {
+  noticePreviewSchema,
+  noticeConfirmationSchema,
+  type NoticeInput,
+  type NoticeFact,
+} from "./noticeContract";
+
 export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Unexpected error";
 }
@@ -69,6 +76,22 @@ export class ApiClient {
 
   start(body: StartRun) {
     return this.json("/api/runs", startSchema, this.post(body));
+  }
+
+  previewNotice(runId: string, body: NoticeInput, signal?: AbortSignal) {
+    return this.json(
+      `/api/runs/${encodeURIComponent(runId)}/notices/preview`,
+      noticePreviewSchema,
+      this.post(body, signal),
+    );
+  }
+
+  confirmNotice(runId: string, previewId: string, facts: NoticeFact[], signal?: AbortSignal) {
+    return this.json(
+      `/api/runs/${encodeURIComponent(runId)}/notices/${encodeURIComponent(previewId)}/confirm`,
+      noticeConfirmationSchema,
+      this.post({ confirmed: true, facts }, signal),
+    );
   }
 
   async control(runId: string, body: Control) {

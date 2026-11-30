@@ -122,6 +122,16 @@ class RunAccessRegistry:
         )
         return session_id
 
+    def discard_unused(self, session_id: str | None) -> None:
+        """Reclaim a failed admission that created no run or pending work."""
+        session = self._sessions.get(session_id) if session_id is not None else None
+        if (
+            session is not None
+            and not session.occupied
+            and not any(run.session_id == session_id for run in self._runs.values())
+        ):
+            del self._sessions[session_id]
+
     def reserve(self, session_id: str) -> RunReservation:
         """Atomically admit pending work; pending plus active slots share limits."""
         now = self._clock()

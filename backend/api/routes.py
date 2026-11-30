@@ -5,9 +5,10 @@ import csv
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.api.sessions import AccessError, RunAccessRegistry, RunReservation
 from backend.api.traffic import AdsbTraffic
 from backend.eval.evaluator import EvalReport, Evaluator
 from backend.runner.initialization import (
@@ -67,9 +68,41 @@ def read_cases(path: Path, category: str | None, limit: int) -> list[dict]:
         return cases
 
 
-def build_router(manager: RunManager, traffic: AdsbTraffic | None = None) -> APIRouter:
+def build_router(
+    manager: RunManager,
+    traffic: AdsbTraffic | None = None,
+    *,
+    access: RunAccessRegistry | None = None,
+    public_legacy_run_ids: frozenset[str] = frozenset(),
+) -> APIRouter:
     router = APIRouter(prefix="/api")
     evaluator = Evaluator(manager)
+
+    def require_owner(http: Request, run_id: str) -> None:
+        if access is not None:
+            access.require_owner(access.get_session_id(http), run_id)
+
+    def admit(http: Request, response: Response) -> RunReservation | None:
+        if access is None:
+            return None
+        session_id = access.session(http, response)
+        http.state.admission_session_id = session_id
+        try:
+            return access.reserve(session_id)
+        except AccessError:
+            access.discard_unused(session_id)
+            raise
+
+    def protect_private_journal(http: Request, run_id: str, messages: list[dict]) -> None:
+        # Legacy fixed-scenario journals are public benchmark fixtures. Forks and
+        # operator notices remain private even after restart loses session ownership.
+        if run_id not in public_legacy_run_ids or any(
+            message.get("data", {}).get("access_scope") == "session"
+            or message.get("data", {}).get("initialization") is not None
+            or message.get("data", {}).get("type") == "notice_confirmed"
+            for message in messages
+        ):
+            require_owner(http, run_id)
 
     def require_supported(scenario_id: str, mode: str) -> None:
         if scenario_id not in manager.catalog.scenarios:
@@ -77,7 +110,9 @@ def build_router(manager: RunManager, traffic: AdsbTraffic | None = None) -> API
         if mode not in manager.modes:
             raise HTTPException(422, f"Mode {mode} requires a configured Ollama adapter model")
 
-    def journal_path(run_id: str) -> Path:
+    def journal_path(run_id: str, http: Request) -> Path:
+        if run_id not in public_legacy_run_ids:
+            require_owner(http, run_id)
         if len(run_id) != 32 or any(character not in "0123456789abcdef" for character in run_id):
             raise HTTPException(404, "Unknown run")
         path = manager.runs_dir / f"{run_id}.jsonl"
@@ -90,17 +125,27 @@ def build_router(manager: RunManager, traffic: AdsbTraffic | None = None) -> API
         return {**manager.catalog.describe(), "available_modes": manager.modes}
 
     @router.post("/runs", status_code=201)
-    async def start_run(request: StartRun) -> dict:
+    async def start_run(request: StartRun, http: Request, response: Response) -> dict:
         require_supported(request.scenario_id, request.mode)
+        reservation = admit(http, response)
         try:
-            runner = await manager.create(request.scenario_id, request.mode, request.speed)
-        except (ValueError, OSError) as error:
-            raise HTTPException(503, f"Decision service unavailable: {error}") from error
-        manager.start(runner)
+            try:
+                runner = await manager.create(request.scenario_id, request.mode, request.speed)
+            except (ValueError, OSError) as error:
+                raise HTTPException(503, f"Decision service unavailable: {error}") from error
+            if reservation is not None:
+                reservation.claim(runner.id)
+                runner.session_protected = True
+            manager.start(runner)
+        finally:
+            if reservation is not None:
+                reservation.release()
+            if access is not None:
+                access.discard_unused(getattr(http.state, "admission_session_id", None))
         return {"run_id": runner.id, **({"model_version": runner.model} if runner.model else {})}
 
     @router.post("/scenario-forks", status_code=201)
-    async def start_fork(request: ForkRun) -> dict:
+    async def start_fork(request: ForkRun, http: Request, response: Response) -> dict:
         if traffic is None:
             raise HTTPException(503, "Observation service unavailable")
         if request.mode not in manager.modes:
@@ -125,17 +170,26 @@ def build_router(manager: RunManager, traffic: AdsbTraffic | None = None) -> API
             )
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
+        reservation = admit(http, response)
         try:
-            runner = await manager.create_fork(initialization, request.mode, request.speed)
-        except (ValueError, OSError) as error:
-            raise HTTPException(503, f"Decision service unavailable: {error}") from error
-        # Model/retrieval construction can await slow I/O; freshness must still hold now.
-        try:
-            await traffic.observation(request.snapshot_id, request.aircraft_id.lower())
-        except ValueError as error:
-            manager.runs.pop(runner.id, None)
-            raise HTTPException(409, str(error)) from error
-        manager.start(runner)
+            try:
+                runner = await manager.create_fork(initialization, request.mode, request.speed)
+            except (ValueError, OSError) as error:
+                raise HTTPException(503, f"Decision service unavailable: {error}") from error
+            try:
+                await traffic.observation(request.snapshot_id, request.aircraft_id.lower())
+            except ValueError as error:
+                manager.runs.pop(runner.id, None)
+                raise HTTPException(409, str(error)) from error
+            if reservation is not None:
+                reservation.claim(runner.id)
+                runner.session_protected = True
+            manager.start(runner)
+        finally:
+            if reservation is not None:
+                reservation.release()
+            if access is not None:
+                access.discard_unused(getattr(http.state, "admission_session_id", None))
         return {
             "run_id": runner.id,
             **({"model_version": runner.model} if runner.model else {}),
@@ -143,21 +197,24 @@ def build_router(manager: RunManager, traffic: AdsbTraffic | None = None) -> API
         }
 
     @router.get("/runs/{run_id}")
-    async def get_run(run_id: str) -> dict:
+    async def get_run(run_id: str, http: Request) -> dict:
         runner = manager.runs.get(run_id)
         if runner:
+            require_owner(http, run_id)
             if run_id in manager.errors:
                 return {"run_id": run_id, "outcome": "error", "reason": manager.errors[run_id]}
             return (
                 dict(runner.summary) if runner.summary else {"run_id": run_id, "outcome": "running"}
             )
-        messages = await asyncio.to_thread(RunLogger.read, journal_path(run_id))
+        messages = await asyncio.to_thread(RunLogger.read, journal_path(run_id, http))
+        protect_private_journal(http, run_id, messages)
         if messages and messages[-1]["type"] == "run_end":
             return messages[-1]["data"]
         return {"run_id": run_id, "outcome": "interrupted"}
 
     @router.post("/runs/{run_id}/control")
-    async def control(run_id: str, request: Control) -> dict:
+    async def control(run_id: str, request: Control, http: Request) -> dict:
+        require_owner(http, run_id)
         runner = manager.runs.get(run_id)
         if runner is None:
             raise HTTPException(404, "Unknown run")
@@ -179,20 +236,33 @@ def build_router(manager: RunManager, traffic: AdsbTraffic | None = None) -> API
         return {"run_id": run_id, "action": request.action}
 
     @router.get("/runs/{run_id}/replay")
-    async def replay(run_id: str) -> dict:
+    async def replay(run_id: str, http: Request) -> dict:
         runner = manager.runs.get(run_id)
         if runner:
+            require_owner(http, run_id)
             return {"messages": runner.logger.messages.copy()}
-        return {"messages": await asyncio.to_thread(RunLogger.read, journal_path(run_id))}
+        messages = await asyncio.to_thread(RunLogger.read, journal_path(run_id, http))
+        protect_private_journal(http, run_id, messages)
+        return {"messages": messages}
 
     @router.post("/eval")
-    async def evaluate(request: EvalRequest) -> EvalReport:
+    async def evaluate(request: EvalRequest, http: Request, response: Response) -> EvalReport:
         ids = list(dict.fromkeys(request.scenario_ids or manager.catalog.scenarios))
         modes = list(dict.fromkeys(request.modes))
         for mode in modes:
             for scenario_id in ids:
                 require_supported(scenario_id, mode)
-        return await evaluator.evaluate(modes, ids)
+        session_id = access.session(http, response) if access is not None else None
+        try:
+            return await evaluator.evaluate(
+                modes,
+                ids,
+                admission=(lambda: access.reserve(session_id)) if access is not None else None,
+                finish=access.finish if access is not None else None,
+            )
+        finally:
+            if access is not None:
+                access.discard_unused(session_id)
 
     @router.get("/cases")
     async def cases(category: str | None = None, limit: int = Query(12, ge=1, le=100)) -> dict:

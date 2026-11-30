@@ -161,6 +161,9 @@ const planSchema = z.object({
   eta_s: seconds,
   energy_end_pct: z.number(),
   reachable: z.boolean(),
+  availability_valid_until_s: z.number().nullish(),
+  availability_covered: z.boolean().optional(),
+  eligibility_reason: z.string().nullish(),
 });
 const evidenceList = z.array(z.object({ id, text: z.string() }));
 const requestSchema = z.object({
@@ -244,6 +247,8 @@ const metricSchema = z.object({
   validator_rejections: counts.optional(),
   valid_proposals: counts.optional(),
   fallback_uses: counts.optional(),
+  watchdog_activations: counts.optional(),
+  adapter_rejections: counts.optional(),
   deadline_misses: counts.optional(),
   safe_landings: counts.optional(),
   median_latency_ms: seconds.nullish(),

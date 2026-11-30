@@ -16,6 +16,7 @@ import {
   AircraftStatusCard,
   CandidatePlansTable,
 } from "./components/panel/FlightPanels";
+import { NoticeEditor } from "./components/panel/NoticeEditor";
 import { TimelineBar } from "./components/timeline/TimelineBar";
 import { useRunSocket } from "./hooks/useRunSocket";
 import { EvaluationPage } from "./pages/Evaluation";
@@ -398,6 +399,14 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
             <CandidatePlansTable initialStatuses={initialStatuses} />
           </aside>
         </div>
+        {mission && run?.initialization && !run.replay && !ended && (
+          <NoticeEditor
+            api={api}
+            runId={run.id}
+            sites={displayScenario?.sites ?? catalog?.sites ?? []}
+            disabled={!canControl}
+          />
+        )}
         <TimelineBar
           durationHint={durationHint}
           canInject={canControl}

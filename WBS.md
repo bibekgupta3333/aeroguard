@@ -22,7 +22,7 @@ Historical milestones M0–M4 describe the existing prototype. They do not estab
 | ID  | New milestone                  | Exit criteria                                                                                                                              | Status |
 | --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
 | M5  | Observed aircraft → simulation | Select a fresh report, review proxy assumptions, start a distinct 1× simulated flight, retain the real reference track                     | ✅     |
-| M6  | Changing emergency recovery    | Inject pilot and site changes during flight; replan, acknowledge execution, and distinguish landing, handback, unresolved hold and failure | ⬜     |
+| M6  | Changing emergency recovery    | Inject pilot and site changes during flight; replan, acknowledge execution, and distinguish landing, handback, unresolved hold and failure | ✅     |
 | M7  | Measured AI contribution       | Reviewed notice benchmark compares language interpretation and downstream recovery with deterministic baselines                            | ⬜     |
 | M8  | Public submission              | GCP-hosted UI/API/LLM verified externally, open-source license, current documentation and 3–5 minute walkthrough                           | ⬜     |
 
@@ -129,9 +129,9 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 
 | ID  | Priority | Task and acceptance criteria                                                                                                                                                             | Est | Depends  | Status |
 | --- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | -------- | ------ |
-| 9.1 | P0       | Run-scoped notice editor/schema with source text, affected capability and effective/expiry times; UTC-to-sim mapping and provenance retained                                             | 3h  | 7.4, 8.3 | ⬜     |
+| 9.1 | P0       | Run-scoped notice editor/schema with source text, affected capability and effective/expiry times; UTC-to-sim mapping and provenance retained                                             | 3h  | 7.4, 8.3 | ✅     |
 | 9.2 | P0       | Async Gemma notice interpreter extracts bounded site facts and source spans; handles negation, charging vs landing, uncertain times and injection. It has no mission execution authority | 4h  | 9.1      | ✅     |
-| 9.3 | P0       | Preview/correct/confirm notice facts; deterministic authority/time/conflict reducer. Evidence must support status; interpretation alone cannot establish operational readiness           | 4h  | 9.2, 8.3 | ⬜     |
+| 9.3 | P0       | Preview/correct/confirm notice facts; deterministic authority/time/conflict reducer. Evidence must support status; interpretation alone cannot establish operational readiness           | 4h  | 9.2, 8.3 | ✅     |
 | 9.4 | P1       | Reviewed profile-specific procedure bundles and relevance tests; preserve full applicable constraints and surface evidence in the UI                                                     | 3h  | 8.1, 9.1 | ⬜     |
 | 9.5 | P0       | Bind proposals to plan/state snapshots and wall-clock age; coalesce notice bursts, cancel obsolete work, revalidate latest facts and reachability before adapter execution               | 3h  | 9.3, 8.2 | ✅     |
 
@@ -147,7 +147,7 @@ Priority is separate from the P1–P4 role names: **P0** is required for the fir
 
 | ID   | Priority | Task and acceptance criteria                                                                                                                                                | Est | Depends   | Status |
 | ---- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------- | ------ |
-| 11.1 | P0       | Session ownership for run mutations, bounded runs/inference, cancellation, expiry and cleanup. Two-user isolation and overload behavior tested                              | 4h  | 7.4       | 🔄     |
+| 11.1 | P0       | Session ownership for run mutations, bounded runs/inference, cancellation, expiry and cleanup. Two-user isolation and overload behavior tested                              | 4h  | 7.4       | ✅     |
 | 11.2 | P0       | Incremental journal/checkpoint persistence and interrupted-run outcome. Single-worker polling ownership, rate-limit backoff, health/readiness, reconnect and restart tested | 4h  | 11.1, 7.1 | 🔄     |
 
 ### 12. Hosting and submission — All

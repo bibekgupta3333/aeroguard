@@ -221,3 +221,22 @@ def test_projection_uses_only_known_reports_without_revision_changes() -> None:
     assert ledger.version == version
     assert ledger.statuses(10)["site_A"] == "ready"
     assert ledger.version == version
+
+
+def test_conflicting_batch_rejects_without_partial_updates() -> None:
+    """TC-SITE-14: Reject an entire conflicting batch before changing status or revision."""
+    ledger = SiteStatusLedger(["site_A"])
+    ledger.update(record("existing", effective_at=0, expires_at=200))
+    before = ledger.statuses(10)
+    version = ledger.version
+    with pytest.raises(ValueError, match="record_id"):
+        ledger.update_many(
+            (
+                record("new", status="closed", effective_at=0, expires_at=200),
+                record("existing", status="closed", effective_at=0, expires_at=200),
+            )
+        )
+    assert ledger.statuses(10) == before and ledger.version == version
+    with pytest.raises(ValueError, match="record_id"):
+        ledger.update_many((record("duplicate"), record("duplicate", status="closed")))
+    assert ledger.statuses(10) == before and ledger.version == version

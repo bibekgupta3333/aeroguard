@@ -38,9 +38,13 @@ If none qualify, the interface explains the missing or unsupported input.
 
 Mission Control shows the observed reference separately from the independent simulated flight.
 Inject **Pilot unresponsive**, confirm simulated site readiness or close a site, and inspect the
-validator, recovery route and timeline. **Stop fork** ends a run even while paused.
+validator, recovery route and timeline. Use **Written site notice** to interpret a source message,
+review/correct its site, capability, evidence and UTC window, then explicitly confirm the simulated facts.
+Charging availability stays separate from landing readiness. **Stop fork** ends a run even while paused.
 Energy, pilot status, site readiness, altitude and cruise speed are explicit simulation inputs.
 The proxy has generic eVTOL dynamics; this does not represent an observed airliner's performance.
+A browser session owns each run. Private run access fails closed after server restart; durable session
+recovery is still pending. Notice accuracy must be evaluated separately from guarded flight outcomes.
 
 ## What to review
 
