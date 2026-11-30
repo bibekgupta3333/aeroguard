@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type {
   ActivePlan,
+  ForkInitialization,
   AircraftState,
   DecisionRequest,
   Mode,
@@ -28,7 +29,14 @@ export type FlightFrame = {
 };
 
 export type TimelineEntry = { key: number; t: number; label: string; kind: RunMessage["type"] };
-type Run = { id: string; scenario: Scenario; mode: Mode; model?: string; replay?: boolean };
+export type Run = {
+  id: string;
+  scenario: Scenario;
+  mode: Mode;
+  model?: string;
+  replay?: boolean;
+  initialization?: ForkInitialization;
+};
 const historyLimit = 12000;
 const initialFrame: FlightFrame = { t: 0, readiness: {} };
 
@@ -136,6 +144,17 @@ export const useRunStore = create<RunStore>((set) => ({
     set({
       ...initialData(),
       run,
+      frame: run.initialization
+        ? {
+            ...initialFrame,
+            aircraft: {
+              ...run.initialization.aircraft_state,
+              pilot_status: run.initialization.assumptions.pilot_status,
+              atc_status: run.initialization.assumptions.atc_status,
+              route: run.scenario.normal_route,
+            },
+          }
+        : initialFrame,
       reviewTime: null,
       connection: "connecting",
       paused: false,

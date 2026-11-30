@@ -6,6 +6,33 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add MIT source licensing and a primary-source inventory of separate third-party terms. Prepare single-VM GCP packaging with non-root UI/API, internal Ollama, Caddy TLS, persistent volumes and a print-only infrastructure plan; public deployment remains pending.
+
+- Add a 60-case, family-separated notice benchmark with pending human review, regex/oracle references, failure-inclusive metrics and preliminary local Gemma reports. Publish limitations and model identity without claiming AI superiority.
+
+- Add editable written-notice previews and explicit confirmation before synthetic facts can alter recovery. Protect run reads, controls, notices and WebSocket streams with session ownership and bounded admission.
+
+- Add bounded browser-session ownership and run admission reservations for public-runtime preparation.
+
+- Add bounded local-LLM interpretation of site notices with exact evidence spans, separate landing/charging capabilities, UTC validity windows and mandatory confirmation marking.
+
+- Add time-valid, profile-compatible site records with separate charging capability, conservative conflict resolution and arrival forecasts. Recheck approaches every simulation tick and bound stuck decision workers independently.
+- Keep interactive holds under monitoring until recovery, depletion, stop or an explicit unresolved scenario limit.
+
+- Add conservative recovery planning allowances and expose their time/energy margins without changing the fixed-scenario defaults.
+
+- Select a live aircraft, review explicit proxy assumptions and start an independent 1× simulated scenario with checked event-driven recovery, stop and replay. Show the observed reference separately from the simulated trajectory.
+
+- Add immutable simulation-fork initialization with explicit eVTOL proxy assumptions, original observation provenance, aviation-unit conversions and a bounded Orlando eligibility envelope.
+
+- Preserve traffic observation provenance and advancing source ages; add bounded server snapshots and selected-aircraft lookup beyond the map display limit with coordinated provider requests/backoff.
+
+- Prepare the local Gemma QLoRA toolchain and pinned base checkpoint; document GPU/tokenizer checks and the held-out base diagnostic in `training/STATUS.md`.
+- Add dataset/review preflight and a held-out Ollama evaluator with per-family scores, deadline handling and failure-inclusive metrics.
+
+- Investigate the live-aircraft simulation fork and document observation contracts, scenario lifecycle, realistic emergency cases, bounded notice interpretation, evaluation and public-hosting gaps in `docs/LIVE_AIRCRAFT_PLAN.md`.
+- Extend WBS with prioritized tasks 7–12, acceptance criteria, dependencies and estimates; preserve historical completion and keep proposed functionality open.
+
 - Add an opt-in adsb.fi overlay for live traffic near Orlando, with a key-free feed and shared refresh.
 - Add a standalone Live Traffic view with 10-second snapshots, nearby-report advisories, and closest-aircraft evidence.
 - Export a captioned 4:20 submission video with a live walkthrough, simulated recovery cases, evaluation, and future work.
@@ -32,9 +59,24 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Changed
 
+- Persist coalesced run-journal checkpoints during execution, bound buffered messages, and recover replay up to an incomplete final record.
+
+- Stop tracking macOS Finder metadata and ignore it throughout the project.
+
+- Bind training to a reviewed input snapshot, record configuration/checksums/logs/completion, and verify artifact integrity before GGUF export. Human review remains pending; no custom adapter is claimed.
+- Keep converter dependencies separate from MLX and exclude local training artifacts from formatting.
+
 - Repo reformatted with black and prettier; tests read JSONL without leaking file handles (ruff SIM115).
 
 ### Fixed
+
+- Acknowledge stop after bounded asynchronous cleanup so new runs do not race journal finalization or unreleased capacity; exclude finishing tasks from retention eviction.
+
+- Upgrade Black to 26.10.1 for the two published development-tool advisories; rerun formatting and repository checks with the patched version.
+
+- Clarify notice extraction with authored examples, distinguish review from uncertainty, and preserve runtime validation while simplifying wire grammar constraints.
+
+- Keep run journals private after eviction/restart, reclaim failed admissions and interrupted evaluations, prevent initial automation after stop, and count watchdog/adapter fallback sources.
 
 - Use standard OpenStreetMap tiles for the demo basemap so it loads without a CARTO key.
 

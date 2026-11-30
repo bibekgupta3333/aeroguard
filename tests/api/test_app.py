@@ -40,7 +40,8 @@ def test_eval_and_input_validation(tmp_path: Path) -> None:
         first = response.json()["results"][0]
         assert (tmp_path / (first["run_id"] + ".jsonl")).is_file()
     with TestClient(build_app(runs_dir=tmp_path)) as restarted:
-        assert restarted.get(f'/api/runs/{first["run_id"]}').json() == first
+        # Ownership is deliberately not inferred from a UUID after restart.
+        assert restarted.get(f'/api/runs/{first["run_id"]}').status_code == 404
 
 
 def test_eval_counts_failed_attempts(tmp_path: Path) -> None:
@@ -83,7 +84,9 @@ def test_replay_hides_legacy_proposal_and_restores_validation(tmp_path: Path) ->
     (tmp_path / f"{run_id}.jsonl").write_text(
         "\n".join(json.dumps(row) for row in (legacy, validation)) + "\n", encoding="utf-8"
     )
-    with TestClient(build_app(runs_dir=tmp_path)) as client:
+    with TestClient(
+        build_app(runs_dir=tmp_path, public_legacy_run_ids=frozenset({run_id}))
+    ) as client:
         reply = client.get(f"/api/runs/{run_id}/replay")
     assert reply.status_code == 200
     assert reply.json() == {"messages": [validation]}

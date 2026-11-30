@@ -16,12 +16,21 @@ const coordinates = z.object({
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
 });
-const liveAircraftSchema = coordinates.extend({
+export const liveAircraftSchema = coordinates.extend({
   id,
   track: z.number().min(0).max(360).nullable(),
   alt: z.number().int().nullable(),
   gspeed: z.number().nonnegative().nullable(),
   callsign: z.string().nullable(),
+  snapshot_id: id.nullish(),
+  observed_at: z.iso.datetime({ offset: true }).nullish(),
+  received_at: z.iso.datetime({ offset: true }).nullish(),
+  age_s: seconds.nullish(),
+  on_ground: z.boolean().nullish(),
+  aircraft_type: z.string().nullish(),
+  provider: z.string().nullish(),
+  altitude_reference: z.string().nullish(),
+  altitude_datum: z.string().nullish(),
 });
 export type LiveAircraft = z.infer<typeof liveAircraftSchema>;
 const trafficAdvisorySchema = z.object({
@@ -93,7 +102,51 @@ const aircraft = coordinates.extend({
   battery_pct: z.number().optional(),
   phase: id.optional(),
 });
+export const forkAssumptions = {
+  proxy_accepted: true,
+  battery_pct: 85,
+  altitude_m: 240,
+  speed_mps: 60,
+  pilot_status: "RESPONSIVE",
+  atc_status: "CONNECTED",
+  destination_site: "site_A",
+} as const;
+export const initializationSchema = z
+  .object({
+    observation: liveAircraftSchema,
+    assumptions: z
+      .object({
+        proxy_accepted: z.literal(true),
+        battery_pct: z.number(),
+        altitude_m: z.number(),
+        speed_mps: z.number(),
+        pilot_status: id,
+        atc_status: id,
+        destination_site: id,
+      })
+      .passthrough(),
+    aircraft_state: aircraft.passthrough(),
+    initial_route: z.array(
+      z.union([
+        coordinates,
+        z
+          .tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)])
+          .transform(([lat, lon]) => ({ lat, lon })),
+      ]),
+    ),
+    profile: z.unknown().optional(),
+  })
+  .passthrough();
+export type ForkInitialization = z.infer<typeof initializationSchema>;
+export type ForkRequest = {
+  snapshot_id: string;
+  aircraft_id: string;
+  mode: Mode;
+  speed: 1;
+  assumptions: typeof forkAssumptions;
+};
 const stateSchema = aircraft.extend({
+  initialization: initializationSchema.optional(),
   t: seconds.optional(),
   state_version: version.optional(),
   pilot_status: id.optional(),
@@ -108,6 +161,9 @@ const planSchema = z.object({
   eta_s: seconds,
   energy_end_pct: z.number(),
   reachable: z.boolean(),
+  availability_valid_until_s: z.number().nullish(),
+  availability_covered: z.boolean().optional(),
+  eligibility_reason: z.string().nullish(),
 });
 const evidenceList = z.array(z.object({ id, text: z.string() }));
 const requestSchema = z.object({
@@ -169,7 +225,10 @@ export function parseRunMessage(value: unknown): RunMessage {
 }
 
 export const startSchema = z.object({ run_id: id, model_version: id.optional() });
+export const forkSchema = startSchema.extend({ initialization: initializationSchema });
+export type ForkResult = z.infer<typeof forkSchema>;
 export const runSummarySchema = outcomeSchema.extend({
+  initialization: initializationSchema.optional(),
   metrics: z.record(z.string(), z.union([z.number(), z.boolean(), z.null()])).optional(),
 });
 export const replaySchema = z.union([
@@ -188,6 +247,8 @@ const metricSchema = z.object({
   validator_rejections: counts.optional(),
   valid_proposals: counts.optional(),
   fallback_uses: counts.optional(),
+  watchdog_activations: counts.optional(),
+  adapter_rejections: counts.optional(),
   deadline_misses: counts.optional(),
   safe_landings: counts.optional(),
   median_latency_ms: seconds.nullish(),
@@ -222,4 +283,6 @@ export const casesSchema = z.union([
 ]);
 
 export type StartRun = { scenario_id: string; mode: Mode; speed: number };
-export type Control = { action: "pause" | "resume" } | { action: "inject"; event: SimEvent };
+export type Control =
+  | { action: "pause" | "resume" | "stop" }
+  | { action: "inject"; event: SimEvent };

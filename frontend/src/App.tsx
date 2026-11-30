@@ -16,6 +16,7 @@ import {
   AircraftStatusCard,
   CandidatePlansTable,
 } from "./components/panel/FlightPanels";
+import { NoticeEditor } from "./components/panel/NoticeEditor";
 import { TimelineBar } from "./components/timeline/TimelineBar";
 import { useRunSocket } from "./hooks/useRunSocket";
 import { EvaluationPage } from "./pages/Evaluation";
@@ -26,6 +27,7 @@ import {
   modes,
   modeLabels,
   type Control,
+  type ForkResult,
   type Mode,
   type Scenario,
 } from "./services/contract";
@@ -147,13 +149,38 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
             ? "Ready"
             : "Connecting to API";
 
+  function onStartRun(nextRun: Parameters<ReturnType<typeof useRunStore.getState>["begin"]>[0]) {
+    useRunStore.getState().begin(nextRun);
+    window.location.hash = "#mission";
+  }
+
+  function startFork(info: ForkResult, selectedMode: Mode) {
+    const init = info.initialization;
+    setMode(selectedMode);
+    setSpeed(1);
+    onStartRun({
+      id: info.run_id,
+      mode: selectedMode,
+      model: info.model_version,
+      initialization: init,
+      scenario: {
+        id: info.run_id,
+        title: `Simulated fork · ${init.observation.callsign || init.observation.id}`,
+        normal_route: [
+          { lat: init.observation.lat, lon: init.observation.lon },
+          ...init.initial_route,
+        ],
+      },
+    });
+  }
+
   async function start() {
     if (!scenario || working || active) return;
     setWorking(true);
     setError("");
     try {
       const info = await api.start({ scenario_id: scenario.id, mode, speed });
-      useRunStore.getState().begin({ id: info.run_id, scenario, mode, model: info.model_version });
+      onStartRun({ id: info.run_id, scenario, mode, model: info.model_version });
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
@@ -239,7 +266,9 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
           </div>
         )}
       </div>
-      {live && <LiveTrafficPage api={api} />}
+      {live && (
+        <LiveTrafficPage api={api} onStartRun={startFork} forkDisabled={active || working} />
+      )}
       <main id="mission" hidden={!mission} className="workspace">
         <div className="page-heading">
           <div>
@@ -305,6 +334,15 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
             </select>
           </label>
           <div className="run-actions">
+            {run?.initialization && active && (
+              <button
+                className="button secondary"
+                disabled={!canControl}
+                onClick={() => void control({ action: "stop" })}
+              >
+                Stop fork
+              </button>
+            )}
             {active && connection === "disconnected" ? (
               <button className="button secondary" disabled={working} onClick={reconnect}>
                 <RotateCw size={16} /> Reconnect
@@ -334,6 +372,25 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
             </span>
           )}
         </section>
+        {run?.initialization && (
+          <section className="surface fork-provenance" aria-label="Fork provenance">
+            <h2>Simulated fork · independent at 1×</h2>
+            <p>
+              Observed reference:{" "}
+              {run.initialization.observation.callsign || run.initialization.observation.id} ·
+              snapshot {run.initialization.observation.snapshot_id}. Subsequent observations never
+              update this simulation.
+            </p>
+            <p>
+              Generic eVTOL proxy · synthetic battery {run.initialization.assumptions.battery_pct}%
+              · altitude {run.initialization.assumptions.altitude_m} m · speed{" "}
+              {run.initialization.assumptions.speed_mps} m/s · pilot{" "}
+              {run.initialization.assumptions.pilot_status} · ATC{" "}
+              {run.initialization.assumptions.atc_status} · fictional destination{" "}
+              {run.initialization.assumptions.destination_site}.
+            </p>
+          </section>
+        )}
         <div className="mission-grid">
           <MapView scenario={scenario} catalogSites={catalog?.sites} api={api} active={mission} />
           <aside className="flight-panels" aria-label="Flight details">
@@ -342,6 +399,14 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
             <CandidatePlansTable initialStatuses={initialStatuses} />
           </aside>
         </div>
+        {mission && run?.initialization && !run.replay && !ended && (
+          <NoticeEditor
+            api={api}
+            runId={run.id}
+            sites={displayScenario?.sites ?? catalog?.sites ?? []}
+            disabled={!canControl}
+          />
+        )}
         <TimelineBar
           durationHint={durationHint}
           canInject={canControl}

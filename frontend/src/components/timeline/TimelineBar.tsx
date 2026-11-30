@@ -81,6 +81,24 @@ export function TimelineBar({ durationHint, canInject, inject }: TimelineBarProp
       {!run?.replay && (
         <div className="inject-row">
           <span className="field-label">Inject event</span>
+          {run?.initialization && (
+            <>
+              <button
+                className="button secondary compact"
+                disabled={!canInject}
+                onClick={() => inject({ type: "pilot_unresponsive" })}
+              >
+                Pilot unresponsive
+              </button>
+              <button
+                className="button secondary compact"
+                disabled={!canInject}
+                onClick={() => inject({ type: "site_ready", site: "site_B" })}
+              >
+                Confirm site B ready
+              </button>
+            </>
+          )}
           <button
             className="button secondary compact"
             disabled={!canInject}

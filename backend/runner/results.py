@@ -10,6 +10,8 @@ class DecisionMetrics(TypedDict):
     unnecessary_takeovers: int
     fallback_uses: int
     valid_proposals: int
+    watchdog_activations: int
+    adapter_rejections: int
 
 
 class RunResult(TypedDict):

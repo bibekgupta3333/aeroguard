@@ -9,3 +9,4 @@ package-lock.json
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
+training/artifacts/

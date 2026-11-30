@@ -87,9 +87,11 @@ export function LiveTrafficControls({
 export function TrafficMarker({
   aircraft,
   highlighted = false,
+  onSelect,
 }: {
   aircraft: LiveAircraft;
   highlighted?: boolean;
+  onSelect?: () => void;
 }) {
   const heading = aircraft.track ?? 0;
   const label = aircraft.callsign?.trim() || `Aircraft ${aircraft.id}`;
@@ -97,7 +99,7 @@ export function TrafficMarker({
     () =>
       divIcon({
         className: highlighted ? "traffic-icon traffic-highlight" : "traffic-icon",
-        html: `<span style="transform:rotate(${heading}deg)">✈</span>`,
+        html: `<span aria-hidden="true" style="transform:rotate(${heading}deg)">✈</span>`,
         iconSize: [24, 24],
       }),
     [heading, highlighted],
@@ -107,7 +109,9 @@ export function TrafficMarker({
       position={[aircraft.lat, aircraft.lon]}
       icon={icon}
       alt={`Live traffic: ${label}`}
+      title={`Live traffic: ${label}`}
       zIndexOffset={-100}
+      eventHandlers={onSelect ? { click: onSelect } : undefined}
     >
       <Tooltip direction="top">
         <strong>{label}</strong>

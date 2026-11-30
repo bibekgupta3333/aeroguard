@@ -1,6 +1,9 @@
 import { z } from "zod";
 import {
   casesSchema,
+  forkSchema,
+  liveAircraftSchema,
+  type ForkRequest,
   evaluationSchema,
   replaySchema,
   runSummarySchema,
@@ -11,6 +14,13 @@ import {
   type Mode,
   type StartRun,
 } from "./contract";
+
+import {
+  noticePreviewSchema,
+  noticeConfirmationSchema,
+  type NoticeInput,
+  type NoticeFact,
+} from "./noticeContract";
 
 export function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Unexpected error";
@@ -54,8 +64,34 @@ export class ApiClient {
     return this.json("/api/traffic", trafficSchema, { signal });
   }
 
+  selectedAircraft(id: string, signal?: AbortSignal) {
+    return this.json(`/api/traffic/aircraft/${encodeURIComponent(id)}`, liveAircraftSchema, {
+      signal,
+    });
+  }
+
+  fork(body: ForkRequest) {
+    return this.json("/api/scenario-forks", forkSchema, this.post(body));
+  }
+
   start(body: StartRun) {
     return this.json("/api/runs", startSchema, this.post(body));
+  }
+
+  previewNotice(runId: string, body: NoticeInput, signal?: AbortSignal) {
+    return this.json(
+      `/api/runs/${encodeURIComponent(runId)}/notices/preview`,
+      noticePreviewSchema,
+      this.post(body, signal),
+    );
+  }
+
+  confirmNotice(runId: string, previewId: string, facts: NoticeFact[], signal?: AbortSignal) {
+    return this.json(
+      `/api/runs/${encodeURIComponent(runId)}/notices/${encodeURIComponent(previewId)}/confirm`,
+      noticeConfirmationSchema,
+      this.post({ confirmed: true, facts }, signal),
+    );
   }
 
   async control(runId: string, body: Control) {

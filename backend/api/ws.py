@@ -3,14 +3,23 @@ from __future__ import annotations
 from anyio import create_task_group
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from backend.api.sessions import AccessError, RunAccessRegistry
 from backend.runner.manager import RunManager
 
 
-def build_socket_router(manager: RunManager) -> APIRouter:
+def build_socket_router(
+    manager: RunManager, *, access: RunAccessRegistry | None = None
+) -> APIRouter:
     router = APIRouter()
 
     @router.websocket("/ws/run/{run_id}")
     async def run_stream(socket: WebSocket, run_id: str) -> None:
+        if access is not None:
+            try:
+                access.require_owner(access.get_session_id(socket), run_id)
+            except AccessError:
+                await socket.close(code=1008, reason="Unknown run")
+                return
         runner = manager.runs.get(run_id)
         if runner is None:
             await socket.close(code=1008, reason="Unknown run")

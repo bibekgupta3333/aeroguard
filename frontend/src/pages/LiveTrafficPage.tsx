@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Crosshair, MapPinned, Radio } from "lucide-react";
 import { Circle, CircleMarker, MapContainer, Tooltip } from "react-leaflet";
 import { TrafficMarker, trafficStatusText, useLiveTraffic } from "../components/map/LiveTraffic";
 import { TileBackdrop } from "../components/map/TileBackdrop";
 import type { ApiClient } from "../services/api";
-import type { TrafficSnapshot } from "../services/contract";
+import { useSelectedAircraft } from "../hooks/useSelectedAircraft";
+import { TrafficSelection } from "../components/panel/TrafficSelection";
+import type { ForkResult, Mode, TrafficSnapshot } from "../services/contract";
 
 const defaultCenter: [number, number] = [28.51, -81.3];
 const decisionText = {
@@ -61,8 +64,24 @@ function LiveDecision({ snapshot }: { snapshot: TrafficSnapshot | null }) {
   );
 }
 
-export function LiveTrafficPage({ api }: { api: ApiClient }) {
+export function LiveTrafficPage({
+  api,
+  onStartRun,
+  forkDisabled,
+}: {
+  api: ApiClient;
+  onStartRun: (result: ForkResult, mode: Mode) => void;
+  forkDisabled: boolean;
+}) {
+  const [selectedId, setSelectedId] = useState<string>();
+  const [refresh, setRefresh] = useState(0);
+  const selected = useSelectedAircraft(api, selectedId, refresh);
   const snapshot = useLiveTraffic(api, true);
+  const aircraftRows = snapshot?.aircraft ?? [];
+  const mapAircraft =
+    selected.aircraft && !aircraftRows.some((row) => row.id === selectedId)
+      ? [...aircraftRows, selected.aircraft]
+      : aircraftRows;
   const advisory = snapshot?.advisory;
   const reference: [number, number] = advisory
     ? [advisory.reference_lat, advisory.reference_lon]
@@ -107,11 +126,14 @@ export function LiveTrafficPage({ api }: { api: ApiClient }) {
               <CircleMarker center={reference} radius={5} pathOptions={{ color: "#b3bbff" }}>
                 <Tooltip>Orlando reference point</Tooltip>
               </CircleMarker>
-              {snapshot?.aircraft.map((aircraft) => (
+              {mapAircraft.map((aircraft) => (
                 <TrafficMarker
                   key={aircraft.id}
                   aircraft={aircraft}
-                  highlighted={aircraft.id === advisory?.nearest_id}
+                  highlighted={
+                    selectedId ? aircraft.id === selectedId : aircraft.id === advisory?.nearest_id
+                  }
+                  onSelect={() => setSelectedId(aircraft.id)}
                 />
               ))}
             </MapContainer>
@@ -124,6 +146,37 @@ export function LiveTrafficPage({ api }: { api: ApiClient }) {
           </div>
         </section>
         <aside className="flight-panels" aria-label="Live traffic details">
+          <TrafficSelection
+            key={selectedId ?? "none"}
+            api={api}
+            selectedId={selectedId}
+            aircraft={selected.aircraft}
+            selectionError={selected.error}
+            disabled={forkDisabled}
+            onStartRun={onStartRun}
+            onRefresh={() => setRefresh((value) => value + 1)}
+          />
+          <section className="surface" aria-label="Aircraft list">
+            <div className="panel-heading">
+              <h2>Observed aircraft</h2>
+            </div>
+            <div className="panel-body aircraft-list">
+              <p>
+                Partial feed coverage. Displayed list may be capped; selection is tracked
+                separately.
+              </p>
+              {aircraftRows.map((aircraft) => (
+                <button
+                  className="button secondary compact"
+                  key={aircraft.id}
+                  aria-pressed={selectedId === aircraft.id}
+                  onClick={() => setSelectedId(aircraft.id)}
+                >
+                  Select {aircraft.callsign || aircraft.id} · {aircraft.id}
+                </button>
+              ))}
+            </div>
+          </section>
           <LiveDecision snapshot={snapshot} />
         </aside>
       </div>
