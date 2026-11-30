@@ -38,6 +38,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Changed
 
+- Stop tracking macOS Finder metadata and ignore it throughout the project.
+
 - Bind training to a reviewed input snapshot, record configuration/checksums/logs/completion, and verify artifact integrity before GGUF export. Human review remains pending; no custom adapter is claimed.
 - Keep converter dependencies separate from MLX and exclude local training artifacts from formatting.
 

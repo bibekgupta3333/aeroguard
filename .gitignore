@@ -11,3 +11,6 @@ runs/*.tmp
 adapters/
 
 .env.local
+
+# macOS Finder metadata
+.DS_Store
