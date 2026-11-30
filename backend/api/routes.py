@@ -213,7 +213,7 @@ def build_router(
         return {"run_id": run_id, "outcome": "interrupted"}
 
     @router.post("/runs/{run_id}/control")
-    async def control(run_id: str, request: Control, http: Request) -> dict:
+    async def control(run_id: str, request: Control, http: Request, response: Response) -> dict:
         require_owner(http, run_id)
         runner = manager.runs.get(run_id)
         if runner is None:
@@ -223,7 +223,17 @@ def build_router(
         if (request.action == "inject") != (request.event is not None):
             raise HTTPException(422, "An event is required for inject only")
         if request.action == "stop":
+            task = manager.tasks.get(run_id)
             runner.stop()
+            if task is not None:
+                try:
+                    # A successful stop acknowledges resource release, including journal flush.
+                    # The event loop remains free for other runs while cleanup finishes.
+                    async with asyncio.timeout(5):
+                        await asyncio.shield(task)
+                except TimeoutError:
+                    response.status_code = 202
+                    return {"run_id": run_id, "action": "stop", "status": "stopping"}
         elif request.action == "resume":
             runner.resume()
         elif request.action == "pause":

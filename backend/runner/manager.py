@@ -168,7 +168,8 @@ class RunManager:
         completed = [
             identifier
             for identifier, runner in self.runs.items()
-            if runner.summary is not None or identifier in self.errors
+            if identifier not in self.tasks
+            and (runner.summary is not None or identifier in self.errors)
         ]
         for identifier in completed[:-32]:
             self.runs.pop(identifier, None)
