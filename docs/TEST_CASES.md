@@ -214,3 +214,18 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 
 | TC-FORK-RUN-02 | Stop cannot be undone by a racing pause | `tests/runner/test_fork_runner.py` |
 | TC-FORK-API-03 | Snapshot expiring during awaited construction is rejected and unregistered | `tests/api/test_forks.py` |
+
+## Recovery planning allowances (WBS 8.1)
+
+| ID              | Acceptance evidence                                                  | Implementation                                                                                                     |
+| --------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| TC-PLN-ALLOW-01 | default timing and energy retain the constant-draw baseline.         | `tests/planner/test_profile_allowances.py::test_default_planning_is_unchanged_and_allowances_are_opt_in`           |
+| TC-PLN-ALLOW-02 | opt-in buffers add 65 seconds at the shared simulator draw.          | `tests/planner/test_profile_allowances.py::test_reviewed_allowances_add_every_component_to_time_and_energy`        |
+| TC-PLN-ALLOW-03 | no allowance component can be omitted from the energy budget.        | `tests/planner/test_profile_allowances.py::test_each_allowance_component_is_charged`                               |
+| TC-PLN-ALLOW-04 | guarded reserve qualifies exactly; a shortfall is rejected.          | `tests/planner/test_profile_allowances.py::test_allowances_flip_reserve_eligibility_and_keep_exact_boundary`       |
+| TC-PLN-ALLOW-05 | a margin-induced reserve shortfall invokes the existing hold policy. | `tests/planner/test_profile_allowances.py::test_low_energy_uses_existing_fallback_without_assuming_site_readiness` |
+| TC-PLN-ALLOW-06 | allowance times must be finite numeric values at least zero.         | `tests/planner/test_profile_allowances.py::test_allowances_reject_invalid_values`                                  |
+| TC-PLN-ALLOW-07 | reviewed buffers cannot mutate or sum to infinity.                   | `tests/planner/test_profile_allowances.py::test_allowances_are_frozen_and_reject_overflowing_total`                |
+| TC-PLN-ALLOW-08 | physical speed and capacity must remain finite and positive.         | `tests/planner/test_profile_allowances.py::test_physical_performance_rejects_zero_negative_and_nonfinite`          |
+| TC-PLN-ALLOW-09 | actual constant-draw flight fits inside the conservative budget.     | `tests/planner/test_profile_allowances.py::test_actual_simulation_time_and_energy_stay_below_guarded_estimate`     |
+| TC-PLN-ALLOW-10 | margins cannot make a depleted or terminal aircraft eligible.        | `tests/planner/test_profile_allowances.py::test_depleted_and_terminal_states_remain_ineligible_with_allowances`    |

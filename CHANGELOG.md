@@ -6,6 +6,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add conservative recovery planning allowances and expose their time/energy margins without changing the fixed-scenario defaults.
+
 - Select a live aircraft, review explicit proxy assumptions and start an independent 1× simulated scenario with checked event-driven recovery, stop and replay. Show the observed reference separately from the simulated trajectory.
 
 - Add immutable simulation-fork initialization with explicit eVTOL proxy assumptions, original observation provenance, aviation-unit conversions and a bounded Orlando eligibility envelope.

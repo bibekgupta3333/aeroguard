@@ -4,6 +4,8 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- WBS 8.1 adds opt-in conservative planning buffers: 15 s turn allowance, 20 s landing allowance and 30 s hold allowance, charged at the same 200 kW draw as the kinematic simulator. Candidate records expose direct airtime and margin. Existing fixed scenarios retain their original default estimates. Bank-limited turn dynamics and phase-specific power are still open; these buffers do not establish aircraft fidelity.
+
 - WBS 7.2/7.4 implemented: selection/review in Live Traffic calls `POST /api/scenario-forks`, creates an independent 1× run and displays real reference versus simulated trajectory. Freshness is revalidated server-side. Synthetic state and fictional sites are visible. Stop wakes paused runs, cancels pending inference, writes a terminal result and supports replay.
 - The fork API and deterministic mocked-model rerun pass: B is selected, B closes during runtime, C is selected through the same validator/adapter, and the fork lands at C. Global catalogue and original observations remain unchanged. Fork runs have no benchmark expected label and mark `benchmark_applicable=false`; interactive holds continue to the simulation limit instead of ending after 45 seconds.
 - Frontend verification for the fork slice: production build and 22 Playwright cases pass. Human notice interpretation and stronger public-runtime controls are the next layer; no real aircraft controls are connected.

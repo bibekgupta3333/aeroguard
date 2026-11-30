@@ -13,6 +13,7 @@ from backend.sim.performance import (
     DEFAULT_BATTERY_KWH,
     DEFAULT_CRUISE_SPEED_MPS,
     AircraftPerformance,
+    RecoveryAllowances,
 )
 
 type SiteStatus = Literal["unknown", "ready", "closed"]
@@ -43,6 +44,13 @@ class CandidatePlan:
     eta_s: float
     energy_end_pct: float
     reachable: bool
+    direct_airtime_s: float = 0.0
+    planning_margin_s: float = 0.0
+    planning_margin_pct: float = 0.0
+    recovery_allowances: RecoveryAllowances | None = None
+    availability_valid_until_s: float | None = None
+    availability_covered: bool = True
+    eligibility_reason: str | None = None
 
 
 class PlanGenerator:
@@ -54,8 +62,9 @@ class PlanGenerator:
         cruise_speed_mps: float = DEFAULT_CRUISE_SPEED_MPS,
         battery_kwh: float = DEFAULT_BATTERY_KWH,
         reserve_pct: float = 20.0,
+        allowances: RecoveryAllowances | None = None,
     ) -> None:
-        self._performance = AircraftPerformance(cruise_speed_mps, battery_kwh)
+        self._performance = AircraftPerformance(cruise_speed_mps, battery_kwh, allowances)
         if not isfinite(reserve_pct) or not 0 <= reserve_pct <= 100:
             raise ValueError("reserve_pct must be in [0, 100]")
         self._reserve_pct = reserve_pct
@@ -67,7 +76,8 @@ class PlanGenerator:
     def _candidate(self, state: AircraftState, site: Site) -> CandidatePlan:
         performance = self._performance
         cruise_s = performance.travel_time_s(distance_m(state.position, site.position))
-        eta_s = cruise_s + performance.descent_time_s(state.alt_m)
+        direct_airtime_s = cruise_s + performance.descent_time_s(state.alt_m)
+        eta_s = direct_airtime_s + performance.planning_margin_s
         energy_end_pct = state.battery_pct - eta_s * performance.drain_pct_per_s
         # The route holds only future waypoints, so application never revisits the snapshot.
         return CandidatePlan(
@@ -79,4 +89,8 @@ class PlanGenerator:
             reachable=(
                 not state.terminal and state.battery_pct > 0 and energy_end_pct >= self._reserve_pct
             ),
+            direct_airtime_s=direct_airtime_s,
+            planning_margin_s=performance.planning_margin_s,
+            planning_margin_pct=performance.planning_margin_pct,
+            recovery_allowances=performance.allowances,
         )
