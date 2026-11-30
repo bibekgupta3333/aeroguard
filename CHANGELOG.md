@@ -6,6 +6,9 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Prepare the local Gemma QLoRA toolchain and pinned base checkpoint; document GPU/tokenizer checks and the held-out base diagnostic in `training/STATUS.md`.
+- Add dataset/review preflight and a held-out Ollama evaluator with per-family scores, deadline handling and failure-inclusive metrics.
+
 - Investigate the live-aircraft simulation fork and document observation contracts, scenario lifecycle, realistic emergency cases, bounded notice interpretation, evaluation and public-hosting gaps in `docs/LIVE_AIRCRAFT_PLAN.md`.
 - Extend WBS with prioritized tasks 7–12, acceptance criteria, dependencies and estimates; preserve historical completion and keep proposed functionality open.
 
@@ -34,6 +37,9 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 - Scenario tests are parametrized from the YAML; TC-SCN-07 respects event order.
 
 ### Changed
+
+- Bind training to a reviewed input snapshot, record configuration/checksums/logs/completion, and verify artifact integrity before GGUF export. Human review remains pending; no custom adapter is claimed.
+- Keep converter dependencies separate from MLX and exclude local training artifacts from formatting.
 
 - Repo reformatted with black and prettier; tests read JSONL without leaking file handles (ruff SIM115).
 

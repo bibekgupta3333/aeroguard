@@ -30,14 +30,14 @@ Historical milestones M0–M4 describe the existing prototype. They do not estab
 
 ### 1. Data — P2
 
-| ID  | Task                                                          | Deliverable                                                      | Est | Depends  | Status |
-| --- | ------------------------------------------------------------- | ---------------------------------------------------------------- | --- | -------- | ------ |
-| 1.1 | Download AeroGround, NTSB, FAA                                | `data/raw/*`, `scripts/download_data.sh`                         | 1h  | –        | ✅     |
-| 1.2 | Process → RAG corpus, NTSB case seeds, FAA stats              | `data/processed/*`, `scripts/prepare_data.py`                    | 2h  | 1.1      | ✅     |
-| 1.3 | Author 5 demo scenarios                                       | `data/scenarios/scenarios.yaml`                                  | 1h  | 1.2      | ✅     |
-| 1.4 | Policy cards (P1..Pn) for scenario rules                      | `data/scenarios/policies.yaml`                                   | 1h  | 1.3      | ✅     |
-| 1.5 | SFT generator + rule oracle (~300 rows, shuffled names/order) | `training/gen_sft.py`, `training/sft/{train,valid}.jsonl`        | 3h  | 1.3, 3.5 | ✅     |
-| 1.6 | Human spot-check 20% of SFT labels                            | `training/review_sample.json` (60 examples pending human review) | 1h  | 1.5      | ⬜     |
+| ID  | Task                                                          | Deliverable                                                                           | Est | Depends  | Status |
+| --- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --- | -------- | ------ |
+| 1.1 | Download AeroGround, NTSB, FAA                                | `data/raw/*`, `scripts/download_data.sh`                                              | 1h  | –        | ✅     |
+| 1.2 | Process → RAG corpus, NTSB case seeds, FAA stats              | `data/processed/*`, `scripts/prepare_data.py`                                         | 2h  | 1.1      | ✅     |
+| 1.3 | Author 5 demo scenarios                                       | `data/scenarios/scenarios.yaml`                                                       | 1h  | 1.2      | ✅     |
+| 1.4 | Policy cards (P1..Pn) for scenario rules                      | `data/scenarios/policies.yaml`                                                        | 1h  | 1.3      | ✅     |
+| 1.5 | SFT generator + rule oracle (~300 rows, shuffled names/order) | `training/gen_sft.py`, `training/sft/{train,valid}.jsonl`                             | 3h  | 1.3, 3.5 | ✅     |
+| 1.6 | Human spot-check 20% of SFT labels                            | `training/review_sample.json` (60 pending; attributed approval enforced by preflight) | 1h  | 1.5      | ⬜     |
 
 ### 2. Simulator — P1
 
@@ -51,15 +51,22 @@ Historical milestones M0–M4 describe the existing prototype. They do not estab
 
 ### 3. Decision AI — P2
 
-| ID  | Task                                                           | Deliverable                                       | Est | Depends | Status |
-| --- | -------------------------------------------------------------- | ------------------------------------------------- | --- | ------- | ------ |
-| 3.1 | `Bm25Retriever` over `rag_corpus.jsonl` + policy cards         | `backend/decision/retriever.py`                   | 2h  | 1.2     | ✅     |
-| 3.2 | `PromptBuilder` + pydantic `Proposal` schema                   | `backend/decision/prompt.py`, `schemas.py`        | 2h  | 3.1     | ✅     |
-| 3.3 | `OllamaDecider` with wall-clock deadline (3 s), JSON `format`  | `backend/decision/llm.py`                         | 2h  | 3.2     | ✅     |
-| 3.4 | `Validator` (6 ordered checks) + `FallbackPolicy`              | `backend/decision/validator.py`, `fallback.py`    | 3h  | 2.3     | ✅     |
-| 3.5 | `RuleDecider` baseline (same interface as LLM)                 | `backend/decision/rules.py`                       | 2h  | 3.4     | ✅     |
-| 3.6 | LoRA fine-tune with `mlx_lm.lora` on Gemma 3 1B IT             | `training/train_lora.sh`, `adapters/`             | 3h  | 1.6     | ⭐     |
-| 3.7 | Fuse adapter → GGUF → Ollama Modelfile (`aeroguard-gemma3:1b`) | `training/export_ollama.sh`, `training/Modelfile` | 2h  | 3.6     | ⭐     |
+| ID  | Task                                                           | Deliverable                                              | Est | Depends | Status |
+| --- | -------------------------------------------------------------- | -------------------------------------------------------- | --- | ------- | ------ |
+| 3.1 | `Bm25Retriever` over `rag_corpus.jsonl` + policy cards         | `backend/decision/retriever.py`                          | 2h  | 1.2     | ✅     |
+| 3.2 | `PromptBuilder` + pydantic `Proposal` schema                   | `backend/decision/prompt.py`, `schemas.py`               | 2h  | 3.1     | ✅     |
+| 3.3 | `OllamaDecider` with wall-clock deadline (3 s), JSON `format`  | `backend/decision/llm.py`                                | 2h  | 3.2     | ✅     |
+| 3.4 | `Validator` (6 ordered checks) + `FallbackPolicy`              | `backend/decision/validator.py`, `fallback.py`           | 3h  | 2.3     | ✅     |
+| 3.5 | `RuleDecider` baseline (same interface as LLM)                 | `backend/decision/rules.py`                              | 2h  | 3.4     | ✅     |
+| 3.6 | LoRA fine-tune: MLX/base prepared; awaiting human review       | `training/train_lora.sh`, audit and completion manifests | 3h  | 1.6     | 🔄     |
+| 3.7 | Fuse adapter → GGUF → Ollama Modelfile (`aeroguard-gemma3:1b`) | `training/export_ollama.sh`, `training/Modelfile`        | 2h  | 3.6     | ⬜     |
+
+Fine-tuning execution: [training status and baseline](training/STATUS.md). WBS 3.6–3.7 remain unfinished until an adapter is trained, imported and evaluated. They are now the requested active work, subject to WBS 1.6 human review.
+
+| ID  | Task                                                                                                                        | Deliverable                                                                  | Status |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ |
+| 3.8 | Prepare local MLX/checkpoint/converter, enforce reviewed data, add held-out evaluator and run base diagnostic               | `training/preflight.py`, `training/evaluate_ollama.py`, `training/STATUS.md` | ✅     |
+| 3.9 | Compare trained adapter with base on held-out answers and guarded S1–S5; publish failures, latency and fallback attribution | Trained-model benchmark and simulator report                                 | ⬜     |
 
 ### 4. Backend API — P3
 
@@ -179,4 +186,4 @@ The event schedule supplied by the owner lists December 2 at 4 PM submission and
 - Documentation, `CHANGELOG.md` and `MEMORY.md` reflect actual implementation and limitations.
 - Required formatting/checks pass; authored and reviewed PR follows the repository rubric before merge.
 
-WBS 1.6 still needs human review. WBS 2.5 and 3.6–3.7 remain optional. WBS 6.4 is open, and 6.6 needs a release-specific refresh under 12.3. Only 7.0 is completed by this investigation; new functional milestones remain open.
+WBS 1.6 still needs human review. WBS 2.5 remains optional. WBS 3.6–3.7 are requested work awaiting human-reviewed labels and actual training/export evidence. WBS 6.4 is open, and 6.6 needs a release-specific refresh under 12.3. Only 7.0 is completed by this investigation; new functional milestones remain open.

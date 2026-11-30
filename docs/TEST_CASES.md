@@ -131,3 +131,24 @@ flowchart TB
 The browser suite exercises stream rendering, timeline controls, fallback attribution, evaluation, and replay. The optional live backend smoke test is described in the [frontend guide](../frontend/README.md).
 
 The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The [training checks](../training/README.md) cover reproducibility, all 300 oracle labels, and the human review sample.
+
+## Training preflight and held-out evaluation
+
+| ID             | Acceptance evidence                                                                                              | Implementation                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| TC-SFT-04      | Pending human reviews fail closed with an audit report                                                           | `tests/training/test_preflight.py`       |
+| TC-SFT-05      | Approved sample binds exact labels and disjoint families                                                         | `tests/training/test_preflight.py`       |
+| TC-SFT-06      | Missing identity/date, rejected labels and coverage gaps prevent training                                        | `tests/training/test_preflight.py`       |
+| TC-SFT-07      | Launcher checks review before model access or output creation                                                    | `tests/training/test_preflight.py`       |
+| TC-SFT-08      | Export refuses incomplete training artifacts                                                                     | `tests/training/test_preflight.py`       |
+| TC-SFT-09      | Export rejects changed adapters, incomplete manifests and unapproved dataset audits before conversion            | `tests/training/test_preflight.py`       |
+| TC-SFT-10      | Reviewer-bound full split hashes catch unsampled changes and exact JSON comparisons distinguish booleans/numbers | `tests/training/test_preflight.py`       |
+| TC-SFT-11      | Reject duplicate JSON keys and nonfinite constants                                                               | `tests/training/test_preflight.py`       |
+| TC-SFT-EVAL-01 | All held-out rows replay without answer leakage or candidate-schema steering                                     | `tests/training/test_evaluate_ollama.py` |
+| TC-SFT-EVAL-02 | Score answer equality separately from version/citation validity                                                  | `tests/training/test_evaluate_ollama.py` |
+| TC-SFT-EVAL-03 | Wrong answers and failures stay in family denominators                                                           | `tests/training/test_evaluate_ollama.py` |
+| TC-SFT-EVAL-04 | Wall deadline cancels HTTP; transport/format failures are scored                                                 | `tests/training/test_evaluate_ollama.py` |
+| TC-SFT-EVAL-05 | Median/p95 include failed attempts                                                                               | `tests/training/test_evaluate_ollama.py` |
+| TC-SFT-EVAL-06 | CLI explicit output, limit and overwrite protection                                                              | `tests/training/test_evaluate_ollama.py` |
+| TC-SFT-EVAL-07 | Reject invalid CLI limits and deadlines                                                                          | `tests/training/test_evaluate_ollama.py` |
+| TC-SFT-EVAL-08 | Invalid/empty validation dataset fails explicitly                                                                | `tests/training/test_evaluate_ollama.py` |

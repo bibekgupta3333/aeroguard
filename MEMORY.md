@@ -2,6 +2,16 @@
 
 Running notes so any agent or teammate can pick up context. Newest first within each section.
 
+## Fine-tuning preparation (2026-11-29)
+
+- Final checks: `make check` passes (175 passed, 2 skipped). Independent review led to full split/review/base/adapter fingerprints, strict JSON comparisons and completion checks. All actual human review statuses remain pending.
+
+- User requested completed fine-tuning. Prepared MLX environment, downloaded pinned MLX Gemma 3 1B 4-bit conversion, loaded on GPU, and checked all 300 examples fit (382–730 tokens). Converter environment is separate because its Transformers requirement differs from MLX. Versions and commands are in `training/README.md` and `training/STATUS.md`.
+- Human review remains pending for all 60 entries. An asynchronous question asked whether review already happened. Do not invent approvals: AGENTS.md requires oracle plus human review. The new training preflight enforces sample coverage, attribution, exact label binding and family separation before weights are updated.
+- Training script snapshots inputs, checks context, logs training/checkpoints and writes a hash-bound completion manifest only on success. Export rejects partial/changed artifacts. Actual adapter training, fusion/import and trained comparison remain incomplete under WBS 1.6, 3.6, 3.7 and 3.9; tooling/base diagnostic is 3.8.
+- Base Ollama diagnostic on all 75 held-out examples with raw JSON formatting produced 75 invalid proposals, no deadlines/HTTP errors, median 1480 ms/p95 1641 ms. Inspected responses echoed input and exhausted 200 tokens. This is separate from the guarded runtime's restricted output schema and successful fallback outcomes; do not claim tuning improved anything yet.
+- Local evidence is ignored under `training/artifacts/`. A failed MLX test-loss attempt required an adapter path; no MLX loss result was obtained or claimed.
+
 ## Investigation update (2026-11-29)
 
 - Audited baseline `90188b3` for the requested live-aircraft simulation workflow. Findings and proposed contracts, architecture, realistic cases and evaluation are in `docs/LIVE_AIRCRAFT_PLAN.md`; WBS 7–12 track implementation. This task changes planning documents only.

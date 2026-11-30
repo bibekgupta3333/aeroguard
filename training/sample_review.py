@@ -11,18 +11,21 @@ from random import Random
 
 from backend.decision.schemas import Proposal
 from training.gen_sft import DATASET_DIR, DEFAULT_SEED, Example, Split
+from training.preflight import file_digest
 
 
 @dataclass(frozen=True)
 class ReviewRow:
     split: Split
     example: Example
+    dataset_sha256: dict[str, str]
 
     def as_dict(self) -> dict[str, object]:
         messages = self.example["messages"]
         return {
             "example_id": self.example["example_id"],
             "split": self.split,
+            "dataset_sha256": dict(self.dataset_sha256),
             "family": self.example["family"],
             "instructions": messages[0]["content"],
             "request": json.loads(messages[1]["content"]),
@@ -33,6 +36,7 @@ class ReviewRow:
 
 
 def sample(dataset_dir: Path, seed: int) -> list[ReviewRow]:
+    digests = {split: file_digest(dataset_dir / f"{split}.jsonl") for split in ("train", "valid")}
     groups: dict[str, list[ReviewRow]] = defaultdict(list)
     ids: set[str] = set()
     split_names: tuple[Split, Split] = ("train", "valid")
@@ -47,7 +51,7 @@ def sample(dataset_dir: Path, seed: int) -> list[ReviewRow]:
                 family = groups[example["family"]]
                 if family and family[0].split != split:
                     raise ValueError(f"Family appears in both splits: {example['family']}")
-                family.append(ReviewRow(split, example))
+                family.append(ReviewRow(split, example, digests))
     random = Random(seed)
     return [
         row

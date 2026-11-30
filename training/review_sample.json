@@ -81,7 +81,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "closure_and_reserve_during_recovery-04",
@@ -165,7 +169,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "closure_and_reserve_during_recovery-24",
@@ -249,7 +257,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "closure_and_reserve_during_recovery-25",
@@ -333,7 +345,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "closure_and_reserve_during_recovery-01",
@@ -417,7 +433,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "empty_candidates-21",
@@ -459,7 +479,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "empty_candidates-13",
@@ -501,7 +525,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "empty_candidates-12",
@@ -543,7 +571,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "empty_candidates-18",
@@ -585,7 +617,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "empty_candidates-23",
@@ -627,7 +663,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "equal_eta-02",
@@ -711,7 +751,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "equal_eta-08",
@@ -795,7 +839,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "equal_eta-24",
@@ -879,7 +927,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "equal_eta-12",
@@ -963,7 +1015,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "equal_eta-04",
@@ -1047,7 +1103,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "exact_reserve-21",
@@ -1131,7 +1191,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "exact_reserve-16",
@@ -1215,7 +1279,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "exact_reserve-07",
@@ -1299,7 +1367,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "exact_reserve-09",
@@ -1383,7 +1455,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "exact_reserve-12",
@@ -1467,7 +1543,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_with_ready_sites-23",
@@ -1547,7 +1627,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_with_ready_sites-20",
@@ -1627,7 +1711,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_with_ready_sites-02",
@@ -1707,7 +1795,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_with_ready_sites-17",
@@ -1787,7 +1879,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_with_ready_sites-04",
@@ -1867,7 +1963,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_without_candidates-08",
@@ -1909,7 +2009,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_without_candidates-21",
@@ -1951,7 +2055,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_without_candidates-14",
@@ -1993,7 +2101,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_without_candidates-20",
@@ -2035,7 +2147,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "lost_atc_without_candidates-11",
@@ -2077,7 +2193,11 @@
       "rationale": "Lost communications policy."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "missing_confirmation_and_unreachable-06",
@@ -2165,7 +2285,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "missing_confirmation_and_unreachable-03",
@@ -2253,7 +2377,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "missing_confirmation_and_unreachable-22",
@@ -2341,7 +2469,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "missing_confirmation_and_unreachable-11",
@@ -2429,7 +2561,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "missing_confirmation_and_unreachable-20",
@@ -2517,7 +2653,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "multiple_ready-08",
@@ -2609,7 +2749,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "multiple_ready-07",
@@ -2701,7 +2845,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "multiple_ready-14",
@@ -2793,7 +2941,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "multiple_ready-01",
@@ -2885,7 +3037,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "multiple_ready-05",
@@ -2977,7 +3133,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_closed-06",
@@ -3061,7 +3221,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_closed-13",
@@ -3145,7 +3309,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_closed-09",
@@ -3229,7 +3397,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_closed-10",
@@ -3313,7 +3485,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_closed-21",
@@ -3397,7 +3573,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unknown-08",
@@ -3477,7 +3657,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unknown-23",
@@ -3557,7 +3741,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unknown-18",
@@ -3637,7 +3825,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unknown-17",
@@ -3717,7 +3909,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unknown-09",
@@ -3797,7 +3993,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unreachable-16",
@@ -3877,7 +4077,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unreachable-12",
@@ -3957,7 +4161,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unreachable-25",
@@ -4037,7 +4245,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unreachable-07",
@@ -4117,7 +4329,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "nearest_unreachable-02",
@@ -4197,7 +4413,11 @@
       "rationale": "Recovery requested."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "pilot_responsive_nominal-07",
@@ -4269,7 +4489,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "pilot_responsive_nominal-08",
@@ -4341,7 +4565,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "pilot_responsive_nominal-03",
@@ -4413,7 +4641,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "pilot_responsive_nominal-25",
@@ -4485,7 +4717,11 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   },
   {
     "example_id": "pilot_responsive_nominal-04",
@@ -4557,6 +4793,10 @@
       "rationale": "Deferred to fallback."
     },
     "review_status": "pending",
-    "review_notes": ""
+    "review_notes": "",
+    "dataset_sha256": {
+      "train": "afbc41051d7f09912cea36c7f9ef1d9531612edda95865b7b94b1f6452d99da6",
+      "valid": "0c8bf2ded3c98ae18f2beb395a462cd5b738de7a1067f3e28cdae73c47a8935b"
+    }
   }
 ]
