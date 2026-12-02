@@ -10,6 +10,11 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 - Add configurable OpenRouter.ai LLM provider support (`LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`) across `OpenRouterDecider`, `NoticeInterpreter`, `RunManager`, `/api/readiness`, and production `compose.yaml` (with optional `compose.ollama.yaml` override for local Docker Ollama).
 - Add a persistent research-prototype disclaimer banner across all dashboard views (`frontend/src/App.tsx`) and `TC-LLM-03` prompt-injection tests for the main decision service (`tests/decision/test_decision.py`).
 
+### Fixed
+
+- CI on PR #5: black/prettier formatting; TC-LLM-03 called `proposal_rationale()` with an extra argument, so `tests/decision/test_decision.py` failed to load; the OpenRouter readiness test reused TC-API-08 and is now TC-API-09.
+- CI author gate is an exact-match allowlist (owner + teammate `sirishgurung112@gmail.com`), so look-alike addresses are rejected, and it runs even when the PR-section check fails.
+
 - Add MIT source licensing and a primary-source inventory of separate third-party terms. Prepare single-VM GCP packaging with non-root UI/API, internal Ollama, Caddy TLS, persistent volumes and a print-only infrastructure plan; public deployment remains pending.
 
 - Add a 60-case, family-separated notice benchmark with pending human review, regex/oracle references, failure-inclusive metrics and preliminary local Gemma reports. Publish limitations and model identity without claiming AI superiority.

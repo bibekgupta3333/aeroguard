@@ -248,9 +248,8 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
       </header>
       <div className="prototype-disclaimer" role="note" aria-label="Prototype disclaimer">
         <div className="workspace">
-          <strong>Research prototype only — not flight software.</strong> Simulated eVTOL
-          telemetry, fictional landing sites, and AI advisory outputs are not for operational
-          aviation use.
+          <strong>Research prototype only — not flight software.</strong> Simulated eVTOL telemetry,
+          fictional landing sites, and AI advisory outputs are not for operational aviation use.
         </div>
       </div>
       <div className="workspace global-notices" aria-label="Connection messages" hidden={live}>
