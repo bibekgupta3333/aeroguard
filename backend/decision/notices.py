@@ -284,11 +284,7 @@ class NoticeInterpreter:
         except (TimeoutError, httpx.TimeoutException):
             error = "deadline_exceeded"
         except httpx.HTTPError:
-            error = (
-                "openrouter_unavailable"
-                if self._provider == "openrouter"
-                else "ollama_unavailable"
-            )
+            error = f"{self._provider}_unavailable"
         except (KeyError, IndexError, TypeError, ValueError, RecursionError):
             error = "invalid_notice_interpretation"
             clarification = "Clarify the site, capability, status and effective UTC time."
