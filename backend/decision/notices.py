@@ -285,7 +285,9 @@ class NoticeInterpreter:
             error = "deadline_exceeded"
         except httpx.HTTPError:
             error = (
-                "openrouter_unavailable" if self._provider == "openrouter" else "ollama_unavailable"
+                "openrouter_unavailable"
+                if self._provider == "openrouter"
+                else "ollama_unavailable"
             )
         except (KeyError, IndexError, TypeError, ValueError, RecursionError):
             error = "invalid_notice_interpretation"
