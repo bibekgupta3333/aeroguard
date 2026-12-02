@@ -51,7 +51,6 @@ def output_schema(request: DecisionRequest, procedures: tuple[Evidence, ...]) ->
         if meets_reserve(plan, request.reserve_pct) and site_is_ready(request, plan.site)
     ]
     properties["state_version"] = {"enum": [request.state_version]}
-    properties["plan_id"] = {"enum": [*eligible, None]}
     ids = sorted({item.id for item in (*request.notices, *procedures)})
     properties["evidence_ids"] = (
         {"type": "array", "items": {"enum": ids}, "maxItems": 4}
@@ -63,6 +62,10 @@ def output_schema(request: DecisionRequest, procedures: tuple[Evidence, ...]) ->
         branches.insert(0, ("SELECT_PLAN", list(eligible)))
     if can_continue_lost_comms(request):
         branches.insert(0, ("CONTINUE_LOST_COMMS_POLICY", [None]))
+    allowed_plans = list(dict.fromkeys(plan for _, plans in branches for plan in plans))
+    properties["decision"] = {"enum": [decision for decision, _ in branches]}
+    properties["plan_id"] = {"enum": allowed_plans}
+    properties["rationale"] = {"enum": [proposal_rationale(decision) for decision, _ in branches]}
     schema["anyOf"] = [
         {
             "type": "object",
