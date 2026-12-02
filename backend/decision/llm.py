@@ -19,6 +19,28 @@ from .schemas import (
 # ---------- pure functions ----------
 
 
+def strip_json_fences(text: str) -> str:
+    """Remove optional markdown code fences around a JSON object."""
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        lines = stripped.splitlines()
+        if len(lines) >= 2 and lines[0].startswith("```") and lines[-1].strip() == "```":
+            return "\n".join(lines[1:-1]).strip()
+    return stripped
+
+
+def openrouter_response_format(request: DecisionRequest, procedures: tuple[Evidence, ...]) -> dict:
+    """Wrap the snapshot proposal schema for OpenAI-compatible structured outputs."""
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "aeroguard_proposal",
+            "strict": True,
+            "schema": output_schema(request, procedures),
+        },
+    }
+
+
 def output_schema(request: DecisionRequest, procedures: tuple[Evidence, ...]) -> dict:
     """Constrain tokens to snapshot IDs. The validator still checks the latest facts."""
     schema = Proposal.model_json_schema()
@@ -115,6 +137,78 @@ class OllamaDecider:
             error = "ollama_unavailable"
         except (KeyError, RecursionError, TypeError, ValueError):
             error = "invalid_ollama_response"
+
+        finished = loop.time()
+        if finished >= deadline:
+            raw = None
+            error = "deadline_exceeded"
+        return DecisionAttempt(raw, procedures, (finished - started) * 1000, error)
+
+
+class OpenRouterDecider:
+    """Select among supplied candidate plans via OpenRouter's chat completions API."""
+
+    def __init__(
+        self,
+        prompt_builder: PromptBuilder,
+        *,
+        api_key: str,
+        model: str = "google/gemini-2.5-flash-lite",
+        base_url: str = "https://openrouter.ai/api/v1",
+        deadline_s: float = 3.0,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        self._prompt_builder = prompt_builder
+        self._api_key = api_key.strip()
+        self._model = model
+        self._url = f"{base_url.rstrip('/')}/chat/completions"
+        self._deadline_s = deadline_s
+        self._transport = transport
+
+    async def decide(self, request: DecisionRequest) -> DecisionAttempt:
+        loop = asyncio.get_running_loop()
+        started = loop.time()
+        deadline = started + self._deadline_s
+        procedures: tuple[Evidence, ...] = ()
+        raw = None
+        error = None
+        try:
+            if not self._api_key:
+                return DecisionAttempt(None, procedures, 0.0, "openrouter_unavailable")
+            async with (
+                asyncio.timeout_at(deadline),
+                httpx.AsyncClient(
+                    transport=self._transport, trust_env=False, timeout=None
+                ) as client,
+            ):
+                prompt = await asyncio.to_thread(self._prompt_builder.build, request)
+                procedures = prompt.procedures
+                response = await client.post(
+                    self._url,
+                    headers={
+                        "Authorization": f"Bearer {self._api_key}",
+                        "HTTP-Referer": "https://aeroguard.local",
+                        "X-Title": "AeroGuard",
+                    },
+                    json={
+                        "model": self._model,
+                        "messages": prompt.messages(),
+                        "response_format": openrouter_response_format(request, procedures),
+                        "temperature": 0,
+                        "max_tokens": 200,
+                    },
+                )
+                response.raise_for_status()
+                content = response.json()["choices"][0]["message"]["content"]
+                if not isinstance(content, str):
+                    raise ValueError("message content must be text")
+                raw = strip_json_fences(content)
+        except (TimeoutError, httpx.TimeoutException):
+            error = "deadline_exceeded"
+        except httpx.HTTPError:
+            error = "openrouter_unavailable"
+        except (KeyError, IndexError, RecursionError, TypeError, ValueError):
+            error = "invalid_openrouter_response"
 
         finished = loop.time()
         if finished >= deadline:

@@ -413,3 +413,42 @@ def test_prompt_examples_separate_ambiguity_from_pending_human_review() -> None:
     assert span.startswith("example_pad landing is ready") and span.endswith(".")
     assert examples[1].facts == () and examples[1].clarification is not None
     assert json.loads(messages[1]["content"])["notice"] == notice().model_dump(mode="json")
+
+
+def test_openrouter_notice_interpreter() -> None:
+    """TC-NOTICE-17: OpenRouter notice interpreter uses chat completions and preserves span checks."""
+    missing_key = build_notice_interpreter(provider="openrouter", api_key="")
+    assert (
+        asyncio.run(missing_key.interpret(notice(), ("site_A",), NOW)).error
+        == "openrouter_unavailable"
+    )
+
+    def ok_handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path.endswith("/chat/completions")
+        assert request.headers["authorization"] == "Bearer sk-or-test"
+        body = json.loads(request.content)
+        assert body["model"] == "google/gemini-2.5-flash-lite"
+        assert body["response_format"]["type"] == "json_schema"
+        return httpx.Response(200, json={"choices": [{"message": {"content": wire([fact()])}}]})
+
+    service = build_notice_interpreter(
+        provider="openrouter",
+        api_key="sk-or-test",
+        transport=httpx.MockTransport(ok_handler),
+    )
+    result = asyncio.run(service.interpret(notice(), ("site_A", "site_B"), NOW))
+    assert result.error is None
+    assert len(result.facts) == 1
+    assert result.facts[0].site_id == "site_A"
+
+    def fail_handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(502, json={"error": "bad gateway"})
+
+    failing = build_notice_interpreter(
+        provider="openrouter",
+        api_key="sk-or-test",
+        transport=httpx.MockTransport(fail_handler),
+    )
+    failed = asyncio.run(failing.interpret(notice(), ("site_A",), NOW))
+    assert failed.error == "openrouter_unavailable"
+    assert failed.facts == ()

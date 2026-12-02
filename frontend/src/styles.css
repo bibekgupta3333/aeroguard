@@ -161,6 +161,18 @@ code {
 .simulation svg {
   color: var(--warn);
 }
+.prototype-disclaimer {
+  border-bottom: 1px solid var(--border);
+  background: rgba(245, 158, 11, 0.08);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  padding-block: 7px;
+}
+.prototype-disclaimer strong {
+  color: var(--text);
+  font-weight: 640;
+}
 
 .workspace {
   width: min(100% - clamp(32px, 8vw, 128px), 1500px);

@@ -17,7 +17,7 @@ flowchart LR
     D -->|"no"| X
 ```
 
-1. **Hard gates (binary, automated):** CI green (ruff, black, prettier, pytest); all 7 PR sections present (`scripts/check_pr_body.py`); every commit authored by `bibekgupta3333@gmail.com` with no co-author trailers.
+1. **Hard gates (binary, automated):** CI green (ruff, black, prettier, pytest); all 7 PR sections present (`scripts/check_pr_body.py`); every commit authored and committed by an allowlisted address (`bibekgupta3333@gmail.com`, `sirishgurung112@gmail.com`) with no co-author trailers.
 2. **Independent judge:** a fresh agent with no author context receives the diff, this rubric and `AGENTS.md`. It must cite `file:line` evidence for every score below 5. It is told to look for problems, not to confirm the PR.
 3. **Self-score:** the author agent scores with the same rubric.
 4. **Reconcile:** take the lower score for each criterion. Any gap greater than 1 point gets a one-line resolution in the verdict.

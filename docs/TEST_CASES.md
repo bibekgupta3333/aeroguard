@@ -89,21 +89,23 @@ flowchart TB
 
 ### Decision layer (WBS 3.x)
 
-| ID        | Case                                                 | Expected                                             | Status |
-| --------- | ---------------------------------------------------- | ---------------------------------------------------- | ------ |
-| TC-VAL-01 | Malformed JSON                                       | Rejected → fallback                                  | ✅     |
-| TC-VAL-02 | `plan_id` not among the candidates                   | Rejected                                             | ✅     |
-| TC-VAL-03 | Stale `state_version` (more than 2 behind)           | Rejected                                             | ✅     |
-| TC-VAL-04 | Plan ends below the battery reserve                  | Rejected                                             | ✅     |
-| TC-VAL-05 | Site readiness unknown                               | Rejected                                             | ✅     |
-| TC-VAL-06 | Cited evidence id doesn't exist                      | Rejected                                             | ✅     |
-| TC-VAL-07 | Valid proposal                                       | Accepted                                             | ✅     |
-| TC-FB-01  | Fallback picks the nearest confirmed, reachable site | Correct site                                         | ✅     |
-| TC-FB-02  | No confirmed, reachable site                         | Loiter in the safe pattern                           | ✅     |
-| TC-LLM-01 | Ollama slower than the 3 s deadline                  | Returns a timeout; sim keeps ticking                 | ✅     |
-| TC-LLM-02 | Ollama not running                                   | Graceful error → fallback                            | ✅     |
-| TC-RET-01 | Query "pilot incapacitated"                          | Relevant IDs and their source text appear in context | ✅     |
-| TC-RUL-01 | `RuleDecider` on S1–S5                               | Matches `expected` in scenarios.yaml                 | ✅     |
+| ID        | Case                                                 | Expected                                              | Status |
+| --------- | ---------------------------------------------------- | ----------------------------------------------------- | ------ |
+| TC-VAL-01 | Malformed JSON                                       | Rejected → fallback                                   | ✅     |
+| TC-VAL-02 | `plan_id` not among the candidates                   | Rejected                                              | ✅     |
+| TC-VAL-03 | Stale `state_version` (more than 2 behind)           | Rejected                                              | ✅     |
+| TC-VAL-04 | Plan ends below the battery reserve                  | Rejected                                              | ✅     |
+| TC-VAL-05 | Site readiness unknown                               | Rejected                                              | ✅     |
+| TC-VAL-06 | Cited evidence id doesn't exist                      | Rejected                                              | ✅     |
+| TC-VAL-07 | Valid proposal                                       | Accepted                                              | ✅     |
+| TC-FB-01  | Fallback picks the nearest confirmed, reachable site | Correct site                                          | ✅     |
+| TC-FB-02  | No confirmed, reachable site                         | Loiter in the safe pattern                            | ✅     |
+| TC-LLM-01 | Ollama slower than the 3 s deadline                  | Returns a timeout; sim keeps ticking                  | ✅     |
+| TC-LLM-02 | Ollama not running                                   | Graceful error → fallback                             | ✅     |
+| TC-LLM-03 | Prompt injection in notice against decision service  | Injection stays user data; Validator/Fallback block   | ✅     |
+| TC-LLM-04 | OpenRouterDecider structured-JSON & error handling   | Validates proposals, strips fences, falls back on 5xx | ✅     |
+| TC-RET-01 | Query "pilot incapacitated"                          | Relevant IDs and their source text appear in context  | ✅     |
+| TC-RUL-01 | `RuleDecider` on S1–S5                               | Matches `expected` in scenarios.yaml                  | ✅     |
 
 ### Live runner, API, and evaluation
 
@@ -124,6 +126,7 @@ flowchart TB
 | TC-API-05 | Empty or malformed adsb.fi snapshot                  | Distinguish a valid empty snapshot from an invalid response.                                                                       |
 | TC-API-06 | Live traffic request and snapshot                    | Use the key-free Orlando radius endpoint, normalize the response, and share a snapshot for 10 seconds.                             |
 | TC-API-07 | Provider access or availability errors               | Back off and clear aircraft from the overlay response.                                                                             |
+| TC-API-09 | OpenRouter readiness check                           | Returns 503 when `OPENROUTER_API_KEY` is missing and 200 when configured, without outbound calls.                                  |
 | FE-05     | Live traffic overlay                                 | No fetch until enabled. Render the separate traffic marker and clear it when disabled.                                             |
 | TC-API-08 | Live advisory and marker limit                       | Evaluate every usable report, count nearby aircraft, and keep the closest aircraft visible.                                        |
 | FE-06     | Standalone Live Traffic view                         | Refresh the advisory, update live markers, clear them on failure, and make no simulation requests.                                 |
@@ -326,6 +329,7 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 
 | TC-NOTICE-15 | Wire grammar keeps enum/length bounds while runtime enforces nonblank fields | `tests/decision/test_notices.py` |
 | TC-NOTICE-16 | Authored examples require whole evidence sentences and explicit clarification behavior | `tests/decision/test_notices.py` |
+| TC-NOTICE-17 | OpenRouter notice interpreter uses chat completions and preserves span checks | `tests/decision/test_notices.py` |
 
 ## Preliminary notice benchmark (WBS 10.1)
 

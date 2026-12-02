@@ -15,7 +15,7 @@ from backend.api.routes import build_router
 from backend.api.sessions import AccessError, RunAccessRegistry
 from backend.api.traffic import AdsbTraffic, build_traffic_router
 from backend.api.ws import build_socket_router
-from backend.decision.notices import NoticeInterpreter
+from backend.decision.notices import NoticeInterpreter, build_notice_interpreter
 from backend.runner.manager import RunManager
 from backend.runner.scenarios import ScenarioCatalog
 
@@ -60,6 +60,15 @@ def build_app(
 
     @app.get("/api/readiness")
     async def readiness() -> JSONResponse:
+        if manager.llm_provider == "openrouter":
+            ready = bool(manager.openrouter_api_key)
+            return JSONResponse(
+                status_code=200 if ready else 503,
+                content={
+                    "status": "ready" if ready else "api_key_missing",
+                    "provider": "openrouter",
+                },
+            )
         try:
             async with (
                 asyncio.timeout(1.5),
@@ -75,7 +84,7 @@ def build_app(
             ready = False
         return JSONResponse(
             status_code=200 if ready else 503,
-            content={"status": "ready" if ready else "model_unavailable"},
+            content={"status": "ready" if ready else "model_unavailable", "provider": "ollama"},
         )
 
     app.include_router(
@@ -83,11 +92,25 @@ def build_app(
     )
     app.include_router(build_socket_router(manager, access=access))
     app.include_router(build_traffic_router(traffic))
+    resolved_interpreter = notice_interpreter or (
+        build_notice_interpreter(
+            provider="openrouter",
+            model=manager.openrouter_model,
+            base_url=manager.openrouter_base_url,
+            api_key=manager.openrouter_api_key,
+        )
+        if manager.llm_provider == "openrouter"
+        else build_notice_interpreter(provider="ollama", base_url=manager.ollama_url)
+    )
+    notice_model_version = (
+        manager.openrouter_model if manager.llm_provider == "openrouter" else "gemma3:1b"
+    )
     app.include_router(
         build_notice_router(
             manager,
-            notice_interpreter or NoticeInterpreter(base_url=manager.ollama_url),
+            resolved_interpreter,
             access=access,
+            model_version=notice_model_version,
         )
     )
     static_dir = ROOT / "frontend" / "dist"

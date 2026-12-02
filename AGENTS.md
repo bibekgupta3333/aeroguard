@@ -15,8 +15,10 @@ An on-board LLM picks a checked emergency-recovery plan for a single-pilot eVTOL
 
 ## Git & authorship
 
-- **Author/committer: `bibekgupta3333@gmail.com` only.** Set per repo:
+- **Allowed authors/committers:** `bibekgupta3333@gmail.com` (owner) and `sirishgurung112@gmail.com` (teammate). CI rejects any other address (exact match, allowlist in `.github/workflows/ci.yml`).
+- **Agents commit as the owner only.** Set per repo:
   `git config user.name "Bibek Gupta" && git config user.email "bibekgupta3333@gmail.com"`
+- Never rewrite another allowed author's commits to change their authorship.
 - **No `Co-Authored-By` trailers** and no other authors in commits or PRs.
 - Branch per WBS task: `feat/<wbs-id>-<slug>` (e.g. `feat/2.1-aircraft-model`), plus `fix/…` and `docs/…`.
 - Conventional commits: `feat(sim): add kinematic aircraft model [WBS 2.1]`.
