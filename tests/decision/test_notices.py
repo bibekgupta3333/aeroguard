@@ -416,7 +416,7 @@ def test_prompt_examples_separate_ambiguity_from_pending_human_review() -> None:
 
 
 def test_openrouter_notice_interpreter() -> None:
-    """TC-NOTICE-17: OpenRouter notice interpreter uses chat completions and preserves span checks."""
+    """TC-NOTICE-17: OpenRouter notice interpreter uses chat completions with span checks."""
     missing_key = build_notice_interpreter(provider="openrouter", api_key="")
     assert (
         asyncio.run(missing_key.interpret(notice(), ("site_A",), NOW)).error
