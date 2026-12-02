@@ -1,0 +1,324 @@
+.evaluation-page {
+  min-width: 0;
+  color: var(--text);
+}
+
+.evaluation-page .evaluation-intro p,
+.evaluation-page .evaluation-heading p,
+.evaluation-page .evaluation-note,
+.evaluation-page .evaluation-notice,
+.evaluation-page .evaluation-case-meta {
+  color: var(--muted);
+}
+
+.evaluation-page .evaluation-intro p {
+  margin-top: 6px;
+}
+
+.evaluation-page .evaluation-heading,
+.evaluation-page .evaluation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.evaluation-page .evaluation-heading {
+  border-bottom: 1px solid var(--stroke);
+}
+
+.evaluation-page .evaluation-heading p {
+  margin-top: 3px;
+}
+
+.evaluation-page .evaluation-icon {
+  display: grid;
+  flex: 0 0 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.evaluation-page .evaluation-controls {
+  justify-content: space-between;
+  align-items: end;
+}
+
+.evaluation-page .evaluation-controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.evaluation-page .evaluation-controls legend,
+.evaluation-page .evaluation-case-filter {
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.evaluation-page .evaluation-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+}
+
+.evaluation-page .evaluation-controls label:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.evaluation-page .evaluation-controls label:has(input:disabled) {
+  color: var(--muted);
+  background: var(--inset);
+}
+
+.evaluation-page .evaluation-controls input {
+  accent-color: var(--accent);
+}
+
+.evaluation-page .evaluation-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.evaluation-page .evaluation-action:not(:disabled):hover {
+  border-color: var(--accent);
+}
+
+.evaluation-page .evaluation-run {
+  min-height: 42px;
+  padding-inline: 14px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.evaluation-page .evaluation-run:not(:disabled):hover {
+  filter: brightness(0.92);
+}
+
+.evaluation-page .evaluation-replay {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.evaluation-page .evaluation-summary,
+.evaluation-page .evaluation-cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.evaluation-page .evaluation-summary-card,
+.evaluation-page .case-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  background: var(--inset);
+  overflow-wrap: anywhere;
+}
+
+.evaluation-page .evaluation-summary-card h3,
+.evaluation-page .case-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.evaluation-page .evaluation-summary-card dl {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.88rem;
+}
+
+.evaluation-page .evaluation-summary-card dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  align-items: baseline;
+}
+
+.evaluation-page .evaluation-summary-card dt {
+  color: var(--muted);
+}
+
+.evaluation-page .evaluation-summary-card dd,
+.evaluation-page .evaluation-metrics td {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.evaluation-page .evaluation-summary-card .evaluation-summary-lead {
+  margin-bottom: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.evaluation-page .evaluation-summary-lead dd {
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+
+.evaluation-page .evaluation-note {
+  padding: 0 16px 12px;
+  font-size: 0.84rem;
+}
+
+.evaluation-page .evaluation-notice {
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-page .evaluation-error {
+  color: var(--danger);
+}
+
+.evaluation-page .evaluation-notice.evaluation-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--danger-soft);
+}
+
+.evaluation-page .evaluation-table-scroll {
+  overflow-x: auto;
+}
+
+.evaluation-page .evaluation-scroll-hint {
+  display: none;
+}
+
+.evaluation-page .evaluation-table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.evaluation-page .evaluation-table-scroll :is(th, td) {
+  padding: 10px 16px;
+}
+
+.evaluation-page .evaluation-table-scroll thead th {
+  background: var(--inset);
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.evaluation-page .evaluation-metrics :is(th, td):not(:first-child) {
+  text-align: end;
+}
+
+.evaluation-page .evaluation-scenarios tbody th {
+  min-width: 155px;
+}
+
+.evaluation-page .evaluation-scenarios td {
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-page .evaluation-scenario-id {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+.evaluation-page .evaluation-outcome {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--inset);
+}
+
+.evaluation-page .evaluation-outcome[data-state="match"] {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.evaluation-page .evaluation-outcome[data-state="mismatch"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.evaluation-page .evaluation-outcome[data-state="error"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.evaluation-page .evaluation-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.evaluation-page .evaluation-journal {
+  flex-basis: 100%;
+}
+
+.evaluation-page .evaluation-case-title {
+  flex: 1 1 180px;
+}
+
+.evaluation-page .evaluation-case-filter {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 0 auto;
+}
+
+.evaluation-page .evaluation-case-filter select {
+  color: var(--text);
+  border-color: var(--stroke);
+  background: var(--surface);
+}
+
+.evaluation-page .evaluation-case-id {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+.evaluation-page .evaluation-case-excerpt {
+  margin-top: 6px;
+  line-height: 1.55;
+}
+
+@media (max-width: 520px) {
+  .evaluation-page .evaluation-run,
+  .evaluation-page .evaluation-case-filter {
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .evaluation-page .evaluation-scroll-hint {
+    display: block;
+  }
+}

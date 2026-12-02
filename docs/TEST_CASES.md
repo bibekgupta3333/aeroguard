@@ -349,3 +349,9 @@ The live [Gemma benchmark](../runs/eval_gemma3_1b.json) is separate from CI. The
 | TC-NOTICE-EVAL-12 | CLI is offline by default, limits cases and refuses every overwrite.             | `tests/eval/test_notice_benchmark.py::test_cli_offline_preserves_existing_artifacts`                       |
 | TC-NOTICE-EVAL-13 | Parent cancellation cancels in-flight extraction and propagates.                 | `tests/eval/test_notice_benchmark.py::test_parent_cancellation_is_not_converted_to_failure`                |
 | TC-NOTICE-EVAL-14 | The unchanged NoticeInterpreter plugs into the harness over mocked HTTP.         | `tests/eval/test_notice_benchmark.py::test_existing_notice_interpreter_with_mocked_http`                   |
+
+## Dashboard navigation and model availability
+
+| ID    | Acceptance evidence                                                                                                              | Implementation                   |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| FE-25 | Keyboard navigation across the three views at phone and desktop widths. LoRA remains disabled and its prerequisite is announced. | `frontend/tests/mission.spec.ts` |

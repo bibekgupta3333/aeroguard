@@ -32,14 +32,18 @@ function MapViewport({ points, fit }: { points: LatLngTuple[]; fit: number }) {
   const map = useMap();
   useEffect(() => {
     const container = map.getContainer();
-    let fitted = false;
+    let fittedCompact: boolean | undefined;
     const layout = () => {
       if (!container.clientWidth || !container.clientHeight) return;
       map.invalidateSize({ pan: false });
-      if (!fitted) {
-        if (points.length) map.fitBounds(points, { padding: [70, 60], maxZoom: 13 });
-        else map.setView(orlando, 11);
-        fitted = true;
+      const compact = container.clientWidth < 450;
+      if (fittedCompact !== compact) {
+        if (points.length) {
+          map.fitBounds(points, { padding: compact ? [62, 42] : [70, 60], maxZoom: 13 });
+        } else {
+          map.setView(orlando, 11);
+        }
+        fittedCompact = compact;
       }
     };
     layout();
@@ -162,7 +166,7 @@ export function MapView({
               {observedTrail.id === run?.id && (
                 <Polyline
                   positions={observedTrail.points}
-                  pathOptions={{ color: "#8d97f5", weight: 2, dashArray: "3 6" }}
+                  pathOptions={{ color: "#6556ae", weight: 2, dashArray: "3 6" }}
                 />
               )}
             </>
@@ -173,14 +177,15 @@ export function MapView({
           {frame.activePlan && nominal && (
             <Polyline
               positions={nominal.map(({ lat, lon }) => [lat, lon])}
-              pathOptions={{ color: "#899bad", weight: 2, dashArray: "6 8" }}
+              pathOptions={{ color: "#576b80", weight: 2, dashArray: "6 8" }}
             />
           )}
           {route && (
             <Polyline
               positions={route.map(({ lat, lon }) => [lat, lon])}
               pathOptions={{
-                color: frame.activePlan ? "#ffb570" : "#63e0d2",
+                className: "simulated-route",
+                color: frame.activePlan ? "#a0550c" : "#006e66",
                 weight: 4,
                 dashArray: frame.activePlan ? undefined : "8 7",
               }}

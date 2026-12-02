@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RefreshCw, ScanLine } from "lucide-react";
 import { errorMessage, type ApiClient } from "../../services/api";
 import {
   forkAssumptions,
@@ -151,23 +152,36 @@ export function TrafficSelection({
   return (
     <section className="surface" aria-labelledby="selected-aircraft-heading">
       <div className="panel-heading">
+        <span className="heading-icon" aria-hidden="true">
+          <ScanLine size={17} />
+        </span>
         <h2 id="selected-aircraft-heading">Selected aircraft</h2>
       </div>
       <div className="panel-body traffic-selection">
         {!selectedId ? (
-          <p>Select a marker or aircraft from the list to inspect and fork.</p>
+          <p className="live-selection-empty">
+            Select a marker or aircraft from the list to inspect and fork.
+          </p>
         ) : (
           <>
-            <p className="eyebrow">Observed reference · {selectedId}</p>
-            {displayed && <ObservationFacts aircraft={displayed} />}
-            <p role="status">
+            <p className="live-reference">Observed reference · {selectedId}</p>
+            <p
+              className="live-observation-status"
+              data-tone={
+                selectionError ? "danger" : !displayed ? "pending" : rejection ? "warn" : "good"
+              }
+              role="status"
+            >
               {selectionError
                 ? `Selected observation unavailable. ${selectionError}`
                 : (rejection ?? "Eligible for a generic eVTOL proxy simulation.")}
             </p>
-            {disabled && <p>Finish the current run before starting a fork.</p>}
+            {displayed && <ObservationFacts aircraft={displayed} />}
+            {disabled && (
+              <p className="muted-text">Finish the current run before starting a fork.</p>
+            )}
             <button
-              className="button secondary compact"
+              className="button secondary live-refresh"
               disabled={working}
               onClick={() => {
                 setReview(undefined);
@@ -175,6 +189,7 @@ export function TrafficSelection({
                 onRefresh();
               }}
             >
+              <RefreshCw size={14} aria-hidden="true" />
               Refresh observation
             </button>
             {!review ? (
@@ -186,24 +201,22 @@ export function TrafficSelection({
                 Create simulated scenario
               </button>
             ) : (
-              <>
+              <div className="live-fork-review">
                 <h3>Review simulation assumptions</h3>
                 <p>
-                  Generic eVTOL proxy. This does not model the observed aircraft's performance. Only
-                  its reported position and heading seed the fork.
+                  Only the reported position and heading seed the fork. The generic eVTOL proxy uses
+                  synthetic performance and runs independently of later aircraft reports.
                 </p>
-                <p>
-                  Synthetic battery: 85%. Altitude override: 240 m. Speed override: 60 m/s.
-                  Simulated pilot: RESPONSIVE. Simulated ATC: CONNECTED.
-                </p>
-                <p>
-                  Fictional destination: site_A. All sites and readiness are simulation inputs, not
-                  real landing clearance. Subsequent observed reports do not steer the simulated
-                  fork.
-                </p>
-                <p>
-                  Start at 1×. Maximum supported overrides: altitude 120–500 m, speed 20–70 m/s.
-                </p>
+                <ul className="live-fork-assumptions">
+                  <li>Synthetic battery: 85%</li>
+                  <li>Altitude override: 240 m</li>
+                  <li>Speed override: 60 m/s</li>
+                  <li>Simulated pilot: RESPONSIVE</li>
+                  <li>Simulated ATC: CONNECTED</li>
+                  <li>Fictional destination: site_A</li>
+                </ul>
+                <p>All sites and readiness are simulation inputs, not real landing clearance.</p>
+                <p>Start at 1×. Supported overrides: altitude 120–500 m, speed 20–70 m/s.</p>
                 <label>
                   <span className="field-label">Fork decision mode</span>
                   <select
@@ -243,7 +256,7 @@ export function TrafficSelection({
                 >
                   {working ? "Starting fork…" : "Start simulated fork"}
                 </button>
-              </>
+              </div>
             )}
           </>
         )}

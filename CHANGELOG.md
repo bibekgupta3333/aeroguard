@@ -68,6 +68,8 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Changed
 
+- Refresh all three dashboard views with a light workspace, slate navigation, teal actions, clearer status colors, and more readable decision and evaluation panels. The decision selector explains the LoRA prerequisite when the mode is unavailable.
+
 - Persist coalesced run-journal checkpoints during execution, bound buffered messages, and recover replay up to an incomplete final record.
 
 - Stop tracking macOS Finder metadata and ignore it throughout the project.

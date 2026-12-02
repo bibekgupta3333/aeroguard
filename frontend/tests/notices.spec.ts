@@ -385,11 +385,10 @@ for (const [outcome, explanation] of [
     const sockets = await setup(page);
     sockets[0].send(JSON.stringify({ type: "run_end", data: { outcome, safe_landing: false } }));
     await expect(page.getByText(explanation, { exact: true })).toBeVisible();
-    await expect(
-      page.getByText(`Outcome ${outcome === "unresolved" ? "Unresolved" : "Depleted"}`, {
-        exact: true,
-      }),
-    ).toBeVisible();
+    const decision = page.getByRole("region", { name: "AI decision" });
+    await expect(decision.locator(".decision-result")).toContainText(
+      `Outcome ${outcome === "unresolved" ? "Unresolved" : "Depleted"}`,
+    );
     await expect(panel(page)).toHaveCount(0);
     await expect(page.getByText(/Landed ·/)).toHaveCount(0);
   });

@@ -79,15 +79,16 @@ Fine-tuning execution: [training status and baseline](training/STATUS.md). WBS 3
 
 ### 5. Frontend (React + Vite + TS) — P4
 
-| ID  | Task                                                             | Deliverable                                     | Est | Depends  | Status |
-| --- | ---------------------------------------------------------------- | ----------------------------------------------- | --- | -------- | ------ |
-| 5.1 | Scaffold, Tailwind, Zustand store, `useRunSocket` hook           | `frontend/`                                     | 2h  | –        | ✅     |
-| 5.2 | `MapView` (react-leaflet: aircraft, route, site markers)         | `components/map/`                               | 4h  | 5.1      | ✅     |
-| 5.3 | `AIDecisionCard`, `CandidatePlansTable`, `AircraftStatusCard`    | `components/panel/`                             | 4h  | 5.1      | ✅     |
-| 5.4 | `TimelineBar` + inject buttons                                   | `components/timeline/`                          | 3h  | 5.1, 4.1 | ✅     |
-| 5.5 | `EvaluationPage` (metrics table, scenario grid, NTSB case cards) | `pages/Evaluation.tsx`                          | 4h  | 4.4      | ✅     |
-| 5.6 | Opt-in adsb.fi traffic overlay near Orlando                      | `backend/api/traffic.py`, `LiveTraffic.tsx`     | 3h  | 5.2, 4.1 | ✅     |
-| 5.7 | Standalone live traffic advisories near Orlando                  | `backend/api/traffic.py`, `LiveTrafficPage.tsx` | 3h  | 5.6      | ✅     |
+| ID  | Task                                                                          | Deliverable                                                                 | Est | Depends  | Status |
+| --- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --- | -------- | ------ |
+| 5.1 | Scaffold, Tailwind, Zustand store, `useRunSocket` hook                        | `frontend/`                                                                 | 2h  | –        | ✅     |
+| 5.2 | `MapView` (react-leaflet: aircraft, route, site markers)                      | `components/map/`                                                           | 4h  | 5.1      | ✅     |
+| 5.3 | `AIDecisionCard`, `CandidatePlansTable`, `AircraftStatusCard`                 | `components/panel/`                                                         | 4h  | 5.1      | ✅     |
+| 5.4 | `TimelineBar` + inject buttons                                                | `components/timeline/`                                                      | 3h  | 5.1, 4.1 | ✅     |
+| 5.5 | `EvaluationPage` (metrics table, scenario grid, NTSB case cards)              | `pages/Evaluation.tsx`                                                      | 4h  | 4.4      | ✅     |
+| 5.6 | Opt-in adsb.fi traffic overlay near Orlando                                   | `backend/api/traffic.py`, `LiveTraffic.tsx`                                 | 3h  | 5.2, 4.1 | ✅     |
+| 5.7 | Standalone live traffic advisories near Orlando                               | `backend/api/traffic.py`, `LiveTrafficPage.tsx`                             | 3h  | 5.6      | ✅     |
+| 5.8 | Refresh dashboard layout, typography and status colors across all three pages | Responsive navigation, mission workspace, aircraft selection and evaluation | 3h  | 5.7, 7.4 | ✅     |
 
 ### 6. Evaluation & Demo — All
 

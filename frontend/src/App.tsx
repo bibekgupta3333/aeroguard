@@ -23,7 +23,6 @@ import { EvaluationPage } from "./pages/Evaluation";
 import { LiveTrafficPage } from "./pages/LiveTrafficPage";
 import { errorMessage, type ApiClient } from "./services/api";
 import {
-  DEFAULT_MODEL,
   modes,
   modeLabels,
   type Control,
@@ -232,11 +231,11 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
           </span>
         </a>
         <nav aria-label="Main navigation">
-          <a href="#live" aria-current={live ? "page" : undefined}>
-            <Radio size={16} /> Live traffic
-          </a>
           <a href="#mission" aria-current={mission ? "page" : undefined}>
             <Activity size={16} /> Mission control
+          </a>
+          <a href="#live" aria-current={live ? "page" : undefined}>
+            <Radio size={16} /> Live traffic
           </a>
           <a href="#evaluation" aria-current={evaluation ? "page" : undefined}>
             <BarChart3 size={16} /> Evaluation
@@ -246,187 +245,207 @@ export function App({ api, socket }: { api: ApiClient; socket: RunSocketClient }
           <ShieldCheck size={16} /> {live ? "Traffic awareness" : "Simulation only"}
         </span>
       </header>
-      <div className="prototype-disclaimer" role="note" aria-label="Prototype disclaimer">
-        <div className="workspace">
-          <strong>Research prototype only — not flight software.</strong> Simulated eVTOL telemetry,
-          fictional landing sites, and AI advisory outputs are not for operational aviation use.
-        </div>
-      </div>
-      <div className="workspace global-notices" aria-label="Connection messages" hidden={live}>
-        {catalogError && (
-          <div className="inline-error" role="alert">
-            <span>Scenario catalogue unavailable. {catalogError}</span>
-            <button className="button secondary compact" onClick={() => setRetry((n) => n + 1)}>
-              <RotateCw size={14} /> Retry
-            </button>
-          </div>
-        )}
-        {error && (
-          <div className="inline-error" role="alert">
-            {error}
-          </div>
-        )}
-        {protocolError && (
-          <div className="inline-error" role="alert">
-            Some telemetry messages did not match the run protocol.
-          </div>
-        )}
-      </div>
-      {live && (
-        <LiveTrafficPage api={api} onStartRun={startFork} forkDisabled={active || working} />
-      )}
-      <main id="mission" hidden={!mission} className="workspace">
-        <div className="page-heading">
-          <div>
-            <p className="eyebrow">Flight operations</p>
-            <h1>Mission control</h1>
-            <p>Monitor eVTOL telemetry and emergency recovery decisions.</p>
-          </div>
-          <div
-            className={`status-tag ${connection === "connected" && !ended && !paused ? "tone-good" : ""}`}
-            role="status"
-          >
-            <Radio size={15} />
-            {status}
+      <div className="dashboard-content">
+        <div className="prototype-disclaimer" role="note" aria-label="Prototype disclaimer">
+          <div className="workspace">
+            <strong>Research prototype only — not flight software.</strong> Simulated eVTOL
+            telemetry, fictional landing sites, and AI advisory outputs are not for operational
+            aviation use.
           </div>
         </div>
-        <section className="surface run-controls" aria-label="Run controls">
-          <label className="scenario-field">
-            <span className="field-label">Scenario</span>
-            <select
-              value={scenarioId}
-              onChange={(event) => setScenarioId(event.currentTarget.value)}
-              disabled={working || active || !scenarios.length}
-            >
-              {!scenarios.length && (
-                <option value="">
-                  {catalogError ? "Catalogue unavailable" : "Select a scenario"}
-                </option>
-              )}
-              {scenarios.map(({ id, title }) => (
-                <option value={id} key={id}>
-                  {id.split("_")[0]} · {title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className="field-label">Decision mode</span>
-            <select
-              value={mode}
-              onChange={(event) => setMode(event.currentTarget.value as Mode)}
-              disabled={working || active}
-            >
-              {modes.map((item) => (
-                <option key={item} value={item} disabled={!availableModes.includes(item)}>
-                  {modeLabels[item]}
-                  {!availableModes.includes(item) && " (unavailable)"}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className="field-label">Run speed</span>
-            <select
-              value={speed}
-              onChange={(event) => setSpeed(Number(event.currentTarget.value))}
-              disabled={working || active}
-            >
-              {speeds.map((value) => (
-                <option key={value} value={value}>
-                  {value}×
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="run-actions">
-            {run?.initialization && active && (
-              <button
-                className="button secondary"
-                disabled={!canControl}
-                onClick={() => void control({ action: "stop" })}
-              >
-                Stop fork
+        <div className="workspace global-notices" aria-label="Connection messages" hidden={live}>
+          {catalogError && (
+            <div className="inline-error" role="alert">
+              <span>Scenario catalogue unavailable. {catalogError}</span>
+              <button className="button secondary compact" onClick={() => setRetry((n) => n + 1)}>
+                <RotateCw size={14} /> Retry
               </button>
-            )}
-            {active && connection === "disconnected" ? (
-              <button className="button secondary" disabled={working} onClick={reconnect}>
-                <RotateCw size={16} /> Reconnect
-              </button>
-            ) : (
-              <button
-                className="button secondary"
-                disabled={!canControl}
-                onClick={() => void control({ action: paused ? "resume" : "pause" })}
-              >
-                {paused ? <Play size={16} /> : <Pause size={16} />}
-                {paused ? "Resume" : "Pause"}
-              </button>
-            )}
-            <button
-              className="button primary"
-              disabled={working || active || !scenario || !availableModes.includes(mode)}
-              onClick={() => void start()}
-            >
-              <Play size={16} />
-              {ended ? "New run" : "Start run"}
-            </button>
-          </div>
-          {(active ? run?.model : mode === "llm" ? DEFAULT_MODEL : undefined) && (
-            <span className="model-line mono">
-              <span>Ollama</span> {active ? run?.model : DEFAULT_MODEL}
-            </span>
+            </div>
           )}
-        </section>
-        {run?.initialization && (
-          <section className="surface fork-provenance" aria-label="Fork provenance">
-            <h2>Simulated fork · independent at 1×</h2>
-            <p>
-              Observed reference:{" "}
-              {run.initialization.observation.callsign || run.initialization.observation.id} ·
-              snapshot {run.initialization.observation.snapshot_id}. Subsequent observations never
-              update this simulation.
-            </p>
-            <p>
-              Generic eVTOL proxy · synthetic battery {run.initialization.assumptions.battery_pct}%
-              · altitude {run.initialization.assumptions.altitude_m} m · speed{" "}
-              {run.initialization.assumptions.speed_mps} m/s · pilot{" "}
-              {run.initialization.assumptions.pilot_status} · ATC{" "}
-              {run.initialization.assumptions.atc_status} · fictional destination{" "}
-              {run.initialization.assumptions.destination_site}.
-            </p>
-          </section>
-        )}
-        <div className="mission-grid">
-          <MapView scenario={scenario} catalogSites={catalog?.sites} api={api} active={mission} />
-          <aside className="flight-panels" aria-label="Flight details">
-            <AircraftStatusCard />
-            <AIDecisionCard />
-            <CandidatePlansTable initialStatuses={initialStatuses} />
-          </aside>
+          {error && (
+            <div className="inline-error" role="alert">
+              {error}
+            </div>
+          )}
+          {protocolError && (
+            <div className="inline-error" role="alert">
+              Some telemetry messages did not match the run protocol.
+            </div>
+          )}
         </div>
-        {mission && run?.initialization && !run.replay && !ended && (
-          <NoticeEditor
-            api={api}
-            runId={run.id}
-            sites={displayScenario?.sites ?? catalog?.sites ?? []}
-            disabled={!canControl}
-          />
+        {live && (
+          <LiveTrafficPage api={api} onStartRun={startFork} forkDisabled={active || working} />
         )}
-        <TimelineBar
-          durationHint={durationHint}
-          canInject={canControl}
-          inject={(event) => void control({ action: "inject", event })}
+        <main id="mission" hidden={!mission} className="workspace">
+          <div className="page-heading">
+            <div>
+              <h1>Mission control</h1>
+              <p>Monitor eVTOL telemetry and emergency recovery decisions.</p>
+            </div>
+            <div
+              className={`status-tag ${connection === "connected" && !ended && !paused ? "tone-good" : ""}`}
+              role="status"
+            >
+              <Radio size={15} />
+              {status}
+            </div>
+          </div>
+          <section className="surface run-controls" aria-labelledby="run-controls-heading">
+            <div className="control-heading">
+              <h2 id="run-controls-heading">Run controls</h2>
+              {active && run?.model && (
+                <span className="model-line mono">
+                  <span>Model</span> {run.model}
+                </span>
+              )}
+            </div>
+            <label className="scenario-field">
+              <span className="field-label">Scenario</span>
+              <select
+                value={scenarioId}
+                onChange={(event) => setScenarioId(event.currentTarget.value)}
+                disabled={working || active || !scenarios.length}
+              >
+                {!scenarios.length && (
+                  <option value="">
+                    {catalogError ? "Catalogue unavailable" : "Select a scenario"}
+                  </option>
+                )}
+                {scenarios.map(({ id, title }) => (
+                  <option value={id} key={id}>
+                    {id.split("_")[0]} · {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="field-label">Decision mode</span>
+              <select
+                value={mode}
+                aria-describedby={
+                  !active && !availableModes.includes("llm_lora") ? "lora-mode-help" : undefined
+                }
+                onChange={(event) => setMode(event.currentTarget.value as Mode)}
+                disabled={working || active}
+              >
+                {modes.map((item) => (
+                  <option key={item} value={item} disabled={!availableModes.includes(item)}>
+                    {modeLabels[item]}
+                    {!availableModes.includes(item) && " (unavailable)"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="field-label">Run speed</span>
+              <select
+                value={speed}
+                onChange={(event) => setSpeed(Number(event.currentTarget.value))}
+                disabled={working || active}
+              >
+                {speeds.map((value) => (
+                  <option key={value} value={value}>
+                    {value}×
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="run-actions">
+              {run?.initialization && active && (
+                <button
+                  className="button secondary"
+                  disabled={!canControl}
+                  onClick={() => void control({ action: "stop" })}
+                >
+                  Stop fork
+                </button>
+              )}
+              {active && connection === "disconnected" ? (
+                <button className="button secondary" disabled={working} onClick={reconnect}>
+                  <RotateCw size={16} /> Reconnect
+                </button>
+              ) : (
+                <button
+                  className="button secondary"
+                  disabled={!canControl}
+                  onClick={() => void control({ action: paused ? "resume" : "pause" })}
+                >
+                  {paused ? <Play size={16} /> : <Pause size={16} />}
+                  {paused ? "Resume" : "Pause"}
+                </button>
+              )}
+              <button
+                className="button primary"
+                disabled={working || active || !scenario || !availableModes.includes(mode)}
+                onClick={() => void start()}
+              >
+                <Play size={16} />
+                {ended ? "New run" : "Start run"}
+              </button>
+            </div>
+            {!active && !availableModes.includes("llm_lora") && (
+              <p className="mode-help" id="lora-mode-help">
+                LoRA mode requires a fine-tuned model in Ollama.
+              </p>
+            )}
+          </section>
+          {run?.initialization && (
+            <section className="surface fork-provenance" aria-label="Fork provenance">
+              <h2>Simulated fork · independent at 1×</h2>
+              <p>
+                Observed reference:{" "}
+                {run.initialization.observation.callsign || run.initialization.observation.id} ·
+                snapshot {run.initialization.observation.snapshot_id}. Subsequent observations never
+                update this simulation.
+              </p>
+              <p>
+                Generic eVTOL proxy · synthetic battery {run.initialization.assumptions.battery_pct}
+                % · altitude {run.initialization.assumptions.altitude_m} m · speed{" "}
+                {run.initialization.assumptions.speed_mps} m/s · pilot{" "}
+                {run.initialization.assumptions.pilot_status} · ATC{" "}
+                {run.initialization.assumptions.atc_status} · fictional destination{" "}
+                {run.initialization.assumptions.destination_site}.
+              </p>
+            </section>
+          )}
+          <div className="mission-grid">
+            <div className="mission-map-stack">
+              <MapView
+                scenario={scenario}
+                catalogSites={catalog?.sites}
+                api={api}
+                active={mission}
+              />
+              <TimelineBar
+                durationHint={durationHint}
+                canInject={canControl}
+                inject={(event) => void control({ action: "inject", event })}
+              />
+            </div>
+            <aside className="flight-panels" aria-label="Flight details">
+              <AircraftStatusCard />
+              <AIDecisionCard />
+              <CandidatePlansTable initialStatuses={initialStatuses} />
+            </aside>
+          </div>
+          {mission && run?.initialization && !run.replay && !ended && (
+            <NoticeEditor
+              api={api}
+              runId={run.id}
+              sites={displayScenario?.sites ?? catalog?.sites ?? []}
+              disabled={!canControl}
+            />
+          )}
+        </main>
+        <EvaluationPage
+          api={api}
+          scenarios={scenarios}
+          availableModes={availableModes}
+          onReplay={openReplay}
+          replayDisabled={working || active}
+          active={evaluation}
         />
-      </main>
-      <EvaluationPage
-        api={api}
-        scenarios={scenarios}
-        availableModes={availableModes}
-        onReplay={openReplay}
-        replayDisabled={working || active}
-        active={evaluation}
-      />
+      </div>
     </>
   );
 }

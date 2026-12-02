@@ -15,7 +15,7 @@ test("FE-04 connects Mission Control and Evaluation to FastAPI", async ({ page }
   await expect(page.getByText("Validator accepted", { exact: true })).toBeVisible({
     timeout: 12_000,
   });
-  await expect(page.locator('path[stroke="#ffb570"]')).toHaveCount(1);
+  await expect(page.locator("path.simulated-route")).toHaveAttribute("stroke", "#a0550c");
   await expect(page.getByRole("button", { name: "New run" })).toBeEnabled({ timeout: 18_000 });
 
   await page.getByRole("link", { name: "Evaluation" }).click();

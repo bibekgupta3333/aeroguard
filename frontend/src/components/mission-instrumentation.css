@@ -1,0 +1,306 @@
+.instrument-panel,
+.instrument-timeline {
+  min-width: 0;
+}
+
+.instrument-panel .status-pairs,
+.instrument-panel .telemetry {
+  display: grid;
+  gap: 8px;
+}
+
+.instrument-panel .status-pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+
+.instrument-panel .telemetry {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+}
+
+.instrument-panel :is(.status-pairs, .telemetry) > div,
+.instrument-panel .battery-readout {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  background: var(--inset);
+}
+
+.instrument-panel .status-pairs > div:has(.tone-danger) {
+  background: var(--danger-soft);
+}
+
+.instrument-panel .status-pairs > div:has(.tone-warn) {
+  background: var(--warn-soft);
+}
+
+.instrument-panel :is(.status-pairs, .telemetry) dt,
+.instrument-panel .decision-result-label {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.instrument-panel :is(.status-pairs, .telemetry) dd {
+  margin-top: 2px;
+  color: var(--text);
+  font-weight: 680;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.instrument-panel .telemetry dd,
+.instrument-panel .battery-label strong {
+  font-family: inherit;
+  font-size: 1.08rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.instrument-panel .telemetry dd span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.instrument-panel .battery-readout {
+  --battery-fill: var(--accent);
+}
+
+.instrument-panel .battery-readout.is-low {
+  --battery-fill: var(--danger);
+  background: var(--danger-soft);
+}
+
+.instrument-panel .battery-label strong {
+  color: var(--battery-fill);
+}
+
+.instrument-panel .battery-meter,
+.instrument-panel .battery-meter progress {
+  height: 6px;
+  background: var(--stroke);
+}
+
+.instrument-panel .battery-meter progress::-webkit-progress-bar {
+  background: var(--stroke);
+}
+
+.instrument-panel .battery-meter progress::-webkit-progress-value {
+  background: var(--battery-fill);
+}
+
+.instrument-panel .battery-meter progress::-moz-progress-bar {
+  border-radius: 6px;
+  background: var(--battery-fill);
+}
+
+.instrument-panel .decision-body {
+  gap: 12px;
+}
+
+.instrument-panel .decision-verdict {
+  padding: 8px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  background: var(--inset);
+}
+
+.instrument-panel .decision-verdict.tone-good {
+  background: var(--good-soft);
+}
+
+.instrument-panel .decision-verdict.tone-danger {
+  background: var(--danger-soft);
+}
+
+.instrument-panel .decision-verdict p {
+  margin: 2px 0 0 22px;
+  font-size: 0.79rem;
+  overflow-wrap: anywhere;
+}
+
+.instrument-panel .decision-result {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.instrument-panel .decision-result-label {
+  display: block;
+}
+
+.instrument-panel .decision-result .capsule {
+  display: inline-block;
+  margin-inline-start: 6px;
+}
+
+.instrument-panel .decision-proposal {
+  display: grid;
+  gap: 5px;
+  padding-top: 10px;
+  border-top: 1px solid var(--stroke);
+  overflow-wrap: anywhere;
+}
+
+.instrument-panel :is(.decision-proposal, .decision-evidence) h3 {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.instrument-panel .decision-evidence {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.instrument-panel .evidence > :is(span, details) {
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  background: var(--inset);
+  color: var(--muted);
+  font: inherit;
+}
+
+.instrument-panel .evidence details {
+  color: var(--accent);
+}
+
+.instrument-panel .evidence > span,
+.instrument-panel .evidence summary {
+  padding: 5px 8px;
+  font: 0.78rem var(--mono);
+}
+
+.instrument-panel .evidence details[open] {
+  flex: 1 0 100%;
+}
+
+.instrument-panel .evidence p {
+  max-width: none;
+  margin: 0;
+  padding: 8px;
+  border-top: 1px solid var(--stroke);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.instrument-panel code {
+  color: var(--accent);
+}
+
+.candidate-panel :is(th, td) {
+  padding: 8px 9px;
+}
+
+.candidate-panel :is(th, td):first-child {
+  padding-inline-start: 14px;
+}
+
+.candidate-panel thead th {
+  background: var(--inset);
+}
+
+.candidate-panel td.mono {
+  white-space: nowrap;
+}
+
+.candidate-panel .active-row {
+  background: var(--accent-soft);
+}
+
+.instrument-timeline .panel-heading {
+  flex-wrap: wrap;
+}
+
+.instrument-timeline .timeline-clock {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.instrument-timeline .timeline-scrubber {
+  padding: 8px 12px 4px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  background: var(--inset);
+}
+
+.instrument-timeline .timeline-track {
+  height: 4px;
+  margin-inline: 12px;
+  background: var(--stroke);
+}
+
+.instrument-timeline .timeline-point {
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.instrument-timeline .timeline-point::before {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--inset);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+  content: "";
+}
+
+.instrument-timeline .timeline-point.event {
+  color: var(--warn);
+}
+
+.instrument-timeline .timeline-point:is(.proposal, .decision_request, .validation, .plan_active) {
+  color: var(--accent);
+}
+
+.instrument-timeline .timeline-point[data-reviewed="true"] {
+  z-index: 1;
+}
+
+.instrument-timeline .timeline-point[data-reviewed="true"]::before {
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.instrument-timeline .time-axis {
+  margin: 8px 5px 0;
+}
+
+.instrument-timeline .review-slider {
+  height: 24px;
+  margin: 0;
+}
+
+.instrument-timeline .timeline-events {
+  padding: 8px 4px 5px;
+}
+
+.instrument-timeline .event-chip {
+  align-items: baseline;
+  min-height: 28px;
+  padding: 5px 8px;
+  border-color: var(--stroke);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.instrument-timeline .event-chip .mono {
+  color: var(--muted);
+}
+
+.instrument-timeline .event-chip:is(:hover:not(:disabled), [data-reviewed="true"]) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.instrument-timeline .inject-row {
+  background: var(--inset);
+}

@@ -128,7 +128,7 @@ test("FE-07 marker selection, explicit review, independent fork and recovery con
   ]);
   await page.locator(".observed-reference summary").click();
   await page.clock.fastForward(1000);
-  const simulatedRoute = page.locator('#mission path[stroke="#63e0d2"]');
+  const simulatedRoute = page.locator("#mission path.simulated-route");
   const routeBefore = await simulatedRoute.getAttribute("d");
   const aircraftBefore = await page.locator(".aircraft-icon").getAttribute("style");
   await page.route("**/api/traffic/aircraft/abc123", (route) =>

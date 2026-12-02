@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { modeLabels } from "../../services/contract";
 import { humanize, selectFrame, useRunStore } from "../../store/runStore";
+import "../mission-instrumentation.css";
 
 export function AircraftStatusCard() {
   const { aircraft } = useRunStore(selectFrame);
@@ -16,10 +17,10 @@ export function AircraftStatusCard() {
   const atc = aircraft?.atc_status;
   const battery = aircraft?.battery_pct;
   return (
-    <section className="surface" aria-labelledby="aircraft-heading">
+    <section className="surface instrument-panel" aria-labelledby="aircraft-heading">
       <div className="panel-heading">
         <span className="heading-icon">
-          <Activity size={17} />
+          <Activity size={17} aria-hidden="true" />
         </span>
         <h2 id="aircraft-heading">Aircraft status</h2>
       </div>
@@ -38,31 +39,44 @@ export function AircraftStatusCard() {
             </dd>
           </div>
         </dl>
-        <div className="battery-label">
-          <span>
-            <BatteryMedium size={15} /> Battery
-          </span>
-          <strong>{battery === undefined ? "—" : `${battery.toFixed(1)}%`}</strong>
-        </div>
-        <div className="battery-meter">
-          {battery !== undefined && (
-            <progress
-              max={100}
-              value={battery}
-              aria-label="Battery percentage"
-              className={battery <= 20 ? "low" : ""}
-            />
-          )}
+        <div
+          className={`battery-readout${battery !== undefined && battery <= 20 ? " is-low" : ""}`}
+        >
+          <div className="battery-label">
+            <span>
+              <BatteryMedium size={15} aria-hidden="true" /> Battery
+            </span>
+            <strong>{battery === undefined ? "—" : `${battery.toFixed(1)}%`}</strong>
+          </div>
+          <div className="battery-meter">
+            {battery !== undefined && (
+              <progress max={100} value={battery} aria-label="Battery percentage" />
+            )}
+          </div>
         </div>
         <dl className="telemetry">
           <div>
             <dt>Altitude</dt>
-            <dd>{aircraft?.alt_m === undefined ? "—" : `${aircraft.alt_m.toFixed(0)} m`}</dd>
+            <dd>
+              {aircraft?.alt_m === undefined ? (
+                "—"
+              ) : (
+                <>
+                  {aircraft.alt_m.toFixed(0)} <span>m</span>
+                </>
+              )}
+            </dd>
           </div>
           <div>
             <dt>Speed</dt>
             <dd>
-              {aircraft?.speed_mps === undefined ? "—" : `${aircraft.speed_mps.toFixed(1)} m/s`}
+              {aircraft?.speed_mps === undefined ? (
+                "—"
+              ) : (
+                <>
+                  {aircraft.speed_mps.toFixed(1)} <span>m/s</span>
+                </>
+              )}
             </dd>
           </div>
           <div>
@@ -84,10 +98,10 @@ export function AIDecisionCard() {
   ];
   const awaitingProposal = request && !proposal && !validation && !outcome;
   return (
-    <section className="surface" aria-labelledby="decision-heading">
+    <section className="surface instrument-panel" aria-labelledby="decision-heading">
       <div className="panel-heading">
         <span className="heading-icon">
-          <BrainCircuit size={17} />
+          <BrainCircuit size={17} aria-hidden="true" />
         </span>
         <h2 id="decision-heading">AI decision</h2>
         {proposal?.latency_ms !== undefined && (
@@ -98,6 +112,58 @@ export function AIDecisionCard() {
         )}
       </div>
       <div className="panel-body decision-body">
+        <div
+          className={`decision-verdict ${validation ? (validation.accepted ? "tone-good" : "tone-danger") : "muted-text"}`}
+        >
+          <div className="validator">
+            {validation ? (
+              validation.accepted ? (
+                <CircleCheck size={15} aria-hidden="true" />
+              ) : (
+                <ShieldAlert size={15} aria-hidden="true" />
+              )
+            ) : (
+              <CircleMinus size={15} aria-hidden="true" />
+            )}
+            <span>
+              {validation
+                ? validation.accepted
+                  ? "Validator accepted"
+                  : "Validator rejected"
+                : "Awaiting validation"}
+            </span>
+          </div>
+          {validation?.reason && <p>{humanize(validation.reason)}</p>}
+        </div>
+        {(activePlan || outcome) && (
+          <div className="decision-result">
+            {activePlan && (
+              <p>
+                <span className="decision-result-label">Active plan </span>
+                <code>{activePlan.plan_id}</code>
+                {activePlan.source && (
+                  <span className="capsule">{humanize(activePlan.source)}</span>
+                )}
+              </p>
+            )}
+            {outcome && (
+              <p>
+                <span className="decision-result-label">Outcome </span>
+                <span>
+                  {humanize(outcome.outcome ?? "Run complete")}
+                  {outcome.landed_site ? ` · ${outcome.landed_site}` : ""}
+                  {outcome.reason ? ` · ${humanize(outcome.reason)}` : ""}
+                </span>
+              </p>
+            )}
+          </div>
+        )}
+        {outcome?.outcome === "unresolved" && (
+          <p className="tone-warn">Recovery remains unresolved. No landing was recorded.</p>
+        )}
+        {outcome?.outcome === "depleted" && (
+          <p className="tone-danger">Simulated battery depleted. No landing was recorded.</p>
+        )}
         {!proposal && (
           <p className="muted-text">
             {awaitingProposal
@@ -108,70 +174,32 @@ export function AIDecisionCard() {
           </p>
         )}
         {proposal && (
-          <>
+          <div className="decision-proposal">
+            <h3>Proposal</h3>
             <div className="decision-title">
               <strong>{humanize(proposal.decision)}</strong>
               {proposal.plan_id && <code>{proposal.plan_id}</code>}
             </div>
             {proposal.rationale && <p>{proposal.rationale}</p>}
             {proposal.evidence_ids.length > 0 && (
-              <div className="evidence">
-                {proposal.evidence_ids.map((id, index) => {
-                  const reference = evidence.find((item) => item.id === id);
-                  return reference ? (
-                    <details key={`${id}-${index}`}>
-                      <summary>{id}</summary>
-                      <p>{reference.text}</p>
-                    </details>
-                  ) : (
-                    <span key={`${id}-${index}`}>{id}</span>
-                  );
-                })}
+              <div className="decision-evidence">
+                <h3>Cited evidence</h3>
+                <div className="evidence">
+                  {proposal.evidence_ids.map((id, index) => {
+                    const reference = evidence.find((item) => item.id === id);
+                    return reference ? (
+                      <details key={`${id}-${index}`}>
+                        <summary>{id}</summary>
+                        <p>{reference.text}</p>
+                      </details>
+                    ) : (
+                      <span key={`${id}-${index}`}>{id} · Source unavailable</span>
+                    );
+                  })}
+                </div>
               </div>
             )}
-          </>
-        )}
-        <div
-          className={`validator ${validation ? (validation.accepted ? "tone-good" : "tone-danger") : "muted-text"}`}
-        >
-          {validation ? (
-            validation.accepted ? (
-              <CircleCheck size={15} />
-            ) : (
-              <ShieldAlert size={15} />
-            )
-          ) : (
-            <CircleMinus size={15} />
-          )}
-          <span>
-            {validation
-              ? validation.accepted
-                ? "Validator accepted"
-                : "Validator rejected"
-              : "Awaiting validation"}
-          </span>
-        </div>
-        {validation?.reason && <p className="muted-text">{humanize(validation.reason)}</p>}
-        {activePlan && (
-          <p>
-            <span className="muted-text">Active plan </span>
-            <code>{activePlan.plan_id}</code>
-            {activePlan.source && <span className="capsule">{humanize(activePlan.source)}</span>}
-          </p>
-        )}
-        {outcome && (
-          <p>
-            <span className="muted-text">Outcome </span>
-            {humanize(outcome.outcome ?? "Run complete")}
-            {outcome.landed_site ? ` · ${outcome.landed_site}` : ""}
-            {outcome.reason ? ` · ${humanize(outcome.reason)}` : ""}
-          </p>
-        )}
-        {outcome?.outcome === "unresolved" && (
-          <p className="tone-warn">Recovery remains unresolved. No landing was recorded.</p>
-        )}
-        {outcome?.outcome === "depleted" && (
-          <p className="tone-danger">Simulated battery depleted. No landing was recorded.</p>
+          </div>
         )}
       </div>
     </section>
@@ -186,10 +214,13 @@ export function CandidatePlansTable({
   const { request, readiness, activePlan } = useRunStore(selectFrame);
   const plans = request?.candidate_plans;
   return (
-    <section className="surface" aria-labelledby="candidate-heading">
+    <section
+      className="surface instrument-panel candidate-panel"
+      aria-labelledby="candidate-heading"
+    >
       <div className="panel-heading">
         <span className="heading-icon">
-          <ListChecks size={17} />
+          <ListChecks size={17} aria-hidden="true" />
         </span>
         <h2 id="candidate-heading">Candidate plans</h2>
         {request && <span className="capsule push mono">v{request.state_version}</span>}
@@ -199,10 +230,10 @@ export function CandidatePlansTable({
           <table aria-label="Candidate recovery plans">
             <thead>
               <tr>
-                <th>Plan</th>
-                <th>ETA</th>
-                <th>Reserve</th>
-                <th>Site</th>
+                <th scope="col">Plan</th>
+                <th scope="col">ETA</th>
+                <th scope="col">Reserve</th>
+                <th scope="col">Site</th>
               </tr>
             </thead>
             <tbody>

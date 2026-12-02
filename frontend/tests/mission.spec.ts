@@ -57,7 +57,10 @@ test("FE-01 streams repeated state versions and runs mission controls", async ({
       mode: "llm",
       speed: 1,
     });
-    return route.fulfill({ status: 201, json: { run_id: runId, model_version: "gemma3:1b" } });
+    return route.fulfill({
+      status: 201,
+      json: { run_id: runId, model_version: "google/gemma-3-4b-it" },
+    });
   });
   await page.route(`**/api/runs/${runId}/control`, (route) => {
     controls.push(route.request().postDataJSON());
@@ -65,11 +68,12 @@ test("FE-01 streams repeated state versions and runs mission controls", async ({
   });
   await page.goto("/");
   await expect(page.getByLabel("Decision mode")).toHaveValue("llm");
-  await expect(page.getByText("gemma3:1b")).toBeVisible();
+  await expect(page.getByText("gemma3:1b")).toHaveCount(0);
   await expect(page.getByText("Basemap tiles unavailable")).toBeVisible();
   await expect(page.getByRole("link", { name: "OpenStreetMap" })).toBeVisible();
   await page.getByRole("button", { name: "Start run" }).click();
   const socket = await connected;
+  await expect(page.getByText("google/gemma-3-4b-it")).toBeVisible();
   await expect(page.getByText("Stream connected", { exact: true })).toBeVisible();
   for (const message of [state(1, 80), state(2, 70)]) socket.send(JSON.stringify(message));
   await expect(page.getByText("70.0%", { exact: true })).toBeVisible();
@@ -108,12 +112,13 @@ test("FE-01 streams repeated state versions and runs mission controls", async ({
       plan_id: "recovery_B",
       state_version: 2,
       rationale: "Pad confirmed.",
-      evidence_ids: ["P3"],
+      evidence_ids: ["P3", "P4"],
       latency_ms: 120,
       procedures: [{ id: "P3", text: "Confirm pad readiness." }],
     },
   });
   await expect(page.getByText("Pad confirmed.")).toBeVisible();
+  await expect(page.getByText("P4 · Source unavailable")).toBeVisible();
   await expect(page.locator(".active-row")).toHaveCount(0);
   send({
     type: "validation",
@@ -124,7 +129,7 @@ test("FE-01 streams repeated state versions and runs mission controls", async ({
   await expect(page.getByText("Validator rejected", { exact: true })).toBeVisible();
   await expect(page.locator(".active-row")).toContainText("recovery_B");
   await expect(page.locator(".site-icon.ready")).toHaveCount(1);
-  await expect(page.locator('path[stroke="#ffb570"]')).toHaveCount(1);
+  await expect(page.locator("path.simulated-route")).toHaveAttribute("stroke", "#a0550c");
 
   const scrubber = page.getByRole("slider", { name: "Review simulation time" });
   await scrubber.fill("2");
@@ -191,6 +196,7 @@ test("FE-02 compares evaluation metrics, verifies fallback activation, and opens
   await expect(page.getByRole("checkbox", { name: /LoRA/ })).toBeDisabled();
   await page.getByRole("button", { name: "Run evaluation" }).click();
   await expect(page.getByRole("cell", { name: "100.0%", exact: true })).toBeVisible();
+  await expect(page.getByText("Expected decision matched", { exact: true })).toBeVisible();
   await expect(page.getByText("Accepted proposals 0")).toBeVisible();
   await expect(page.getByText("Fallback resolutions 1")).toBeVisible();
   await page.getByRole("button", { name: "Check execution" }).click();
@@ -318,4 +324,36 @@ test("FE-06 updates live advisories without requesting a simulated run", async (
   await expect(page.getByRole("heading", { name: "Live feed unavailable" })).toBeVisible();
   await expect(page.locator(".traffic-icon")).toHaveCount(0);
   expect(simulationRequests).toEqual([]);
+});
+
+test("FE-25 dashboard navigation and LoRA status remain usable at phone and desktop widths", async ({
+  page,
+}) => {
+  await page.route("**/api/scenarios", (route) => route.fulfill({ json: catalog }));
+  await page.route("**/api/cases?*", (route) => route.fulfill({ json: { cases: [] } }));
+  await page.route("**/api/traffic", (route) =>
+    route.fulfill({
+      json: { status: "ok", aircraft: [], fetched_at: null, refresh_seconds: 10 },
+    }),
+  );
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  for (const width of [320, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const title of ["Live traffic", "Evaluation", "Mission control"]) {
+      const link = navigation.getByRole("link", { name: title });
+      await link.focus();
+      await page.keyboard.press("Enter");
+      await expect(link).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
+  const mode = page.getByLabel("Decision mode");
+  await expect(mode).toHaveAccessibleDescription(
+    "LoRA mode requires a fine-tuned model in Ollama.",
+  );
+  await expect(
+    mode.getByRole("option", { name: "LLM + RAG + LoRA (unavailable)" }),
+  ).toHaveAttribute("disabled", "");
 });

@@ -2,6 +2,12 @@
 
 Running notes so any agent or teammate can pick up context. Newest first within each section.
 
+## Dashboard redesign (2026-12-02)
+
+- WBS 5.8 gives Mission Control, Live Traffic, and Evaluation a shared light theme and responsive navigation. The flight map and timeline share a column, with telemetry and plan details in the adjacent panel on wide screens.
+- Existing scenario, traffic, model, and replay contracts drive the presentation. Mission Control shows the active model reported by the run API. LoRA remains conditional on a configured fine-tuned model.
+- Verified the production build, 477 Python tests (2 skipped), 34 standard Playwright tests, and the opt-in Playwright flow against the local FastAPI service. The owner requested a PR that stays open for review.
+
 ## Live workflow implementation (2026-11-30)
 
 - Added configurable OpenRouter.ai provider support (`LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_BASE_URL`) across `OpenRouterDecider`, `NoticeInterpreter`, `RunManager`, `/api/readiness`, and production `compose.yaml` (moving local `ollama` + `model-init` to `compose.ollama.yaml`), while keeping local Ollama as the default.

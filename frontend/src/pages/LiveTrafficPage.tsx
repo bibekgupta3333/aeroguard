@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Crosshair, MapPinned, Radio } from "lucide-react";
+import { Check, Crosshair, MapPinned, Plane, Radio } from "lucide-react";
 import { Circle, CircleMarker, MapContainer, Tooltip } from "react-leaflet";
 import { TrafficMarker, trafficStatusText, useLiveTraffic } from "../components/map/LiveTraffic";
 import { TileBackdrop } from "../components/map/TileBackdrop";
@@ -7,6 +7,7 @@ import type { ApiClient } from "../services/api";
 import { useSelectedAircraft } from "../hooks/useSelectedAircraft";
 import { TrafficSelection } from "../components/panel/TrafficSelection";
 import type { ForkResult, Mode, TrafficSnapshot } from "../services/contract";
+import "./LiveTrafficPage.css";
 
 const defaultCenter: [number, number] = [28.51, -81.3];
 const decisionText = {
@@ -24,7 +25,7 @@ function LiveDecision({ snapshot }: { snapshot: TrafficSnapshot | null }) {
   return (
     <section className="surface live-decision" aria-labelledby="traffic-advisory-heading">
       <div className="panel-heading">
-        <span className="heading-icon">
+        <span className="heading-icon" aria-hidden="true">
           <Crosshair size={17} />
         </span>
         <h2 id="traffic-advisory-heading">Traffic advisory</h2>
@@ -89,63 +90,105 @@ export function LiveTrafficPage({
   const fetched = snapshot?.fetched_at ? new Date(snapshot.fetched_at).toLocaleTimeString() : null;
 
   return (
-    <main id="live" className="workspace">
+    <main id="live" className="workspace live-traffic" data-has-selection={!!selectedId}>
       <div className="page-heading">
         <div>
           <h1>Live traffic</h1>
           <p>Live aircraft reports and traffic advisories near Orlando.</p>
         </div>
         <span className={`status-tag ${snapshot?.status === "ok" ? "tone-good" : ""}`}>
-          <Radio size={15} />
+          <Radio size={15} aria-hidden="true" />
           {fetched ? `Updated ${fetched}` : snapshot ? "Feed unavailable" : "Connecting to adsb.fi"}
         </span>
       </div>
-      <div className="mission-grid">
-        <section className="surface map-panel" aria-labelledby="live-map-heading">
-          <div className="panel-heading">
-            <span className="heading-icon">
-              <MapPinned size={18} />
-            </span>
-            <h2 id="live-map-heading">Orlando traffic map</h2>
-          </div>
-          <div className="map-canvas">
-            <MapContainer
-              center={reference}
-              zoom={9}
-              scrollWheelZoom={false}
-              aria-label="Live Orlando flight map"
-            >
-              <TileBackdrop />
-              {advisory && (
-                <Circle
+      <div className="live-traffic-grid">
+        <div className="live-traffic-column">
+          <section className="surface map-panel" aria-labelledby="live-map-heading">
+            <div className="panel-heading">
+              <span className="heading-icon" aria-hidden="true">
+                <MapPinned size={18} />
+              </span>
+              <h2 id="live-map-heading">Orlando traffic map</h2>
+            </div>
+            <div className="map-canvas">
+              <MapContainer
+                center={reference}
+                zoom={9}
+                scrollWheelZoom={false}
+                aria-label="Live Orlando flight map"
+              >
+                <TileBackdrop />
+                {advisory && (
+                  <Circle
+                    center={reference}
+                    radius={advisory.watch_radius_nm * 1852}
+                    pathOptions={{ color: "var(--accent)", fillOpacity: 0.08, dashArray: "4 5" }}
+                  />
+                )}
+                <CircleMarker
                   center={reference}
-                  radius={advisory.watch_radius_nm * 1852}
-                  pathOptions={{ color: "#8d97f5", fillOpacity: 0.08, dashArray: "4 5" }}
-                />
+                  radius={5}
+                  pathOptions={{ color: "var(--accent)" }}
+                >
+                  <Tooltip>Orlando reference point</Tooltip>
+                </CircleMarker>
+                {mapAircraft.map((aircraft) => (
+                  <TrafficMarker
+                    key={aircraft.id}
+                    aircraft={aircraft}
+                    highlighted={
+                      selectedId ? aircraft.id === selectedId : aircraft.id === advisory?.nearest_id
+                    }
+                    onSelect={() => setSelectedId(aircraft.id)}
+                  />
+                ))}
+              </MapContainer>
+            </div>
+            <div className="traffic-controls">
+              <a href="https://www.adsb.fi/" target="_blank" rel="noreferrer">
+                adsb.fi
+              </a>
+              {snapshot?.status === "ok" && <span>{snapshot.aircraft.length} aircraft shown</span>}
+            </div>
+          </section>
+          <section className="surface" aria-label="Aircraft list">
+            <div className="panel-heading">
+              <h2>Observed aircraft</h2>
+            </div>
+            <div className="panel-body live-aircraft">
+              <p className="muted-text">
+                Partial feed coverage. Displayed list may be capped; selection is tracked
+                separately.
+              </p>
+              {aircraftRows.length > 0 && (
+                <ul className="live-aircraft-list">
+                  {aircraftRows.map((aircraft) => {
+                    const isSelected = selectedId === aircraft.id;
+                    const callsign = aircraft.callsign || aircraft.id;
+                    return (
+                      <li key={aircraft.id}>
+                        <button
+                          className="live-aircraft-option"
+                          aria-label={`Select ${callsign} · ${aircraft.id}`}
+                          aria-pressed={isSelected}
+                          onClick={() => setSelectedId(aircraft.id)}
+                        >
+                          <Plane size={16} aria-hidden="true" />
+                          <span>
+                            <strong>{callsign}</strong>
+                            {aircraft.callsign && <small>{aircraft.id}</small>}
+                          </span>
+                          {isSelected && <Check size={16} aria-hidden="true" />}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-              <CircleMarker center={reference} radius={5} pathOptions={{ color: "#b3bbff" }}>
-                <Tooltip>Orlando reference point</Tooltip>
-              </CircleMarker>
-              {mapAircraft.map((aircraft) => (
-                <TrafficMarker
-                  key={aircraft.id}
-                  aircraft={aircraft}
-                  highlighted={
-                    selectedId ? aircraft.id === selectedId : aircraft.id === advisory?.nearest_id
-                  }
-                  onSelect={() => setSelectedId(aircraft.id)}
-                />
-              ))}
-            </MapContainer>
-          </div>
-          <div className="traffic-controls">
-            <a href="https://www.adsb.fi/" target="_blank" rel="noreferrer">
-              adsb.fi
-            </a>
-            {snapshot?.status === "ok" && <span>{snapshot.aircraft.length} aircraft shown</span>}
-          </div>
-        </section>
-        <aside className="flight-panels" aria-label="Live traffic details">
+            </div>
+          </section>
+        </div>
+        <aside className="live-traffic-column" aria-label="Live traffic details">
           <TrafficSelection
             key={selectedId ?? "none"}
             api={api}
@@ -156,27 +199,6 @@ export function LiveTrafficPage({
             onStartRun={onStartRun}
             onRefresh={() => setRefresh((value) => value + 1)}
           />
-          <section className="surface" aria-label="Aircraft list">
-            <div className="panel-heading">
-              <h2>Observed aircraft</h2>
-            </div>
-            <div className="panel-body aircraft-list">
-              <p>
-                Partial feed coverage. Displayed list may be capped; selection is tracked
-                separately.
-              </p>
-              {aircraftRows.map((aircraft) => (
-                <button
-                  className="button secondary compact"
-                  key={aircraft.id}
-                  aria-pressed={selectedId === aircraft.id}
-                  onClick={() => setSelectedId(aircraft.id)}
-                >
-                  Select {aircraft.callsign || aircraft.id} · {aircraft.id}
-                </button>
-              ))}
-            </div>
-          </section>
           <LiveDecision snapshot={snapshot} />
         </aside>
       </div>
