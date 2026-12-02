@@ -93,7 +93,7 @@ def test_replay_hides_legacy_proposal_and_restores_validation(tmp_path: Path) ->
 
 
 def test_openrouter_readiness_and_manager_config(monkeypatch, tmp_path: Path) -> None:
-    """TC-API-08: OpenRouter readiness reflects API key configuration without outbound calls."""
+    """TC-API-09: OpenRouter readiness reflects API key configuration without outbound calls."""
     monkeypatch.setenv("LLM_PROVIDER", "openrouter")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     with TestClient(build_app(runs_dir=tmp_path)) as client:

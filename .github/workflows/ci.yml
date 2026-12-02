@@ -68,14 +68,25 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: printf '%s' "$PR_BODY" | python scripts/check_pr_body.py
-      - name: Author gate (single author, no co-author trailers)
+      - name: Author gate (allowlisted authors, no co-author trailers)
+        # Runs even if the section check failed, so author problems are never hidden.
+        if: always()
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          AUTHOR: bibekgupta3333@gmail.com
+          # Space-separated, exact-match allowlist (see AGENTS.md "Git & authorship").
+          ALLOWED: "bibekgupta3333@gmail.com sirishgurung112@gmail.com"
         run: |
-          bad=$(git log --no-merges --format='%ae %ce' "$BASE_SHA..$HEAD_SHA" | grep -vx "$AUTHOR $AUTHOR" || true)
-          if [ -n "$bad" ]; then echo "Unexpected author/committer: $bad"; exit 1; fi
+          bad=""
+          while read -r author committer; do
+            for email in "$author" "$committer"; do
+              case " $ALLOWED " in
+                *" $email "*) ;;
+                *) bad="$bad $email" ;;
+              esac
+            done
+          done < <(git log --no-merges --format='%ae %ce' "$BASE_SHA..$HEAD_SHA")
+          if [ -n "$bad" ]; then echo "Unexpected author/committer:$bad"; exit 1; fi
           if git log --format=%B "$BASE_SHA..$HEAD_SHA" | grep -qi '^co-authored-by:'; then
             echo "Co-authored-by trailer found"; exit 1
           fi
