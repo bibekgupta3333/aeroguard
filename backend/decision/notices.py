@@ -24,6 +24,8 @@ from pydantic import (
     model_validator,
 )
 
+from .llm import strip_json_fences
+
 # ---------- pure functions ----------
 
 
@@ -152,17 +154,72 @@ class NoticeInterpreter:
     def __init__(
         self,
         *,
+        provider: Literal["ollama", "openrouter"] = "ollama",
         model: str = "gemma3:1b",
         base_url: str = "http://127.0.0.1:11434",
+        api_key: str = "",
         deadline_s: float = 3.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         if not math.isfinite(deadline_s) or deadline_s <= 0:
             raise ValueError("deadline_s must be finite and positive")
+        if provider not in ("ollama", "openrouter"):
+            raise ValueError(f"unsupported provider: {provider}")
+        self._provider = provider
         self._model = model
-        self._url = f"{base_url.rstrip('/')}/api/chat"
+        self._api_key = api_key.strip()
+        endpoint = "/chat/completions" if provider == "openrouter" else "/api/chat"
+        self._url = f"{base_url.rstrip('/')}{endpoint}"
         self._deadline_s = deadline_s
         self._transport = transport
+
+    def _request_headers(self) -> dict[str, str]:
+        if self._provider == "openrouter":
+            return {
+                "Authorization": f"Bearer {self._api_key}",
+                "HTTP-Referer": "https://aeroguard.local",
+                "X-Title": "AeroGuard",
+            }
+        return {}
+
+    def _request_payload(
+        self, notice: NoticeInput, allowed_site_ids: tuple[str, ...], scenario_utc: datetime
+    ) -> dict[str, Any]:
+        schema = _output_schema(allowed_site_ids)
+        messages = _messages(notice, allowed_site_ids, scenario_utc)
+        if self._provider == "openrouter":
+            return {
+                "model": self._model,
+                "messages": messages,
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "aeroguard_notice",
+                        "strict": True,
+                        "schema": schema,
+                    },
+                },
+                "temperature": 0,
+                "max_tokens": 2048,
+            }
+        return {
+            "model": self._model,
+            "messages": messages,
+            "format": schema,
+            "stream": False,
+            "options": {"temperature": 0, "num_predict": 2048},
+        }
+
+    def _extract_content(self, envelope: dict[str, Any]) -> str:
+        if self._provider == "openrouter":
+            content = envelope["choices"][0]["message"]["content"]
+            if not isinstance(content, str):
+                raise ValueError("invalid content")
+            return strip_json_fences(content)
+        content = envelope["message"]["content"]
+        if not isinstance(content, str):
+            raise ValueError("invalid content")
+        return content
 
     async def interpret(
         self,
@@ -186,6 +243,8 @@ class NoticeInterpreter:
         try:
             if not allowed_site_ids:
                 raise ValueError("no permitted sites")
+            if self._provider == "openrouter" and not self._api_key:
+                raise httpx.HTTPError("OPENROUTER_API_KEY is missing")
             async with (
                 asyncio.timeout_at(deadline),
                 httpx.AsyncClient(
@@ -195,13 +254,8 @@ class NoticeInterpreter:
                 async with client.stream(
                     "POST",
                     self._url,
-                    json={
-                        "model": self._model,
-                        "messages": _messages(notice, allowed_site_ids, context.scenario_utc),
-                        "format": _output_schema(allowed_site_ids),
-                        "stream": False,
-                        "options": {"temperature": 0, "num_predict": 2048},
-                    },
+                    headers=self._request_headers(),
+                    json=self._request_payload(notice, allowed_site_ids, context.scenario_utc),
                 ) as response:
                     response.raise_for_status()
                     body = bytearray()
@@ -210,8 +264,8 @@ class NoticeInterpreter:
                         if len(body) > 65536:
                             raise ValueError("response too large")
                 envelope = json.loads(body, object_pairs_hook=_unique_object)
-                content = envelope["message"]["content"]
-                if not isinstance(content, str) or len(content) > 40000:
+                content = self._extract_content(envelope)
+                if len(content) > 40000:
                     raise ValueError("invalid content")
                 json.loads(content, object_pairs_hook=_unique_object)
                 parsed = InterpretedNotice.model_validate_json(content)
@@ -230,8 +284,8 @@ class NoticeInterpreter:
         except (TimeoutError, httpx.TimeoutException):
             error = "deadline_exceeded"
         except httpx.HTTPError:
-            error = "ollama_unavailable"
-        except (KeyError, TypeError, ValueError, RecursionError):
+            error = "openrouter_unavailable" if self._provider == "openrouter" else "ollama_unavailable"
+        except (KeyError, IndexError, TypeError, ValueError, RecursionError):
             error = "invalid_notice_interpretation"
             clarification = "Clarify the site, capability, status and effective UTC time."
         finished = loop.time()
@@ -251,11 +305,24 @@ class NoticeInterpreter:
 
 def build_notice_interpreter(
     *,
-    model: str = "gemma3:1b",
-    base_url: str = "http://127.0.0.1:11434",
+    provider: Literal["ollama", "openrouter"] = "ollama",
+    model: str | None = None,
+    base_url: str | None = None,
+    api_key: str = "",
     deadline_s: float = 3.0,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> NoticeInterpreter:
+    resolved_model = model or (
+        "google/gemini-2.5-flash-lite" if provider == "openrouter" else "gemma3:1b"
+    )
+    resolved_url = base_url or (
+        "https://openrouter.ai/api/v1" if provider == "openrouter" else "http://127.0.0.1:11434"
+    )
     return NoticeInterpreter(
-        model=model, base_url=base_url, deadline_s=deadline_s, transport=transport
+        provider=provider,
+        model=resolved_model,
+        base_url=resolved_url,
+        api_key=api_key,
+        deadline_s=deadline_s,
+        transport=transport,
     )

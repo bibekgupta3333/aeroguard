@@ -90,3 +90,20 @@ def test_replay_hides_legacy_proposal_and_restores_validation(tmp_path: Path) ->
         reply = client.get(f"/api/runs/{run_id}/replay")
     assert reply.status_code == 200
     assert reply.json() == {"messages": [validation]}
+
+
+def test_openrouter_readiness_and_manager_config(monkeypatch, tmp_path: Path) -> None:
+    """TC-API-08: OpenRouter readiness reflects API key configuration without outbound calls."""
+    monkeypatch.setenv("LLM_PROVIDER", "openrouter")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    with TestClient(build_app(runs_dir=tmp_path)) as client:
+        unready = client.get("/api/readiness")
+        assert unready.status_code == 503
+        assert unready.json() == {"status": "api_key_missing", "provider": "openrouter"}
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.setenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
+    with TestClient(build_app(runs_dir=tmp_path)) as client:
+        ready = client.get("/api/readiness")
+        assert ready.status_code == 200
+        assert ready.json() == {"status": "ready", "provider": "openrouter"}

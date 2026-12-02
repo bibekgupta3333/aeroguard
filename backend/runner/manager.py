@@ -38,12 +38,42 @@ class RunManager:
         self._finished_callbacks: list[Callable[[str], None]] = []
         self._decision_factory = decision_factory
         self._decisions: dict[str, DecisionService] = {}
-        self._model_names = {"rules": None, "llm": "gemma3:1b"}
+        provider = os.environ.get("LLM_PROVIDER", "ollama").strip().lower()
+        if provider not in ("ollama", "openrouter"):
+            raise ValueError(f"unsupported LLM_PROVIDER: {provider}")
+        self._llm_provider: str = provider
+        self._openrouter_api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+        self._openrouter_model = (
+            os.environ.get("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite").strip()
+            or "google/gemini-2.5-flash-lite"
+        )
+        self._openrouter_base_url = (
+            os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip()
+            or "https://openrouter.ai/api/v1"
+        )
+        llm_model = self._openrouter_model if provider == "openrouter" else "gemma3:1b"
+        self._model_names = {"rules": None, "llm": llm_model}
         if adapter_model := os.environ.get("AEROGUARD_LORA_MODEL"):
             self._model_names["llm_lora"] = adapter_model
         self._ollama_url = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
         if "://" not in self._ollama_url:
             self._ollama_url = f"http://{self._ollama_url}"
+
+    @property
+    def llm_provider(self) -> str:
+        return self._llm_provider
+
+    @property
+    def openrouter_api_key(self) -> str:
+        return self._openrouter_api_key
+
+    @property
+    def openrouter_model(self) -> str:
+        return self._openrouter_model
+
+    @property
+    def openrouter_base_url(self) -> str:
+        return self._openrouter_base_url
 
     @property
     def ollama_url(self) -> str:
@@ -55,16 +85,18 @@ class RunManager:
 
     def _decision_service(self, mode: str) -> DecisionService:
         if mode not in self._decisions:
-            self._decisions[mode] = (
-                self._decision_factory(mode)
-                if self._decision_factory
-                else build_decision_service(
+            if self._decision_factory:
+                self._decisions[mode] = self._decision_factory(mode)
+            else:
+                use_openrouter = self._llm_provider == "openrouter" and mode != "llm_lora"
+                self._decisions[mode] = build_decision_service(
                     "rules" if mode == "rules" else "llm",
-                    model=self._model_names[mode] or "gemma3:1b",
-                    base_url=self._ollama_url,
+                    provider="openrouter" if use_openrouter else "ollama",
+                    model=self._model_names[mode],
+                    base_url=self._openrouter_base_url if use_openrouter else self._ollama_url,
+                    api_key=self._openrouter_api_key,
                     data_dir=self.data_dir,
                 )
-            )
         return self._decisions[mode]
 
     def build(self, scenario_id: str, mode: str, speed: float) -> ScenarioRunner:

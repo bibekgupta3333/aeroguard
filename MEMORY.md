@@ -4,6 +4,10 @@ Running notes so any agent or teammate can pick up context. Newest first within 
 
 ## Live workflow implementation (2026-11-30)
 
+- Added configurable OpenRouter.ai provider support (`LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_BASE_URL`) across `OpenRouterDecider`, `NoticeInterpreter`, `RunManager`, `/api/readiness`, and production `compose.yaml` (moving local `ollama` + `model-init` to `compose.ollama.yaml`), while keeping local Ollama as the default.
+
+- Responsible AI checklist audit (2026-12-02): verified all 10 checklist items against the codebase; added a persistent research-prototype disclaimer banner in `frontend/src/App.tsx` (`.prototype-disclaimer` in `frontend/src/styles.css`) and `TC-LLM-03` in `tests/decision/test_decision.py` covering prompt injection in notices against the main decision service.
+
 - The patched-toolchain rerun exposed a stop/capacity race: `run_end` could arrive before the journal's completion callback released the admission slot. Stop now awaits cleanup asynchronously for up to 5 s, returning 202 while still stopping if necessary; a 200 stop acknowledgement means cleanup finished. Retention pruning also excludes finishing tasks. This fixes the race without sleeping in the regression test.
 
 - GitHub publication reported two existing high-severity Black alerts in the pinned development dependency. Requirements now target Black 26.10.1, covering GHSA-3936-cmfr-pm3m and GHSA-cg8m-r9f2-5wm2. Both current npm audits report zero vulnerabilities. WBS 11.3 records the verified tooling update; the patched formatter leaves all 68 Python files unchanged.
