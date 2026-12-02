@@ -6,6 +6,7 @@ All notable changes to AeroGuard. Format: [Keep a Changelog](https://keepachange
 
 ### Added
 
+- Add a GitHub Actions GCP auto-deploy workflow (`.github/workflows/deploy.yml`) triggered after `CI` passes on `main` (or manually via `workflow_dispatch`).
 - Add configurable OpenRouter.ai LLM provider support (`LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`) across `OpenRouterDecider`, `NoticeInterpreter`, `RunManager`, `/api/readiness`, and production `compose.yaml` (with optional `compose.ollama.yaml` override for local Docker Ollama).
 - Add a persistent research-prototype disclaimer banner across all dashboard views (`frontend/src/App.tsx`) and `TC-LLM-03` prompt-injection tests for the main decision service (`tests/decision/test_decision.py`).
 
